@@ -8,3 +8,6 @@
 - Project images in the original archive are generic remote portfolio GIFs. They must not be presented as real KIKIZ case-study imagery. Replace with user-provided project photos and verify project facts before launch.
 - No production build or browser QA is claimed until run and recorded.
 - No production hosting, DNS, or deployment has been configured.
+
+## Transfer completeness
+The source ZIP contains 70 entries. The current GitHub branch comparison reports 39 changed paths; therefore this is not yet a byte-for-byte complete import. Remaining items include the standalone preview HTML files, dashboard prototype, raster preview images, original logo PNGs, font binaries and associated license notices. Do not treat the repository snapshot as complete until these are transferred and checked.
