@@ -1,0 +1,13 @@
+# Security Architecture
+- Auth + RBAC
+- admin MFA
+- server-side validation
+- rate limiting
+- CSRF protection
+- CSP
+- secure cookies
+- audit log
+- signed media uploads
+- backups
+- secret management
+- least privilege
