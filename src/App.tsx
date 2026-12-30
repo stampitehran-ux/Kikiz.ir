@@ -1,4 +1,4 @@
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import './styles.css'
@@ -80,6 +80,7 @@ function SiteHeader() {
   )
 }
 function Hero() {
+  const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const sketchProgress = useSpring(useTransform(scrollYProgress, [0.02, 0.88], [0, 1]), { stiffness: 75, damping: 24 })
@@ -97,7 +98,7 @@ function Hero() {
           <h1 className="hero-title" lang="en">
             <span className="title-line title-line-one">WE <span className="care-word">CARE
               <svg className="care-circle" viewBox="0 0 260 112" aria-hidden="true">
-                <motion.path d="M17 56 C20 15 79 5 139 13 C207 17 251 31 246 62 C240 99 167 105 93 98 C43 96 10 82 17 56" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M17 56 C20 15 79 5 139 13 C207 17 251 31 246 62 C240 99 167 105 93 98 C43 96 10 82 17 56" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
               </svg>
             </span></span>
             <span className="title-line title-line-two">ABOUT YOUR</span>
@@ -129,10 +130,10 @@ function Hero() {
                 <path d="M117 353 C170 344 209 355 254 352 C311 348 362 355 398 344" />
               </g>
               <g className="sketch-accent">
-                <motion.path d="M56 433 C112 454 145 450 177 434 C212 417 224 393 246 379 C274 360 300 369 324 385 C353 404 381 411 426 397" style={{ pathLength: sketchProgress }} />
-                <motion.path d="M398 82 C433 59 455 49 478 53" style={{ pathLength: sketchProgress }} />
-                <motion.path d="M464 44 L481 53 L465 66" style={{ pathLength: sketchProgress }} />
-                <motion.path d="M58 103 C42 126 40 148 49 170" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M56 433 C112 454 145 450 177 434 C212 417 224 393 246 379 C274 360 300 369 324 385 C353 404 381 411 426 397" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
+                <motion.path d="M398 82 C433 59 455 49 478 53" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
+                <motion.path d="M464 44 L481 53 L465 66" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
+                <motion.path d="M58 103 C42 126 40 148 49 170" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
               </g>
               <g className="sketch-details">
                 <path d="M73 198 L98 199 M82 188 L81 211" />
@@ -240,6 +241,7 @@ function Projects() {
 }
 
 function Process() {
+  const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.78', 'end 0.3'] })
   const line = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), { stiffness: 65, damping: 22 })
@@ -258,7 +260,7 @@ function Process() {
       <div className="process-track" aria-hidden="true">
         <svg viewBox="0 0 1000 130" preserveAspectRatio="none">
           <path className="process-track-base" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" />
-          <motion.path className="process-track-draw" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" style={{ pathLength: line }} />
+          <motion.path className="process-track-draw" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" style={{ pathLength: reduceMotion ? 1 : line }} />
         </svg>
       </div>
       <div className="process-steps">
@@ -365,13 +367,14 @@ function SectionLabel({ number, label, fa }: { number: string; label: string; fa
 }
 
 function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const reduceMotion = useReducedMotion()
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 22 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: reduceMotion ? 0.01 : 0.72, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
