@@ -24,7 +24,7 @@ A confident, editorial food-business studio with a human hand in the details. Th
 10. Contact — direct, human CTA.
 
 ## Motion
-- Hero circle and floor-plan route draw against hero scroll progress.
+- Hero circle, a guest-flow route through the dining room study, and the floor-plan route draw against hero scroll progress.
 - Think / Build / Grow connector draws while the process section moves through the viewport.
 - Content reveals are restrained, one-shot and short.
 - Reduced-motion preference must remain respected.
@@ -37,7 +37,9 @@ A confident, editorial food-business studio with a human hand in the details. Th
 
 ## Typography
 - Persian: Estedad Variable.
-- English display/body: Lato for strong editorial headlines and readable UI; EB Garamond remains available for future editorial quotations/long-form use.
+- English primary: Lato.
+- EB Garamond Italic is used for selected display words to create a restrained editorial contrast.
+- The KIKIZ mark is a bespoke SVG monogram, not a text glyph placed in a generic box.
 - Do not use Amiri or Peyda.
 - Persian text explicitly uses Estedad; English display must not inherit Persian typography.
 
