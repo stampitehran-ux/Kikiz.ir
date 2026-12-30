@@ -5,14 +5,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0C0C0C',
-        fog: '#D7E2EA',
-        kikiz: '#376BB6',
+        paper: '#F5F3ED',
+        'paper-deep': '#EBE8DF',
+        ink: '#202630',
+        fog: '#EBE8DF',
+        kikiz: '#1554A5',
+        marker: '#F2C94C',
       },
       fontFamily: {
-        display: ['EB Garamond', 'Georgia', 'serif'],
+        display: ['Lato', 'Arial', 'sans-serif'],
+        editorial: ['EB Garamond', 'Georgia', 'serif'],
         sans: ['Lato', 'Estedad Variable', 'sans-serif'],
         fa: ['Estedad Variable', 'sans-serif'],
+        mono: ['Courier New', 'monospace'],
       },
     },
   },
