@@ -232,6 +232,7 @@ button, input, textarea { font: inherit; }
   .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 25px; padding: 46px 0 28px; }
   .hero-pretitle { font-size: 12px; line-height: 1.9; margin-bottom: 23px; max-width: 100%; }
   .hero-title { font-size: clamp(52px, 15.4vw, 90px); letter-spacing: -.09em; }
+  .title-line-one { line-height: 1; }
   .care-word { font-size: 1em; }
   .care-circle { width: 114%; height: .98em; left: -7%; top: -9%; }
   .title-line-two { font-size: .76em; }
