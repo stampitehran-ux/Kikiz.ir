@@ -1,7 +1,7 @@
 # KIKIZ Typography System — V8.1.1
 
 ## Decision
-- Persian / Arabic script: Estedad, self-hosted through npm package `@fontsource/estedad`.
+- Persian / Arabic script: Estedad Variable, self-hosted through npm package `@fontsource-variable/estedad`.
 - English display: EB Garamond.
 - English body and UI: Lato.
 - Amiri and Peyda are not used in the active design.
