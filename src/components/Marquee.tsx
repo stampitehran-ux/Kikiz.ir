@@ -1,10 +1,23 @@
-import { useEffect,useRef,useState } from 'react'
-const gifs=['hero-space-voyage-preview-eECLH3Yc.gif','hero-codenest-preview-Cgppc2qV.gif','hero-vex-ventures-preview-BczMFIiw.gif','hero-stellar-ai-v2-preview-DjvxjG3C.gif','hero-asme-preview-B_nGDnTP.gif','hero-transform-data-preview-Cx5OU29N.gif','hero-vitara-preview-Cjz2QYyU.gif','hero-terra-preview-BFjrCr7T.gif','hero-skyelite-preview-DHaZIgUv.gif','hero-aethera-preview-DknSlcTa.gif','hero-designpro-preview-D8c5_een.gif','hero-stellar-ai-preview-D3HL6bw1.gif','hero-xportfolio-preview-D4A8maiC.gif','hero-orbit-web3-preview-BXt4OttD.gif','hero-nexora-preview-cx5HmUgo.gif','hero-evr-ventures-preview-DZxeVFEX.gif','hero-planet-orbit-preview-DWAP8Z1P.gif','hero-new-era-preview-CocuDUm9.gif','hero-wealth-preview-B70idl_u.gif','hero-luminex-preview-CxOP7ce6.gif','hero-celestia-preview-0yO3jXO8.gif']
-const base='https://motionsites.ai/assets/'
+import { motion, useReducedMotion } from 'framer-motion'
+
+const words = ['STRATEGY', 'IDENTITY', 'MENU ENGINEERING', 'OPERATIONS', 'MARKETING', 'GROWTH']
+
 export function Marquee() {
- const ref=useRef<HTMLElement>(null),[offset,setOffset]=useState(0)
- useEffect(()=>{let raf=0;const onScroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const el=ref.current;if(!el)return;const top=el.getBoundingClientRect().top+window.scrollY;setOffset((window.scrollY-top+window.innerHeight)*0.3)})};window.addEventListener('scroll',onScroll,{passive:true});onScroll();return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',onScroll)}},[])
- const row1=gifs.slice(0,11),row2=gifs.slice(11)
- return <section ref={ref} className="overflow-hidden bg-ink py-20 sm:py-28"><div className="mb-5 flex gap-3" style={{transform:`translateX(${-(offset-200)}px)`,willChange:'transform'}}>{[...row1,...row1,...row1].map((g,i)=><Tile key={i} src={base+g}/>)}</div><div className="flex gap-3" style={{transform:`translateX(${offset-200}px)`,willChange:'transform'}}>{[...row2,...row2,...row2].map((g,i)=><Tile key={i} src={base+g}/>)}</div><div className="mx-auto mt-10 flex max-w-[1400px] items-center justify-between px-5 text-[10px] font-bold uppercase tracking-[0.25em] text-fog/40 sm:px-8"><span>KIKIZ / SELECTED VISUALS</span><span>SCROLL TO MOVE</span></div></section>
+  const reduceMotion = useReducedMotion()
+  const items = [...words, ...words]
+  return (
+    <section aria-label="KIKIZ capabilities" className="overflow-hidden border-y border-white/10 bg-ink py-7 sm:py-9">
+      <motion.div
+        className="flex w-max items-center gap-8 sm:gap-12"
+        animate={reduceMotion ? undefined : { x: ['0%', '-50%'] }}
+        transition={reduceMotion ? undefined : { duration: 32, repeat: Infinity, ease: 'linear' }}
+      >
+        {items.map((word, i) => (
+          <span key={i} className="flex items-center gap-8 whitespace-nowrap text-xs font-bold uppercase tracking-[.25em] text-fog/60 sm:gap-12 sm:text-sm">
+            {word}<span aria-hidden="true" className="size-2 rounded-full bg-kikiz" />
+          </span>
+        ))}
+      </motion.div>
+    </section>
+  )
 }
-function Tile({src}:{src:string}){return <img src={src} alt="" loading="lazy" className="h-[180px] w-[280px] shrink-0 rounded-[24px] object-cover sm:h-[230px] sm:w-[360px] md:h-[270px] md:w-[420px]"/>}
