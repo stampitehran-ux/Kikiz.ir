@@ -100,7 +100,7 @@ button, input, textarea { font: inherit; }
 .about-aside svg path { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; }
 .about-main { max-width: 980px; }
 .statement-title { font: 700 clamp(48px, 7.7vw, 116px)/.92 var(--english); letter-spacing: -.08em; margin: 0 0 34px; }
-.statement-title em, .services-intro h2 span, .projects-heading h2 span, .process-head h2 span, .thinks-layout h2 em, .talent-content h2 em, .team-head h2 em, .contact-main h2 em { color: var(--blue); font-style: normal; }
+.statement-title em, .services-intro h2 span, .projects-heading h2 span, .process-head h2 span, .thinks-layout h2 em, .talent-content h2 em, .team-head h2 em, .contact-main h2 em { color: var(--blue); font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.055em; }
 .statement-copy { max-width: 720px; margin: 0; font: 400 clamp(16px, 1.55vw, 21px)/2.05 var(--persian); color: #4c535d; }
 .about-footnote { display: flex; align-items: center; gap: 28px; margin-top: 48px; color: #96999a; font-size: 8px; line-height: 1.8; }
 .footnote-arrow { font: 28px var(--english); color: var(--yellow); transform: rotate(-15deg); }
