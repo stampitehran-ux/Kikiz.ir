@@ -42,7 +42,7 @@ export default function App() {
 
 function BrandSymbol() {
   return (
-    <svg className="brand-symbol" viewBox="0 0 48 48" role="img" aria-label="KIKIZ geometric K mark">
+    <svg className="brand-symbol" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <path className="brand-frame" d="M6.5 8 C17 5.5 30.5 5.5 41.5 8 M6.5 40 C17 42.5 30.5 42.5 41.5 40" />
       <path className="brand-monogram" d="M15 7.5 C14.5 17 15.5 31 15 40.5 M16 24 C22.5 18.5 29.5 12 38 8.5 M16 24 C23 29.5 29.5 36 38.5 40" />
       <circle className="brand-accent" cx="39" cy="40" r="2.2" />
