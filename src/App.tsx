@@ -58,6 +58,7 @@ function SiteHeader() {
     ['پروژه‌ها', '#projects'],
     ['KIKIZ THINKS', '#thinks'],
     ['شبکه استعداد', '#talent'],
+    ['تیم', '#team'],
   ]
   return (
     <header className="site-header" dir="rtl">
@@ -342,7 +343,7 @@ function Talent() {
 
 function Team() {
   return (
-    <section className="team-section section-pad">
+    <section id="team" className="team-section section-pad">
       <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
       <div className="team-head">
         <h2 dir="ltr">BUILT BY<br /><em>PEOPLE.</em></h2>
@@ -363,7 +364,7 @@ function Contact() {
       <div className="contact-main">
         <p dir="rtl">یک ایده، یک چالش یا یک کسب‌وکار در حال رشد دارید؟</p>
         <h2 dir="ltr">LET'S MAKE<br /><em>IT WORK.</em></h2>
-        <a href="mailto:hello@kikiz.ir" className="contact-cta">شروع یک گفت‌وگوی واقعی <ArrowUpLeft size={18} /></a>
+        <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">شروع گفتگو در اینستاگرام <ArrowUpLeft size={18} /></a>
         <span className="contact-side-note">NO BIG PROMISES.<br />JUST GOOD WORK.</span>
       </div>
       <footer className="site-footer" dir="rtl">
