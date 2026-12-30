@@ -120,3 +120,14 @@ test('editorial layout stays inside compact, tablet and desktop widths', async (
     expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
   }
 });
+
+
+test('hero marker stays inside its headline line and does not collide with ABOUT YOUR', async ({ page }) => {
+  await page.goto('/');
+  const geometry = await page.evaluate(() => {
+    const marker = document.querySelector('.care-circle')?.getBoundingClientRect();
+    const nextLine = document.querySelector('.title-line-two')?.getBoundingClientRect();
+    return { markerBottom: marker?.bottom ?? 0, nextLineTop: nextLine?.top ?? 0 };
+  });
+  expect(geometry.markerBottom).toBeLessThanOrEqual(geometry.nextLineTop + 1);
+});
