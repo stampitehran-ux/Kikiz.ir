@@ -3,7 +3,7 @@
 This branch contains the latest source package available in the workspace: **KIKIZ V8.1 Typography Refinement**, based on V8 Creator Redesign.
 
 ## Typography
-- Persian / Arabic: **Estedad**, installed through `@fontsource/estedad`, SIL Open Font License 1.1.
+- Persian / Arabic: **Estedad**, installed through `@fontsource-variable/estedad`, SIL Open Font License 1.1.
 - English display: EB Garamond.
 - English body/UI: Lato.
 - Amiri and Peyda are not active fonts.
