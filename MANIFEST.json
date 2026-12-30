@@ -1,12 +1,15 @@
 {
-  "version": "8.1.1-source-snapshot",
-  "direction": "creator-portfolio redesign / historical baseline",
-  "preview": "preview.html",
+  "version": "8.1.1-human-made-iteration",
+  "direction": "KIKIZ Human-made / Perfectly Imperfect",
   "app": "React + TypeScript + Vite",
-  "dashboard": "dashboard/index.html",
-  "docs": "docs/",
-  "design": "dark editorial / oversized typography / motion-first",
-  "brand": "Kikiz",
-  "typography": "Estedad (Persian/Arabic, SIL OFL) + EB Garamond (English display) + Lato (English body/UI)",
-  "typography_preview": "typography-review.html"
+  "design_branch": "design/human-made-fieldnotes-v1",
+  "design_spec": "docs/18_HUMAN_MADE_FIELD_NOTES.md",
+  "homepage": "src/App.tsx",
+  "styles": "src/styles.css",
+  "tests": "tests/site.spec.mjs",
+  "brand": "KIKIZ — Food Brand Architects",
+  "palette": "paper / ink / cobalt blue / limited marker yellow",
+  "typography": "Estedad Variable (Persian) + Lato (English primary) + EB Garamond (English editorial accent)",
+  "content_integrity": "No invented case-study metrics or project imagery",
+  "release_status": "visual iteration; not a complete production release"
 }
