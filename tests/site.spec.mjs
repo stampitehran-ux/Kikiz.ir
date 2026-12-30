@@ -1,17 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-test('homepage renders the primary sections and approved RTL document direction', async ({ page }, testInfo) => {
+test('homepage renders the redesigned editorial sections in RTL', async ({ page }, testInfo) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/');
-  await expect(page).toHaveTitle(/Kikiz/i);
-  await expect(page.locator('h1')).toHaveCount(2);
+  await expect(page).toHaveTitle(/KIKIZ/i);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('WE');
   await expect(page.locator('#about')).toBeAttached();
   await expect(page.locator('#services')).toBeAttached();
   await expect(page.locator('#projects')).toBeAttached();
+  await expect(page.locator('#thinks')).toBeAttached();
+  await expect(page.locator('#talent')).toBeAttached();
   await expect(page.locator('#contact')).toBeAttached();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('navigation')).toBeVisible();
 
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: testInfo.outputPath('homepage.png'), fullPage: true });
@@ -33,16 +37,14 @@ test('Persian and English font families are loaded and applied', async ({ page }
       persianFamily: persianParagraph ? getComputedStyle(persianParagraph).fontFamily : '',
       bodyFamily: getComputedStyle(document.body).fontFamily,
       estedadLoaded: document.fonts.check('400 16px "Estedad Variable"'),
-      garamondLoaded: document.fonts.check('700 48px "EB Garamond"'),
-      latoLoaded: document.fonts.check('400 16px "Lato"'),
+      latoLoaded: document.fonts.check('700 48px "Lato"'),
     };
   });
 
-  expect(typography.headingFamily).toContain('EB Garamond');
+  expect(typography.headingFamily).toContain('Lato');
   expect(typography.persianFamily).toContain('Estedad Variable');
   expect(typography.bodyFamily).toContain('Lato');
   expect(typography.estedadLoaded).toBeTruthy();
-  expect(typography.garamondLoaded).toBeTruthy();
   expect(typography.latoLoaded).toBeTruthy();
 });
 
@@ -53,4 +55,14 @@ test('layout has no horizontal overflow at the target viewport', async ({ page }
     content: document.documentElement.scrollWidth,
   }));
   expect(overflow.content).toBeLessThanOrEqual(overflow.viewport);
+});
+
+test('all primary navigation links point to real page sections', async ({ page }) => {
+  await page.goto('/');
+  const links = await page.locator('.main-nav a').evaluateAll(nodes =>
+    nodes.map(node => node.getAttribute('href')).filter(Boolean),
+  );
+  for (const href of links) {
+    await expect(page.locator(href)).toBeAttached();
+  }
 });
