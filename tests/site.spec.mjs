@@ -42,7 +42,7 @@ test('Persian and English font families are loaded and applied', async ({ page }
       bodyFamily: getComputedStyle(document.body).fontFamily,
       estedadLoaded: document.fonts.check('400 16px "Estedad Variable"'),
       latoLoaded: document.fonts.check('700 48px "Lato"'),
-      garamondLoaded: document.fonts.check('400 48px "EB Garamond"'),
+      garamondLoaded: document.fonts.check('italic 400 48px "EB Garamond"'),
     };
   });
 
