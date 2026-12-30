@@ -40,6 +40,16 @@ export default function App() {
   )
 }
 
+function BrandSymbol() {
+  return (
+    <svg className="brand-symbol" viewBox="0 0 48 48" role="img" aria-label="KIKIZ geometric K mark">
+      <path className="brand-frame" d="M6.5 8 C17 5.5 30.5 5.5 41.5 8 M6.5 40 C17 42.5 30.5 42.5 41.5 40" />
+      <path className="brand-monogram" d="M15 7.5 C14.5 17 15.5 31 15 40.5 M16 24 C22.5 18.5 29.5 12 38 8.5 M16 24 C23 29.5 29.5 36 38.5 40" />
+      <circle className="brand-accent" cx="39" cy="40" r="2.2" />
+    </svg>
+  )
+}
+
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const links = [
@@ -52,7 +62,7 @@ function SiteHeader() {
   return (
     <header className="site-header" dir="rtl">
       <a className="brand-lockup" href="#home" aria-label="KIKIZ home" onClick={() => setMenuOpen(false)}>
-        <span className="brand-symbol">k<span>.</span></span>
+        <BrandSymbol />
         <span className="brand-name">KIKIZ</span>
       </a>
       <nav className="main-nav" aria-label="ناوبری اصلی">
@@ -128,6 +138,17 @@ function Hero() {
                 <path d="M318 281 C337 269 360 278 363 298 C366 318 348 330 330 326 C311 321 304 296 318 281Z" />
                 <path d="M123 223 C158 212 182 216 201 231 C223 247 249 248 274 230 C301 211 328 212 365 227" />
                 <path d="M117 353 C170 344 209 355 254 352 C311 348 362 355 398 344" />
+              </g>
+              <g className="sketch-ghost" transform="translate(2 -1)">
+                <path d="M92 80 C155 65 219 76 279 72 C341 70 396 82 428 111 L426 389 C382 416 324 407 270 417 C207 424 145 416 91 394" />
+                <path d="M110 267 C179 257 238 267 294 264 C345 260 377 269 407 263" />
+              </g>
+              <g className="sketch-route">
+                <motion.path d="M53 213 C78 199 92 207 116 219 C145 234 172 246 201 235 C224 226 240 211 263 217 C292 225 308 245 337 242 C365 239 383 219 421 226" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M408 214 L422 226 L408 235" style={{ pathLength: sketchProgress }} />
+                <circle cx="53" cy="213" r="4" />
+                <text x="54" y="197">ENTRY</text>
+                <text x="360" y="262">GUEST FLOW</text>
               </g>
               <g className="sketch-accent">
                 <motion.path d="M56 433 C112 454 145 450 177 434 C212 417 224 393 246 379 C274 360 300 369 324 385 C353 404 381 411 426 397" style={{ pathLength: sketchProgress }} />
@@ -346,7 +367,7 @@ function Contact() {
         <span className="contact-side-note">NO BIG PROMISES.<br />JUST GOOD WORK.</span>
       </div>
       <footer className="site-footer" dir="rtl">
-        <a className="footer-brand" href="#home"><span className="brand-symbol">k<span>.</span></span> KIKIZ</a>
+        <a className="footer-brand" href="#home"><BrandSymbol /> KIKIZ</a>
         <span>طراحی، ساخت و رشد برندهای غذایی</span>
         <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
         <a href="#home" className="back-top">بازگشت به بالا <ArrowUpLeft size={14} /></a>
