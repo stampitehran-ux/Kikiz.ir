@@ -1,5 +1,5 @@
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
-import { ArrowUpLeft, MoveUpRight } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import './styles.css'
 
@@ -83,7 +83,7 @@ function Hero() {
   const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const sketchProgress = useSpring(useTransform(scrollYProgress, [0.02, 0.88], [0, 1]), { stiffness: 75, damping: 24 })
+  const sketchProgress = useSpring(useTransform(scrollYProgress, [0.02, 0.88], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 75, damping: 24 })
 
   return (
     <section ref={ref} id="home" className="hero-section">
@@ -98,7 +98,7 @@ function Hero() {
           <h1 className="hero-title" lang="en">
             <span className="title-line title-line-one">WE <span className="care-word">CARE
               <svg className="care-circle" viewBox="0 0 260 112" aria-hidden="true">
-                <motion.path d="M17 56 C20 15 79 5 139 13 C207 17 251 31 246 62 C240 99 167 105 93 98 C43 96 10 82 17 56" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
+                <motion.path d="M17 56 C20 15 79 5 139 13 C207 17 251 31 246 62 C240 99 167 105 93 98 C43 96 10 82 17 56" style={{ pathLength: sketchProgress }} />
               </svg>
             </span></span>
             <span className="title-line title-line-two">ABOUT YOUR</span>
@@ -130,10 +130,10 @@ function Hero() {
                 <path d="M117 353 C170 344 209 355 254 352 C311 348 362 355 398 344" />
               </g>
               <g className="sketch-accent">
-                <motion.path d="M56 433 C112 454 145 450 177 434 C212 417 224 393 246 379 C274 360 300 369 324 385 C353 404 381 411 426 397" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
-                <motion.path d="M398 82 C433 59 455 49 478 53" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
-                <motion.path d="M464 44 L481 53 L465 66" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
-                <motion.path d="M58 103 C42 126 40 148 49 170" style={{ pathLength: reduceMotion ? 1 : sketchProgress }} />
+                <motion.path d="M56 433 C112 454 145 450 177 434 C212 417 224 393 246 379 C274 360 300 369 324 385 C353 404 381 411 426 397" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M398 82 C433 59 455 49 478 53" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M464 44 L481 53 L465 66" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M58 103 C42 126 40 148 49 170" style={{ pathLength: sketchProgress }} />
               </g>
               <g className="sketch-details">
                 <path d="M73 198 L98 199 M82 188 L81 211" />
@@ -244,7 +244,7 @@ function Process() {
   const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.78', 'end 0.3'] })
-  const line = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), { stiffness: 65, damping: 22 })
+  const line = useSpring(useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 65, damping: 22 })
   const steps = [
     { n: '01', title: 'THINK', fa: 'اول گوش می‌دهیم، سؤال می‌پرسیم و مسئله‌ی واقعی را پیدا می‌کنیم.' },
     { n: '02', title: 'BUILD', fa: 'فکر را به تصمیم، طراحی، تجربه و سیستم قابل اجرا تبدیل می‌کنیم.' },
@@ -260,7 +260,7 @@ function Process() {
       <div className="process-track" aria-hidden="true">
         <svg viewBox="0 0 1000 130" preserveAspectRatio="none">
           <path className="process-track-base" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" />
-          <motion.path className="process-track-draw" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" style={{ pathLength: reduceMotion ? 1 : line }} />
+          <motion.path className="process-track-draw" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" style={{ pathLength: line }} />
         </svg>
       </div>
       <div className="process-steps">
