@@ -391,7 +391,7 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
   const reduceMotion = useReducedMotion()
   return (
     <motion.div
-      className={className}
+      className={`reveal-item ${className}`}
       initial={reduceMotion ? false : { opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
