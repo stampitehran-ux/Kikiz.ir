@@ -93,3 +93,16 @@ test('mobile navigation opens, navigates and closes', async ({ page }, testInfo)
   await expect(page).toHaveURL(/#services$/);
   await expect(page.locator('#mobile-navigation')).toHaveCount(0);
 });
+
+
+test('editorial layout stays inside compact, tablet and desktop widths', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [320, 360, 390, 720, 721, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
