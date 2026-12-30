@@ -7,7 +7,7 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: validate-${{ github.ref }}
@@ -15,28 +15,16 @@ concurrency:
 
 jobs:
   build:
-    name: Lockfile, TypeScript and production build
+    name: Lockfile, TypeScript, production build and browser QA
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: true
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate reproducible lockfile when missing
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          git add package-lock.json
-          if ! git diff --cached --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "chore: add reproducible npm lockfile"
-            git push
-          fi
+          cache: npm
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Type-check and production build
