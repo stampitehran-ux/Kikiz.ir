@@ -1,19 +1,14 @@
-# KIKIZ Typography System — V8.1.1
+# Typography System — Human-made Field Notes
 
-## Decision
-- Persian / Arabic script: Estedad Variable, self-hosted through npm package `@fontsource-variable/estedad`.
-- English display: EB Garamond.
-- English body and UI: Lato.
-- Amiri and Peyda are not used in the active design.
-
-## Why Estedad
-Estedad is an Arabic–Latin sans-serif family with nine standard weights and a variable weight axis. Its upstream project describes it as compact, smooth, low-contrast, and optimized for screen and web use. It is distributed under the SIL Open Font License 1.1, so it can be bundled and self-hosted in this commercial website while retaining the license and notices.
+## Current stack
+- Persian / Arabic: **Estedad Variable**, bundled locally through `@fontsource-variable/estedad` under SIL Open Font License 1.1.
+- English primary / display: **Lato** for strong, clean display and readable UI.
+- English editorial accent: **EB Garamond Italic** for selected emphasis words, used sparingly to introduce contrast.
+- Utility metadata: system `Courier New` stack; no runtime Google Fonts dependency.
+- Amiri and Peyda are not active fonts.
 
 ## Usage
-Persian body: 400; supporting emphasis: 500–600; headings: 700–800; selected display emphasis: 900. English body/UI remains Lato; English editorial display remains EB Garamond.
-
-## Delivery
-The Estedad webfont is installed from npm and bundled locally by Vite. It does not depend on Google Fonts or a runtime third-party font CDN. Keep the upstream OFL notice when redistributing font files.
+Persian body and headings use Estedad Variable with controlled weight and natural line-height. Lato carries the main English hierarchy. EB Garamond italic is an accent, not the primary English typeface. Avoid applying one script's font to the other script by inheritance.
 
 ## QA
-Visual review is still required on actual Persian copy at desktop and mobile sizes. Check numeral forms, punctuation, mixed RTL/LTR text, line breaks, font loading, and CLS after building.
+Visual review remains necessary on actual Persian copy across desktop and mobile. Confirm shaping, mixed RTL/LTR punctuation, line breaks, numeral forms, font loading and layout shift on target browsers.
