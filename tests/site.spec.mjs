@@ -22,6 +22,15 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   }
 
   await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+  const viewportHeight = page.viewportSize()?.height ?? 800;
+  const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let top = 0; top < pageHeight; top += Math.round(viewportHeight * 0.72)) {
+    await page.evaluate(value => window.scrollTo(0, value), top);
+    await page.waitForTimeout(180);
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(900);
   await page.screenshot({ path: testInfo.outputPath('homepage.png'), fullPage: true });
 
   expect(pageErrors).toEqual([]);
