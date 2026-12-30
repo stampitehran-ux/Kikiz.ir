@@ -1,6 +1,6 @@
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
-import { useRef } from 'react'
+import { ArrowUpLeft, MoveUpRight } from 'lucide-react'
+import { useRef, useState } from 'react'
 import './styles.css'
 
 const services = [
@@ -41,27 +41,44 @@ export default function App() {
 }
 
 function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const links = [
+    ['درباره ما', '#about'],
+    ['خدمات', '#services'],
+    ['پروژه‌ها', '#projects'],
+    ['KIKIZ THINKS', '#thinks'],
+    ['شبکه استعداد', '#talent'],
+  ]
   return (
     <header className="site-header" dir="rtl">
-      <a className="brand-lockup" href="#home" aria-label="KIKIZ home">
+      <a className="brand-lockup" href="#home" aria-label="KIKIZ home" onClick={() => setMenuOpen(false)}>
         <span className="brand-symbol">k<span>.</span></span>
         <span className="brand-name">KIKIZ</span>
       </a>
       <nav className="main-nav" aria-label="ناوبری اصلی">
-        <a href="#about">درباره ما</a>
-        <a href="#services">خدمات</a>
-        <a href="#projects">پروژه‌ها</a>
-        <a href="#thinks">KIKIZ THINKS</a>
-        <a href="#talent">شبکه استعداد</a>
+        {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
       </nav>
       <a className="header-contact" href="#contact">
         <span>شروع گفتگو</span><ArrowUpLeft size={15} strokeWidth={1.7} />
       </a>
-      <a className="mobile-contact" href="#contact" aria-label="شروع گفتگو"><ArrowUpLeft size={19} /></a>
+      <div className="mobile-header-actions">
+        <a className="mobile-contact" href="#contact" aria-label="شروع گفتگو"><ArrowUpLeft size={19} /></a>
+        <button className={`mobile-menu-button ${menuOpen ? 'is-open' : ''}`} type="button" aria-label={menuOpen ? 'بستن منو' : 'باز کردن منو'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(value => !value)}>
+          <span /><span />
+        </button>
+      </div>
+      {menuOpen && (
+        <nav id="mobile-navigation" className="mobile-nav" aria-label="ناوبری موبایل">
+          {links.map(([label, href], index) => (
+            <a key={href} href={href} onClick={() => setMenuOpen(false)}>
+              <span>0{index + 1}</span>{label}<ArrowUpLeft size={15} />
+            </a>
+          ))}
+        </nav>
+      )}
     </header>
   )
 }
-
 function Hero() {
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
