@@ -38,6 +38,7 @@ test('Persian and English font families are loaded and applied', async ({ page }
       bodyFamily: getComputedStyle(document.body).fontFamily,
       estedadLoaded: document.fonts.check('400 16px "Estedad Variable"'),
       latoLoaded: document.fonts.check('700 48px "Lato"'),
+      garamondLoaded: document.fonts.check('400 48px "EB Garamond"'),
     };
   });
 
@@ -46,6 +47,7 @@ test('Persian and English font families are loaded and applied', async ({ page }
   expect(typography.bodyFamily).toContain('Lato');
   expect(typography.estedadLoaded).toBeTruthy();
   expect(typography.latoLoaded).toBeTruthy();
+  expect(typography.garamondLoaded).toBeTruthy();
 });
 
 test('layout has no horizontal overflow at the target viewport', async ({ page }) => {
