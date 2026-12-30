@@ -15,7 +15,11 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await expect(page.locator('#talent')).toBeAttached();
   await expect(page.locator('#contact')).toBeAttached();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('navigation')).toBeVisible();
+  if (testInfo.project.name === 'mobile-chromium') {
+    await expect(page.getByRole('button', { name: 'باز کردن منو' })).toBeVisible();
+  } else {
+    await expect(page.getByRole('navigation', { name: 'ناوبری اصلی' })).toBeVisible();
+  }
 
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: testInfo.outputPath('homepage.png'), fullPage: true });
@@ -67,4 +71,16 @@ test('all primary navigation links point to real page sections', async ({ page }
   for (const href of links) {
     await expect(page.locator(href)).toBeAttached();
   }
+});
+
+
+test('mobile navigation opens, navigates and closes', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chromium', 'Mobile-only interaction');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'باز کردن منو' }).click();
+  const mobileNav = page.locator('#mobile-navigation');
+  await expect(mobileNav).toBeVisible();
+  await mobileNav.getByRole('link', { name: /خدمات/ }).click();
+  await expect(page).toHaveURL(/#services$/);
+  await expect(page.locator('#mobile-navigation')).toHaveCount(0);
 });
