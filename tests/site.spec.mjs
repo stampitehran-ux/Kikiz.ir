@@ -37,6 +37,13 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(900);
   await page.screenshot({ path: testInfo.outputPath('homepage.png'), fullPage: true });
+  await page.locator('.site-header').screenshot({ path: testInfo.outputPath('header.png') });
+  await page.locator('#home').screenshot({ path: testInfo.outputPath('hero.png') });
+  await page.locator('#about').screenshot({ path: testInfo.outputPath('about.png') });
+  await page.locator('#services').screenshot({ path: testInfo.outputPath('services.png') });
+  await page.locator('#projects').screenshot({ path: testInfo.outputPath('projects.png') });
+  await page.locator('.process-section').screenshot({ path: testInfo.outputPath('process.png') });
+  await page.locator('#talent').screenshot({ path: testInfo.outputPath('talent.png') });
 
   expect(pageErrors).toEqual([]);
 });
