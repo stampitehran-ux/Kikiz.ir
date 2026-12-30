@@ -1,0 +1,47 @@
+# KIKIZ — Human-made / Field Notes Design System
+
+## Intent
+A confident, editorial food-business studio with a human hand in the details. The interface should feel authored, lived-in and intelligent — not an AI template, not a restaurant menu, and not a polished corporate dashboard.
+
+## Visual principles
+- Off-white paper is the dominant canvas; ink/navy text and a clear cobalt-blue signal.
+- Yellow is a small annotation colour, not a second primary brand colour.
+- Large typography creates hierarchy; asymmetry creates character.
+- Hand-drawn marks must carry meaning: circling a word, tracing an operational path, or annotating a working sketch. No decorative scribble wallpaper.
+- Use real project imagery only after KIKIZ supplies and approves it. Current project rows are typographic placeholders, explicitly marked as case notes in preparation.
+- Never invent project outcomes, client metrics, staff counts, or service claims.
+
+## Homepage rhythm
+1. Header — small typographic mark and compact RTL navigation.
+2. Hero — “WE CARE ABOUT YOUR BUSINESS.” paired with an original hand-drawn restaurant floor / guest-flow study.
+3. Point of view — “WE CARE BEYOND THE BRAND.”
+4. Capabilities — five editorial rows, not generic cards.
+5. Selected work — typographic project notes pending approved case material.
+6. Process — Think / Build / Grow, connected by a scroll-drawn path.
+7. KIKIZ THINKS — editorial pillars.
+8. Talent Network — candidate-facing positioning only; no employer portal.
+9. Founders — names and roles only; no invented biographies.
+10. Contact — direct, human CTA.
+
+## Motion
+- Hero circle and floor-plan route draw against hero scroll progress.
+- Think / Build / Grow connector draws while the process section moves through the viewport.
+- Content reveals are restrained, one-shot and short.
+- Reduced-motion preference must remain respected.
+- Avoid constant marquee, fake cursor, excessive magnetic effects, and motion that exists only to look technical.
+
+## Responsive
+- Desktop uses an asymmetric two-column hero and generous editorial whitespace.
+- Mobile is re-composed as a vertical narrative; the sketch follows the headline, project rows simplify, and navigation collapses to a direct contact affordance.
+- Verify at 1440, 1024, 720, 390 and 320 CSS pixels.
+
+## Typography
+- Persian: Estedad Variable.
+- English display/body: Lato for strong editorial headlines and readable UI; EB Garamond remains available for future editorial quotations/long-form use.
+- Do not use Amiri or Peyda.
+- Persian text explicitly uses Estedad; English display must not inherit Persian typography.
+
+## Open visual decisions
+- Final project imagery and detailed case-study copy await owner-approved source assets.
+- Final font approval requires visual review on actual Persian copy across desktop and mobile.
+- Final language switcher and Light / Dark / System modes are not implemented in this visual iteration.
