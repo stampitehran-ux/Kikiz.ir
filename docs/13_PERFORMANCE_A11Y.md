@@ -1,0 +1,12 @@
+# Performance & Accessibility
+- lazy images
+- responsive images
+- AVIF/WebP
+- font-display swap
+- reduce motion support
+- semantic landmarks
+- keyboard navigation
+- visible focus
+- contrast AA
+- no layout shift
+- preload only critical assets
