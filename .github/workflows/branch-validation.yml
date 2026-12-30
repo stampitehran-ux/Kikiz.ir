@@ -41,3 +41,14 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Type-check and production build
         run: npm run build
+      - name: Install Chromium for browser QA
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser checks
+        run: npm run test:e2e
+      - name: Upload browser screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kikiz-browser-qa
+          path: test-results/
+          if-no-files-found: ignore
