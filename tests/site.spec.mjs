@@ -8,6 +8,9 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await expect(page).toHaveTitle(/KIKIZ/i);
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText('WE');
+  await expect(page.locator('.brand-symbol')).toBeVisible();
+  expect(await page.locator('.brand-symbol').evaluate(node => node.tagName.toLowerCase())).toBe('svg');
+  await expect(page.locator('.sketch-route')).toBeAttached();
   await expect(page.locator('#about')).toBeAttached();
   await expect(page.locator('#services')).toBeAttached();
   await expect(page.locator('#projects')).toBeAttached();
@@ -61,6 +64,8 @@ test('Persian and English font families are loaded and applied', async ({ page }
   expect(typography.estedadLoaded).toBeTruthy();
   expect(typography.latoLoaded).toBeTruthy();
   expect(typography.garamondLoaded).toBeTruthy();
+  const careFace = await page.locator('.care-word').evaluate(node => getComputedStyle(node).fontFamily);
+  expect(careFace).toContain('EB Garamond');
 });
 
 test('layout has no horizontal overflow at the target viewport', async ({ page }) => {
