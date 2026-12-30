@@ -18,6 +18,7 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await expect(page.locator('#projects')).toBeAttached();
   await expect(page.locator('#thinks')).toBeAttached();
   await expect(page.locator('#talent')).toBeAttached();
+  await expect(page.locator('#team')).toBeAttached();
   await expect(page.locator('#contact')).toBeAttached();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   if (testInfo.project.name === 'mobile-chromium') {
