@@ -1,19 +1,362 @@
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowDown, ArrowUpLeft } from 'lucide-react'
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef } from 'react'
-import { projects, services } from './data/content'
-import { FadeIn } from './components/FadeIn'
-import { ContactButton } from './components/ContactButton'
-import { Cursor } from './components/Cursor'
-import { AnimatedText } from './components/AnimatedText'
 import './styles.css'
+
+const services = [
+  { n: '01', title: 'Concept & launch', fa: 'از شکل‌گیری ایده و مدل کسب‌وکار تا طراحی تجربه و روز افتتاح.' },
+  { n: '02', title: 'Brand direction', fa: 'استراتژی، جایگاه‌یابی، نام‌گذاری و ساخت هویت متمایز.' },
+  { n: '03', title: 'Menu intelligence', fa: 'طراحی و مهندسی منو، قیمت‌گذاری و تصمیم‌گیری بر پایه عدد.' },
+  { n: '04', title: 'Marketing & growth', fa: 'محتوا، ارتباط با مشتری، کمپین و رشد قابل‌اندازه‌گیری.' },
+  { n: '05', title: 'People & operations', fa: 'استانداردها، آموزش، جذب نیرو و ساختن سیستم اجرایی.' },
+]
+
+const projects = [
+  { n: '01', name: 'Huqqa Lounge', tag: 'Hospitality' },
+  { n: '02', name: 'Munchi', tag: 'Food brand' },
+  { n: '03', name: 'Puffy Patty', tag: 'Food brand' },
+]
+
+const thinkingPillars = ['KIKIZ Perspective', 'The Why Behind', 'Trend Radar', 'Interactive Insights']
+
 export default function App() {
- const {scrollYProgress}=useScroll(),progress=useTransform(scrollYProgress,[0,1],['0%','100%'])
- return <div className="min-h-screen overflow-x-clip bg-ink text-white"><Cursor/><motion.div className="fixed left-0 top-0 z-[80] h-[2px] bg-kikiz" style={{width:progress}}/><Hero/><About/><Services/><Projects/><Contact/></div>
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+
+  return (
+    <main className="site-shell">
+      <motion.div className="reading-progress" style={{ scaleX: progress }} />
+      <SiteHeader />
+      <Hero />
+      <About />
+      <Services />
+      <Projects />
+      <Process />
+      <Thinks />
+      <Talent />
+      <Team />
+      <Contact />
+    </main>
+  )
 }
-function Hero(){return <section className="relative flex min-h-screen flex-col overflow-hidden px-5 sm:px-8 md:px-10"><nav className="relative z-30 flex items-center justify-between pt-6 sm:pt-8"><a href="#" className="flex items-center gap-3"><span className="text-2xl font-black tracking-[-.08em] text-kikiz">KIKIZ</span><span className="hidden text-xs font-bold uppercase tracking-[0.25em] text-fog/60 sm:block">Food Brand Architects</span></a><div className="hidden items-center gap-10 text-xs font-semibold uppercase tracking-[0.22em] text-fog/80 md:flex"><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div><a href="#contact" className="text-xs uppercase tracking-widest md:hidden">Let's talk ↗</a></nav><div className="relative z-20 flex flex-1 flex-col justify-between pb-7 pt-8 sm:pt-10"><div><motion.p initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{delay:.1,duration:.7}} className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-kikiz sm:text-xs">Tehran / Iran · Since 2014</motion.p><motion.h1 initial={{opacity:0,y:70}} animate={{opacity:1,y:0}} transition={{delay:.15,duration:.9}} className="hero-heading font-display select-none text-[19vw] font-black uppercase leading-[.78] tracking-[-.06em] sm:text-[17vw] md:text-[16vw] lg:text-[15.5vw]">WE BUILD</motion.h1><motion.h1 initial={{opacity:0,y:70}} animate={{opacity:1,y:0}} transition={{delay:.23,duration:.9}} className="hero-heading font-display -mt-1 select-none text-[19vw] font-black uppercase leading-[.78] tracking-[-.06em] sm:text-[17vw] md:text-[16vw] lg:text-[15.5vw]">FOOD BRANDS</motion.h1></div><div className="relative z-30 flex items-end justify-between gap-6"><motion.p initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{delay:.35}} className="max-w-[360px] text-sm font-light leading-7 text-fog/80 sm:text-base">از ایده تا افتتاح، از برند تا رشد. کیکیز کنار کسب‌وکارهای غذایی می‌ایستد تا ماندگار و قابل رشد شوند.</motion.p><ContactButton/></div></div><div className="pointer-events-none absolute left-1/2 top-[49%] z-10 hidden -translate-x-1/2 -translate-y-1/2 md:block"><div className="relative grid size-[300px] place-items-center rounded-full border border-white/10 sm:size-[390px] lg:size-[470px]"><div className="absolute inset-[13%] rounded-full border border-kikiz/30"/><div className="absolute inset-[28%] rounded-full border border-white/10"/><div className="absolute -right-2 top-1/2 size-4 -translate-y-1/2 rounded-full bg-kikiz"/><span className="relative text-5xl font-black tracking-[-.1em] text-kikiz opacity-90">K</span></div></div><div className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 md:block"><motion.div animate={{y:[0,8,0]}} transition={{repeat:Infinity,duration:1.6}} className="text-white/30"><ArrowDown size={18}/></motion.div></div></section>}
-function About(){return <section id="about" className="relative flex min-h-screen items-center px-5 py-24 sm:px-8 md:px-10 md:py-32"><div className="absolute left-[4%] top-[12%] hidden text-[10px] font-bold uppercase tracking-[.25em] text-white/25 md:block">01 / ABOUT KIKIZ</div><div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-12 text-center"><FadeIn><h2 className="hero-heading font-display text-[18vw] font-black uppercase leading-[.78] tracking-[-.06em] sm:text-[14vw] md:text-[12vw]">ABOUT US</h2></FadeIn><AnimatedText text="کیکیـز روی طراحی، ساخت و رشد برندهای غذایی کار می‌کند؛ از کانسپت و هویت برند تا منو، عملیات، مارکتینگ و تجربه مشتری. هدف ما ساخت کسب‌وکارهایی است که هم زیبا باشند، هم قابل اجرا و هم قابل رشد."/><FadeIn delay={.2}><ContactButton/></FadeIn></div></section>}
-function Services(){return <section id="services" className="rounded-t-[40px] bg-white px-5 py-20 text-ink sm:rounded-t-[55px] sm:px-8 sm:py-28 md:rounded-t-[70px] md:px-10 md:py-36"><div className="mx-auto max-w-6xl"><FadeIn><div className="mb-16 flex items-end justify-between border-b border-black/10 pb-5"><span className="text-[10px] font-bold uppercase tracking-[.25em] opacity-40">02 / CAPABILITIES</span><span className="hidden text-[10px] font-bold uppercase tracking-[.25em] opacity-40 sm:block">DESIGN → BUILD → GROW</span></div></FadeIn><FadeIn><h2 className="font-display mb-16 text-[20vw] font-black uppercase leading-[.78] tracking-[-.07em] sm:text-[15vw] md:mb-24 md:text-[12vw]">SERVICES</h2></FadeIn><div className="mx-auto max-w-5xl">{services.map(([num,title,desc],i)=><FadeIn key={num} delay={i*.08}><div className="group grid grid-cols-[52px_1fr_auto] items-start gap-4 border-t border-black/15 py-8 sm:grid-cols-[120px_1fr_auto] sm:gap-8 sm:py-11 md:grid-cols-[170px_1fr_auto]"><div className="text-[48px] font-black leading-none tracking-[-.06em] sm:text-[90px] md:text-[120px]">{num}</div><div><h3 className="mb-3 text-xl font-semibold uppercase tracking-tight sm:text-2xl md:text-3xl">{title}</h3><p className="max-w-2xl text-sm leading-7 opacity-55 sm:text-base md:text-lg">{desc}</p></div><div className="mt-1 grid size-9 place-items-center rounded-full border border-black/15 transition group-hover:bg-kikiz group-hover:text-white"><ArrowUpLeft size={15}/></div></div></FadeIn>)}</div></div></section>}
-function Projects(){return <section id="projects" className="-mt-8 rounded-t-[40px] bg-ink px-5 pb-24 pt-20 sm:-mt-12 sm:rounded-t-[55px] sm:px-8 sm:pt-28 md:-mt-16 md:rounded-t-[70px] md:px-10 md:pt-36"><div className="mx-auto max-w-6xl"><FadeIn><div className="mb-16 flex items-end justify-between border-b border-white/10 pb-5"><span className="text-[10px] font-bold uppercase tracking-[.25em] text-white/35">03 / SELECTED WORK</span><span className="hidden text-[10px] font-bold uppercase tracking-[.25em] text-white/35 sm:block">CASE STUDIES</span></div></FadeIn><FadeIn><h2 className="font-display mb-16 text-[20vw] font-black uppercase leading-[.78] tracking-[-.07em] sm:text-[15vw] md:mb-24 md:text-[12vw]">PROJECTS</h2></FadeIn><div className="space-y-5">{projects.map((p,i)=><ProjectCard key={p.id} project={p} index={i}/>)}</div></div></section>}
-function ProjectCard({project,index}:{project:typeof projects[number];index:number}){const ref=useRef<HTMLDivElement>(null),{scrollYProgress}=useScroll({target:ref,offset:['start end','end start']}),scale=useTransform(scrollYProgress,[0,1],[1,.94-index*.015]);return <div ref={ref} className="h-[82vh] min-h-[620px]"><motion.article style={{scale}} className="sticky top-20 flex h-[78vh] min-h-[580px] flex-col overflow-hidden rounded-[34px] border border-white/15 bg-[#101010] p-4 sm:rounded-[46px] sm:p-6 md:top-24 md:rounded-[58px] md:p-8"><div className="flex items-start justify-between gap-4 pb-5 sm:pb-7"><div><p className="mb-2 text-[10px] uppercase tracking-[.25em] text-white/40">{project.type}</p><h3 className="text-3xl font-bold sm:text-5xl">{project.name}</h3><p className="mt-2 text-xs text-white/45">{project.meta}</p></div><span className="text-xs text-white/35">0{index+1} / 0{projects.length}</span></div><div className="relative flex-1 overflow-hidden rounded-[24px] bg-[#20242a]" style={{backgroundColor:project.accent}}><div className="absolute inset-0 opacity-30" style={{backgroundImage:'linear-gradient(135deg, transparent 48%, rgba(255,255,255,.55) 49%, transparent 50%)',backgroundSize:'42px 42px'}}/><div className="absolute inset-0 grid place-items-center"><span className="text-5xl font-black uppercase tracking-tight text-white/90 sm:text-8xl">{project.name}</span></div></div></motion.article></div>}
-function Contact(){return <section id="contact" className="bg-white px-5 py-28 text-ink sm:px-8 md:px-10 md:py-40"><div className="mx-auto max-w-6xl"><p className="mb-8 text-xs font-bold uppercase tracking-[.25em] opacity-40">04 / NEXT CHAPTER</p><h2 className="font-display mb-12 text-[17vw] font-black uppercase leading-[.82] tracking-[-.07em] sm:text-[13vw] md:text-[11vw]">LET'S BUILD<br/>SOMETHING.</h2><div className="flex flex-col items-start justify-between gap-10 border-t border-black/15 pt-8 sm:flex-row sm:items-end"><p className="max-w-md text-lg leading-8 opacity-65">یک ایده، یک چالش یا یک کسب‌وکار در حال رشد دارید؟ بیایید درباره قدم بعدی صحبت کنیم.</p><a href="mailto:hello@kikiz.ir" className="inline-flex items-center gap-4 rounded-full bg-kikiz px-7 py-4 text-sm font-bold text-white">Start a conversation <ArrowUpLeft size={18}/></a></div><footer className="mt-24 flex flex-col justify-between gap-4 border-t border-black/10 pt-6 text-xs opacity-50 sm:flex-row"><span>KIKIZ — FOOD BRAND ARCHITECTS</span><span>© KIKIZ · ARDALAN AZIMIAN / ERFAN MOMENZADEH</span></footer></div></section>}
+
+function SiteHeader() {
+  return (
+    <header className="site-header" dir="rtl">
+      <a className="brand-lockup" href="#home" aria-label="KIKIZ home">
+        <span className="brand-symbol">k<span>.</span></span>
+        <span className="brand-name">KIKIZ</span>
+      </a>
+      <nav className="main-nav" aria-label="ناوبری اصلی">
+        <a href="#about">درباره ما</a>
+        <a href="#services">خدمات</a>
+        <a href="#projects">پروژه‌ها</a>
+        <a href="#thinks">KIKIZ THINKS</a>
+        <a href="#talent">شبکه استعداد</a>
+      </nav>
+      <a className="header-contact" href="#contact">
+        <span>شروع گفتگو</span><ArrowUpLeft size={15} strokeWidth={1.7} />
+      </a>
+      <a className="mobile-contact" href="#contact" aria-label="شروع گفتگو"><ArrowUpLeft size={19} /></a>
+    </header>
+  )
+}
+
+function Hero() {
+  const ref = useRef<HTMLElement | null>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const sketchProgress = useSpring(useTransform(scrollYProgress, [0.02, 0.88], [0, 1]), { stiffness: 75, damping: 24 })
+
+  return (
+    <section ref={ref} id="home" className="hero-section">
+      <div className="hero-topline">
+        <span className="eyebrow"><i /> FOOD BRAND ARCHITECTS</span>
+        <span className="hero-edition" dir="ltr">FIELD NOTES — 001 / TEHRAN</span>
+      </div>
+
+      <div className="hero-grid">
+        <div className="hero-copy" dir="ltr">
+          <p className="hero-pretitle" dir="rtl">ما فقط به ظاهر برند فکر نمی‌کنیم؛ به تمام چیزی فکر می‌کنیم که آن را زنده نگه می‌دارد.</p>
+          <h1 className="hero-title" lang="en">
+            <span className="title-line title-line-one">WE <span className="care-word">CARE
+              <svg className="care-circle" viewBox="0 0 260 112" aria-hidden="true">
+                <motion.path d="M17 56 C20 15 79 5 139 13 C207 17 251 31 246 62 C240 99 167 105 93 98 C43 96 10 82 17 56" style={{ pathLength: sketchProgress }} />
+              </svg>
+            </span></span>
+            <span className="title-line title-line-two">ABOUT YOUR</span>
+            <span className="title-line title-line-three">BUSINESS<span className="title-period">.</span></span>
+          </h1>
+          <div className="hero-bottom-copy" dir="rtl">
+            <p>از ایده تا افتتاح، از هویت تا عملیات و رشد. کنار کسب‌وکارهای غذایی می‌ایستیم؛ با فکر دقیق، دست‌های درگیر و توجه به جزئیات واقعی.</p>
+            <a className="text-link" href="#about">بیشتر درباره نگاه ما <ArrowUpLeft size={16} /></a>
+          </div>
+        </div>
+
+        <div className="hero-art" aria-label="ترسیم دستی نقشه‌ی یک تجربه‌ی رستورانی" role="img">
+          <div className="art-index">A BUSINESS IS<br />MORE THAN A LOGO</div>
+          <div className="sketch-sheet">
+            <svg className="floor-sketch" viewBox="0 0 520 520" fill="none" aria-hidden="true">
+              <g className="sketch-base">
+                <path d="M92 80 C155 65 219 76 279 72 C341 70 396 82 428 111 L426 389 C382 416 324 407 270 417 C207 424 145 416 91 394 Z" />
+                <path d="M111 103 L406 106 L407 370 C345 390 176 391 111 374 Z" />
+                <path d="M160 112 C156 151 158 181 161 213 M246 108 C239 158 244 189 241 216 M332 108 C325 154 332 185 328 215" />
+                <path d="M110 267 C179 257 238 267 294 264 C345 260 377 269 407 263" />
+                <path d="M110 324 C156 319 204 328 248 325 C305 321 356 327 407 318" />
+                <path d="M147 130 C168 120 190 125 193 145 C195 164 180 177 160 173 C143 169 135 145 147 130Z" />
+                <path d="M232 129 C251 119 273 126 276 145 C280 164 264 177 245 174 C226 169 220 145 232 129Z" />
+                <path d="M319 131 C337 119 359 127 361 145 C364 164 349 177 329 173 C312 169 306 145 319 131Z" />
+                <path d="M142 282 C163 269 187 278 189 299 C191 319 174 331 155 326 C135 322 128 296 142 282Z" />
+                <path d="M230 282 C250 271 273 279 276 298 C279 318 263 330 244 326 C225 322 218 297 230 282Z" />
+                <path d="M318 281 C337 269 360 278 363 298 C366 318 348 330 330 326 C311 321 304 296 318 281Z" />
+                <path d="M123 223 C158 212 182 216 201 231 C223 247 249 248 274 230 C301 211 328 212 365 227" />
+                <path d="M117 353 C170 344 209 355 254 352 C311 348 362 355 398 344" />
+              </g>
+              <g className="sketch-accent">
+                <motion.path d="M56 433 C112 454 145 450 177 434 C212 417 224 393 246 379 C274 360 300 369 324 385 C353 404 381 411 426 397" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M398 82 C433 59 455 49 478 53" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M464 44 L481 53 L465 66" style={{ pathLength: sketchProgress }} />
+                <motion.path d="M58 103 C42 126 40 148 49 170" style={{ pathLength: sketchProgress }} />
+              </g>
+              <g className="sketch-details">
+                <path d="M73 198 L98 199 M82 188 L81 211" />
+                <path d="M420 286 L448 280 M435 271 L437 293" />
+                <path d="M211 457 C231 461 256 461 276 454" />
+              </g>
+            </svg>
+            <span className="sheet-label label-top">GUEST JOURNEY</span>
+            <span className="sheet-label label-bottom">THE FLOOR / THE FEELING / THE FLOW</span>
+            <span className="sheet-stamp">K—01</span>
+          </div>
+          <div className="art-note art-note-one"><span className="note-star">✳</span> every detail<br />has a job</div>
+          <div className="art-note art-note-two">NOT JUST<br />A PRETTY ROOM.</div>
+          <span className="art-caption">A SMALL STUDY OF HOW THINGS WORK.</span>
+        </div>
+      </div>
+
+      <div className="hero-footer">
+        <span className="hero-scroll"><ArrowDownLeft size={15} /> اسکرول کن، بیشتر ببین</span>
+        <span className="hero-services" dir="ltr">STRATEGY <b>·</b> BRAND <b>·</b> OPERATIONS <b>·</b> GROWTH</span>
+        <span className="hero-coordinate" dir="ltr">35° 41' N / 51° 25' E</span>
+      </div>
+    </section>
+  )
+}
+
+function About() {
+  return (
+    <section id="about" className="about-section section-pad">
+      <SectionLabel number="01" label="THE WAY WE SEE IT" fa="نگاه کیکیز" />
+      <div className="about-layout">
+        <div className="about-aside">
+          <span className="scribble-star">✳</span>
+          <p>THE WORK<br />IS NEVER JUST<br />THE WORK.</p>
+          <svg viewBox="0 0 170 40" aria-hidden="true"><path d="M4 23 C45 3 98 7 164 18" /></svg>
+        </div>
+        <div className="about-main">
+          <Reveal>
+            <h2 className="statement-title" dir="ltr">WE CARE <em>BEYOND</em><br />THE BRAND.</h2>
+          </Reveal>
+          <Reveal delay={0.12}>
+            <p className="statement-copy" dir="rtl">برای ما، برند از لوگو و رنگ شروع نمی‌شود و به یک افتتاحیه هم ختم نمی‌شود. به آدم‌ها، تصمیم‌ها، عددها، تجربه‌ی مشتری و جزئیاتی فکر می‌کنیم که هر روز یک کسب‌وکار را سرپا نگه می‌دارند.</p>
+          </Reveal>
+          <div className="about-footnote">
+            <span>GOOD DESIGN SHOULD<br />MAKE GOOD BUSINESS.</span>
+            <span className="footnote-arrow">↙</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Services() {
+  return (
+    <section id="services" className="services-section section-pad">
+      <SectionLabel number="02" label="WHAT WE DO" fa="حوزه‌های کار" />
+      <div className="services-intro">
+        <h2 dir="ltr">THOUGHTFUL<br /><span>BY DESIGN.</span></h2>
+        <p dir="rtl">مسئله‌ها همیشه از یک نقطه شروع نمی‌شوند. ما از همان‌جایی وارد می‌شویم که کسب‌وکار واقعاً به ما نیاز دارد.</p>
+      </div>
+      <div className="services-list">
+        {services.map((service, index) => (
+          <Reveal key={service.n} delay={index * 0.035}>
+            <article className="service-row">
+              <span className="service-number">{service.n}</span>
+              <h3 dir="ltr">{service.title}</h3>
+              <p dir="rtl">{service.fa}</p>
+              <span className="service-arrow"><ArrowUpLeft size={19} /></span>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <div className="services-margin-note">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
+    </section>
+  )
+}
+
+function Projects() {
+  return (
+    <section id="projects" className="projects-section section-pad">
+      <SectionLabel number="03" label="SELECTED WORK" fa="پروژه‌های منتخب" />
+      <div className="projects-heading">
+        <h2 dir="ltr">A FEW<br /><span>GOOD STORIES.</span></h2>
+        <p dir="rtl">هر پروژه مسئله‌ی خودش را دارد. روایت و جزئیات هرکدام را با اطلاعات و تصاویر تأییدشده منتشر می‌کنیم.</p>
+      </div>
+      <div className="project-list">
+        {projects.map((project, index) => (
+          <Reveal key={project.n} delay={index * 0.07}>
+            <article className="project-row">
+              <span className="project-number">{project.n}</span>
+              <div className="project-name-wrap">
+                <h3 dir="ltr">{project.name}</h3>
+                <span>{project.tag}</span>
+              </div>
+              <span className="project-status">CASE NOTES<br />IN PREPARATION</span>
+              <span className="project-arrow"><MoveUpRight size={20} /></span>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <p className="project-disclaimer" dir="rtl">تصاویر و شرح تفصیلی پروژه‌ها پس از انتخاب و تأیید نهایی اضافه خواهند شد.</p>
+    </section>
+  )
+}
+
+function Process() {
+  const ref = useRef<HTMLElement | null>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.78', 'end 0.3'] })
+  const line = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), { stiffness: 65, damping: 22 })
+  const steps = [
+    { n: '01', title: 'THINK', fa: 'اول گوش می‌دهیم، سؤال می‌پرسیم و مسئله‌ی واقعی را پیدا می‌کنیم.' },
+    { n: '02', title: 'BUILD', fa: 'فکر را به تصمیم، طراحی، تجربه و سیستم قابل اجرا تبدیل می‌کنیم.' },
+    { n: '03', title: 'GROW', fa: 'نتیجه را می‌سنجیم، یاد می‌گیریم و برای رشد بهتر اصلاح می‌کنیم.' },
+  ]
+  return (
+    <section ref={ref} className="process-section section-pad">
+      <SectionLabel number="04" label="HOW WE MOVE" fa="روش کار" />
+      <div className="process-head">
+        <h2 dir="ltr">THINK.<br />BUILD.<br /><span>GROW.</span></h2>
+        <p dir="rtl">یک مسیر خطی و از پیش‌تعیین‌شده نداریم. اما هر همکاری باید از فهم درست شروع شود و به نتیجه‌ای قابل لمس برسد.</p>
+      </div>
+      <div className="process-track" aria-hidden="true">
+        <svg viewBox="0 0 1000 130" preserveAspectRatio="none">
+          <path className="process-track-base" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" />
+          <motion.path className="process-track-draw" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" style={{ pathLength: line }} />
+        </svg>
+      </div>
+      <div className="process-steps">
+        {steps.map((step, index) => (
+          <Reveal key={step.n} delay={index * 0.12}>
+            <article className="process-step">
+              <span className="step-number">{step.n}</span>
+              <h3 dir="ltr">{step.title}</h3>
+              <p dir="rtl">{step.fa}</p>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <span className="process-margin-note">A LITTLE LESS GUESSWORK.<br />A LOT MORE INTENTION.</span>
+    </section>
+  )
+}
+
+function Thinks() {
+  return (
+    <section id="thinks" className="thinks-section section-pad">
+      <SectionLabel number="05" label="KIKIZ THINKS" fa="فکرهایی فراتر از پروژه" />
+      <div className="thinks-layout">
+        <div>
+          <p className="thinks-kicker">AN OPEN NOTEBOOK FOR THE FOOD BUSINESS.</p>
+          <h2 dir="ltr">THINKING<br />IS PART OF<br /><em>THE WORK.</em></h2>
+        </div>
+        <div className="thinks-copy">
+          <p dir="rtl">اینجا درباره چرایی تصمیم‌ها، تغییرات بازار، تجربه‌ی مهمان و چیزهایی می‌نویسیم که آینده‌ی کسب‌وکارهای غذایی را شکل می‌دهند.</p>
+          <div className="thinking-pills">
+            {thinkingPillars.map((pillar, i) => <span key={pillar}><b>0{i + 1}</b>{pillar}</span>)}
+          </div>
+          <span className="coming-note">EDITORIAL SERIES / COMING INTO FOCUS</span>
+        </div>
+      </div>
+      <div className="thinks-bottom-rule"><span>KIKIZ THINKS</span><span>IDEAS ARE MEANT TO BE USED.</span></div>
+    </section>
+  )
+}
+
+function Talent() {
+  return (
+    <section id="talent" className="talent-section">
+      <div className="talent-scribble" aria-hidden="true">
+        <svg viewBox="0 0 420 240"><path d="M14 144 C53 67 141 24 231 42 C322 58 392 122 382 176 C372 231 268 230 177 209 C86 188 3 203 14 144Z" /></svg>
+        <span>PEOPLE MAKE<br />THE PLACE.</span>
+      </div>
+      <div className="talent-content">
+        <span className="talent-eyebrow">KIKIZ TALENT NETWORK / 06</span>
+        <h2 dir="ltr">GOOD PEOPLE.<br /><em>GOOD HOSPITALITY.</em></h2>
+        <p dir="rtl">فرصت‌ها با آدم‌های درست ساخته می‌شوند. شبکه‌ی استعداد کیکیز برای معرفی و ارتباط حرفه‌ای با نیروهای حوزه‌ی رستوران و مهمان‌نوازی شکل گرفته است.</p>
+        <a href="#contact" className="talent-link">آشنایی با شبکه استعداد <ArrowUpLeft size={17} /></a>
+        <small>برای متخصصان و جویندگان فرصت شغلی؛ ثبت‌نام به‌معنای تضمین استخدام نیست.</small>
+      </div>
+    </section>
+  )
+}
+
+function Team() {
+  return (
+    <section className="team-section section-pad">
+      <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
+      <div className="team-head">
+        <h2 dir="ltr">BUILT BY<br /><em>PEOPLE.</em></h2>
+        <p dir="rtl">کیکیـز حاصل همکاری آدم‌هایی است که به جزئیات اهمیت می‌دهند و کسب‌وکار را از نزدیک می‌شناسند.</p>
+      </div>
+      <div className="founders-list">
+        <div className="founder-row"><span>01</span><strong>Ardalan Azimian</strong><small>FOUNDER</small><span className="founder-mark">↗</span></div>
+        <div className="founder-row"><span>02</span><strong>Erfan Momenzadeh</strong><small>CO-FOUNDER</small><span className="founder-mark">↗</span></div>
+      </div>
+    </section>
+  )
+}
+
+function Contact() {
+  return (
+    <section id="contact" className="contact-section">
+      <div className="contact-topline"><span>08 / THE NEXT GOOD THING</span><span>LET'S MAKE IT MATTER.</span></div>
+      <div className="contact-main">
+        <p dir="rtl">یک ایده، یک چالش یا یک کسب‌وکار در حال رشد دارید؟</p>
+        <h2 dir="ltr">LET'S MAKE<br /><em>IT WORK.</em></h2>
+        <a href="mailto:hello@kikiz.ir" className="contact-cta">شروع یک گفت‌وگوی واقعی <ArrowUpLeft size={18} /></a>
+        <span className="contact-side-note">NO BIG PROMISES.<br />JUST GOOD WORK.</span>
+      </div>
+      <footer className="site-footer" dir="rtl">
+        <a className="footer-brand" href="#home"><span className="brand-symbol">k<span>.</span></span> KIKIZ</a>
+        <span>طراحی، ساخت و رشد برندهای غذایی</span>
+        <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
+        <a href="#home" className="back-top">بازگشت به بالا <ArrowUpLeft size={14} /></a>
+      </footer>
+    </section>
+  )
+}
+
+function SectionLabel({ number, label, fa }: { number: string; label: string; fa: string }) {
+  return (
+    <div className="section-label">
+      <span className="section-index">{number} /</span>
+      <span className="section-label-en">{label}</span>
+      <span className="section-label-fa" dir="rtl">{fa}</span>
+      <span className="label-rule" />
+    </div>
+  )
+}
+
+function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  )
+}
