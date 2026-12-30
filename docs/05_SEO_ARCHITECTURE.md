@@ -1,0 +1,11 @@
+# SEO Architecture
+- SSR/SSG in production
+- canonical URLs
+- title/meta/OG/Twitter
+- JSON-LD: Organization, WebSite, BreadcrumbList, Service, Article, FAQPage where eligible
+- sitemap.xml, robots.txt, clean slugs
+- internal linking graph
+- image alt text + width/height
+- Core Web Vitals
+- Persian RTL semantic HTML
+- Search Console + analytics
