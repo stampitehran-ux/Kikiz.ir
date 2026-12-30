@@ -1,0 +1,12 @@
+{
+  "version": "8.1.1-source-snapshot",
+  "direction": "creator-portfolio redesign / historical baseline",
+  "preview": "preview.html",
+  "app": "React + TypeScript + Vite",
+  "dashboard": "dashboard/index.html",
+  "docs": "docs/",
+  "design": "dark editorial / oversized typography / motion-first",
+  "brand": "Kikiz",
+  "typography": "Estedad (Persian/Arabic, SIL OFL) + EB Garamond (English display) + Lato (English body/UI)",
+  "typography_preview": "typography-review.html"
+}
