@@ -36,16 +36,12 @@ button, input, textarea { font: inherit; }
   font-family: 'Estedad Variable', sans-serif;
 }
 
-[dir="rtl"] .hero-heading:lang(fa),
-[dir="rtl"] h1:lang(fa),
-[dir="rtl"] h2:lang(fa),
-[dir="rtl"] h3:lang(fa) {
+/* Apply Estedad only to explicitly marked Persian text. The document's
+   inherited lang="fa" must not override English editorial display headings. */
+[dir="rtl"] [lang="fa"] {
   font-family: 'Estedad Variable', sans-serif;
-  font-weight: 800;
   letter-spacing: 0;
-  line-height: 1.2;
 }
-
 @media (pointer: coarse) {
   html { scroll-behavior: auto; }
 }
