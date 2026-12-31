@@ -82,3 +82,4 @@ jobs:
             psql -v ON_ERROR_STOP=1 -f "$migration"
           done
           psql -v ON_ERROR_STOP=1 -f supabase/tests/editorial_rls.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/project_media_guards.sql

@@ -1,7 +1,7 @@
 -- Isolated regression fixtures. All data is fictional test-only and rolled back.
 begin;
 insert into auth.users(id) values ('00000000-0000-4000-8000-000000000001');
-insert into public.projects(slug,name,status) values ('qa-published-project','QA fixture','published');
+insert into public.projects(slug,name,status,intro) values ('qa-published-project','QA fixture','published','QA fixture introduction');
 insert into public.editorial_entries(kind,pillar,slug,title,summary,body,status)
 values ('thinks','perspective','qa-public-thinks','QA title','QA summary','QA body','published'),
        ('thinks','trend-radar','qa-private-thinks','','','','draft');

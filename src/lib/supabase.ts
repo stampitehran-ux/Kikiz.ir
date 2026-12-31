@@ -1,3 +1,4 @@
+import { validateImageFile,validateProjectMedia } from './project-media'
 import type { EditorialEntry, EditorialKind, EditorialLocale, EditorialSummary, EditorialTranslation } from './editorial'
 
 export type ProjectStatus = 'draft' | 'published' | 'archived'
@@ -108,15 +109,18 @@ export type PublicProjectSummary = Pick<ProjectRecord,'id'|'slug'|'name'|'catego
 export async function getPublishedProjects(signal?:AbortSignal):Promise<PublicProjectSummary[]>{
   const filters=new URLSearchParams({select:'id,slug,name,category,intro,status,sort_order,hero_media_path',status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
   const rows=await request('/rest/v1/projects?'+filters.toString(),{signal}) as PublicProjectSummary[]
-  return rows.filter(row=>row.status==='published').sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
+  return rows.filter(row=>row.status==='published'&&!!row.intro?.trim()).sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
 }
 export async function getProjectBySlug(slug:string,signal?:AbortSignal):Promise<ProjectRecord|null>{
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return null
   const filters=new URLSearchParams({select:'*',slug:'eq.'+slug,status:'eq.published',limit:'1'})
   const rows=await request('/rest/v1/projects?'+filters.toString(),{signal}) as ProjectRecord[]
-  return rows.find(row=>row.status==='published'&&row.slug===slug)??null
+  return rows.find(row=>row.status==='published'&&row.slug===slug&&!!row.intro?.trim())??null
 }
 export async function saveProject(record: ProjectRecord): Promise<ProjectRecord> {
+  const mediaError=validateProjectMedia(record)
+  if(mediaError)throw new Error(mediaError)
+  if(record.status==='published'&&!record.intro.trim())throw new Error('برای انتشار معرفی واقعی پروژه الزامی است.')
   const isExisting=Boolean(record.id&&record.id!=='__new__')
   const {slug,name,category,status,intro,challenge,approach,services,outcomes,hero_media_path,gallery,quote,seo_title,seo_description,sort_order,published_at}=record
   const payload={slug,name,category,status,intro,challenge,approach,services,outcomes,hero_media_path,gallery,quote,seo_title,seo_description,sort_order,published_at,updated_by:readSession()?.user.id,created_by:isExisting?undefined:readSession()?.user.id}
@@ -138,12 +142,11 @@ export async function removeProject(id:string,updatedAt?:string){
   if(!rows?.[0])throw new Error('پرونده حذف نشد؛ فهرست را دوباره بارگیری کنید.')
 }
 export async function uploadProjectImage(file: File, slug: string) {
-  if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)) throw new Error('فقط JPG، PNG، WebP و AVIF مجاز هستند.')
-  if (file.size > 10 * 1024 * 1024) throw new Error('حداکثر حجم هر تصویر ۱۰ مگابایت است.')
+  const ext = await validateImageFile(file)
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new Error('پیش از آپلود، شناسه معتبر پروژه را وارد کنید.')
   const { url, key } = config()
   const token = await currentAccessToken()
   if (!token) throw new Error('برای آپلود باید وارد حساب مدیر شوید.')
-  const ext = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
   const path = slug + '/' + crypto.randomUUID() + '.' + ext
   const response = await fetch(url + '/storage/v1/object/project-media/' + path.split('/').map(encodeURIComponent).join('/'), {
     method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + token, 'Content-Type': file.type, 'x-upsert': 'false' }, body: file,

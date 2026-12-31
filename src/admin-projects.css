@@ -82,3 +82,11 @@
   .admin-sidebar .admin-module-nav .admin-nav-item:last-child:nth-child(odd){grid-column:1/-1}
   .admin-sidebar .admin-module-nav .admin-nav-item svg{flex:0 0 17px}
 }
+.admin-project-fields{border:0;padding:0;margin:0;min-width:0}
+.admin-project-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.admin-media-count{font:600 13px var(--persian);color:#1554a5;margin:0 0 8px}
+.admin-media-warning{font:400 12px/1.9 var(--persian);color:#685736;background:#faf5e8;border:1px solid #e6dfc7;padding:10px 12px;margin:0 0 18px}
+.admin-media-upload label[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.admin-media-upload label{min-height:44px}
+.admin-media-upload input[type=file]:focus-visible{outline:2px solid #1554a5}
+.admin-form-actions button{min-height:44px}
