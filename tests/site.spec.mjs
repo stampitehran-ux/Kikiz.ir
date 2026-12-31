@@ -14,7 +14,14 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   expect(await headerMark.evaluate(node => node.tagName.toLowerCase())).toBe('svg');
   await expect(page.locator('.sketch-route')).toBeAttached();
   await expect(page.locator('#about')).toBeAttached();
+  await expect(page.locator('.about-system-sketch')).toBeAttached();
   await expect(page.locator('#services')).toBeAttached();
+  await expect(page.locator('.service-sketch')).toHaveCount(6);
+  await expect(page.locator('.projects-board')).toBeAttached();
+  await expect(page.locator('.process-editorial')).toBeAttached();
+  await expect(page.locator('.thinks-editorial')).toBeAttached();
+  await expect(page.locator('.talent-role-list span')).toHaveCount(6);
+  await expect(page.locator('.contact-hand-note')).toBeAttached();
   await expect(page.locator('.services-view-all')).toHaveAttribute('href', '/services');
   await expect(page.locator('#projects')).toBeAttached();
   await expect(page.locator('#thinks')).toBeAttached();
@@ -46,6 +53,9 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await page.locator('#projects').screenshot({ path: testInfo.outputPath('projects.png') });
   await page.locator('.process-section').screenshot({ path: testInfo.outputPath('process.png') });
   await page.locator('#talent').screenshot({ path: testInfo.outputPath('talent.png') });
+  await page.locator('#thinks').screenshot({ path: testInfo.outputPath('thinks.png') });
+  await page.locator('#team').screenshot({ path: testInfo.outputPath('team.png') });
+  await page.locator('#contact').screenshot({ path: testInfo.outputPath('contact.png') });
 
   expect(pageErrors).toEqual([]);
 });
@@ -198,6 +208,9 @@ test('the independent Services page presents six complete service practices in P
   await expect(page.locator('h1')).toContainText('MAKE THE');
   await expect(page.locator('.services-detail')).toHaveCount(6);
   await expect(page.locator('.services-detail-body h3')).toHaveCount(6);
+  await expect(page.locator('.services-detail-sketch')).toHaveCount(6);
+  await expect(page.locator('.services-impact-paper')).toBeAttached();
+  await expect(page.locator('.impact-branches span')).toHaveCount(4);
   await expect(page.locator('.services-stage-list article')).toHaveCount(4);
   await expect(page.locator('.services-method-list article')).toHaveCount(4);
   await expect(page.locator('.services-map-route')).toBeAttached();
@@ -205,6 +218,10 @@ test('the independent Services page presents six complete service practices in P
   await expect(page.locator('.services-page .main-nav a[aria-current="page"]')).toHaveAttribute('href', '/services');
   await page.screenshot({ path: testInfo.outputPath('services-page.png'), fullPage: true });
   await page.locator('.services-hero').screenshot({ path: testInfo.outputPath('services-hero.png') });
+  await page.locator('.services-connect').screenshot({ path: testInfo.outputPath('services-connected-thinking.png') });
+  await page.locator('.services-index').screenshot({ path: testInfo.outputPath('services-categories.png') });
+  await page.locator('.services-stages').screenshot({ path: testInfo.outputPath('services-stages.png') });
+  await page.locator('.services-method').screenshot({ path: testInfo.outputPath('services-method.png') });
 });
 
 test('Services page remains within 320–1440px widths', async ({ page }) => {
@@ -236,4 +253,34 @@ test('Services page respects reduced-motion preference', async ({ page }) => {
   await expect(page.locator('.services-map-route')).toBeAttached();
   await expect(page.locator('.services-method-draw')).toBeAttached();
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBeTruthy();
+});
+
+
+test('homepage editorial sections use distinct content-led compositions', async ({ page }) => {
+  await page.goto('/');
+  const requiredStructures = [
+    '.about-system-sketch',
+    '.services-list-human',
+    '.projects-board',
+    '.process-editorial',
+    '.thinks-editorial',
+    '.talent-role-list',
+    '.contact-hand-note',
+  ];
+  for (const selector of requiredStructures) {
+    await expect(page.locator(selector)).toBeAttached();
+  }
+  expect(await page.locator('.service-sketch').count()).toBe(6);
+  expect(await page.locator('.project-small').count()).toBe(2);
+});
+
+test('Services categories are not laid out as identical repeated rows on desktop', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop composition check');
+  await page.goto('/services');
+  const areas = await page.locator('.services-detail-body').evaluateAll(nodes =>
+    nodes.slice(0, 6).map(node => getComputedStyle(node).gridTemplateAreas),
+  );
+  expect(areas.length).toBe(6);
+  expect(new Set(areas).size).toBeGreaterThan(1);
+  await expect(page.locator('.services-detail-sketch')).toHaveCount(6);
 });
