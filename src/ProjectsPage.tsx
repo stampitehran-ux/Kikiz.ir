@@ -84,7 +84,7 @@ function ProjectsHero() {
         <span className="projects-study-caption">A PROJECT IS MORE THAN ITS PHOTOGRAPH.</span>
       </div>
     </div>
-    <div className="projects-page-footer"><span>13 PROJECT NAMES / SELECTED FROM OUR WORK</span><span>TEHRAN · FOOD · HOSPITALITY</span><span>SCROLL TO EXPLORE ↘</span></div>
+    <div className="projects-page-footer"><span dir="ltr">13 SELECTED PROJECT NAMES</span><span>TEHRAN · FOOD · HOSPITALITY</span><span>SCROLL TO EXPLORE ↘</span></div>
   </section>
 }
 
