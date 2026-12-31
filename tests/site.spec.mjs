@@ -151,7 +151,7 @@ test('hero marker stays inside its headline line and does not collide with ABOUT
 });
 
  
-test('the independent About page route renders its editorial story in Persian RTL', async ({ page }) => {
+test('the independent About page route renders its editorial story in Persian RTL', async ({ page }, testInfo) => {
   await page.goto('/about');
   await expect(page).toHaveTitle(/درباره کیکیز/i);
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
