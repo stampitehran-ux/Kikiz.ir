@@ -320,3 +320,8 @@ button, input, textarea { font: inherit; }
   .reading-progress { display: none; }
   .reveal-item { opacity: 1 !important; transform: none !important; }
 }
+
+
+.services-view-all { display:inline-flex; align-items:center; gap:11px; margin-top:31px; padding-bottom:8px; border-bottom:1px solid rgba(21,84,165,.35); color:var(--blue); font:500 12px var(--persian); transition:gap .2s ease; }
+.services-view-all:hover { gap:16px; }
+@media (max-width:720px) { .services-view-all { margin-top:24px; font-size:11px; } }
