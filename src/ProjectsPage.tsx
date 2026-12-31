@@ -36,7 +36,7 @@ function ProjectsHeader() {
     ['درباره ما', '/about'],
     ['خدمات', '/services'],
     ['KIKIZ THINKS', '/thinks'],
-    ['شبکه استعداد', '/#talent'],
+    ['شبکه استعداد', '/talent'],
     ['تماس', '/#contact'],
   ]
   return <header className="site-header projects-header" dir="rtl">

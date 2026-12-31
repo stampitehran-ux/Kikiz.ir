@@ -78,7 +78,7 @@ function BrandSymbol() {
 
 function ServicesHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const links = [['خانه', '/'], ['درباره ما', '/about'], ['پروژه‌ها', '/projects'], ['KIKIZ THINKS', '/thinks'], ['شبکه استعداد', '/#talent'], ['تماس', '/#contact']]
+  const links = [['خانه', '/'], ['درباره ما', '/about'], ['پروژه‌ها', '/projects'], ['KIKIZ THINKS', '/thinks'], ['شبکه استعداد', '/talent'], ['تماس', '/#contact']]
   return <header className="site-header services-header" dir="rtl">
     <a className="brand-lockup" href="/" aria-label="KIKIZ home" onClick={() => setMenuOpen(false)}><BrandSymbol /><span className="brand-name">KIKIZ</span></a>
     <nav className="main-nav" aria-label="ناوبری اصلی">

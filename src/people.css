@@ -1,0 +1,23 @@
+.people-content{max-width:1220px;margin:auto;padding:clamp(38px,7vw,100px) clamp(20px,5.5vw,82px);min-height:60vh}
+.people-marker{color:var(--journal-blue);font:600 11px var(--mono);letter-spacing:.11em}
+.people-hero{position:relative;padding:36px 0 42px;border-bottom:1px solid var(--journal-rule);margin-bottom:38px;display:grid;grid-template-columns:1fr minmax(180px,.42fr);gap:24px;align-items:end}
+.people-hero h1{font-size:clamp(34px,6vw,86px);font-weight:650;line-height:1.28;margin:0;letter-spacing:-.035em}
+.people-hero h1 span{color:var(--journal-blue)}
+.people-hero p{line-height:1.9;font-size:clamp(15px,1.8vw,22px);margin:0 0 10px}
+.people-hero svg{color:var(--journal-blue);width:100px;margin-inline-start:24px;grid-column:2;opacity:.8}
+.people-profile{display:grid;grid-template-columns:42px minmax(0,.35fr) minmax(0,1fr);align-items:start;gap:22px;border-bottom:1px solid var(--journal-rule);padding:28px 0}
+.people-profile:not(:has(figure)){grid-template-columns:42px minmax(0,1fr)}
+.people-profile figure{margin:0;max-width:220px}
+.people-profile figure img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.people-profile h2{margin:0;font-size:clamp(25px,3vw,42px);line-height:1.5}
+.people-role{color:var(--journal-blue);font-weight:600;margin:8px 0}
+.people-bio{line-height:2;white-space:pre-wrap;max-width:680px}
+.people-index,.people-roles span{font:500 12px var(--mono);color:var(--journal-blue)}
+.people-roles{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--journal-rule)}
+.people-roles>div{padding:22px 10px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--journal-rule)}
+.people-note{line-height:1.9;max-width:660px}
+.people-state{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.people-state button,.people-contact{display:inline-flex;gap:8px;align-items:center;color:var(--journal-blue);padding:10px;border:1px solid currentColor;min-height:44px;background:transparent;font:inherit}
+.people-footer{display:flex;justify-content:space-between;border-top:1px solid var(--journal-rule);padding:24px clamp(20px,5vw,82px);font:500 11px var(--mono)}
+.team-directory-link{display:inline-flex;align-items:center;gap:8px;color:var(--blue);min-height:44px;margin-top:12px}
+@media(max-width:700px){.people-hero{grid-template-columns:1fr;padding:24px 0;gap:12px}.people-hero svg{grid-column:1;width:70px}.people-profile,.people-profile:not(:has(figure)){grid-template-columns:25px minmax(0,1fr);gap:12px}.people-profile figure{grid-column:2;max-width:140px}.people-profile>div{grid-column:2}.people-roles{grid-template-columns:1fr}.people-roles>div{padding:17px 0}}

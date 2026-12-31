@@ -234,3 +234,28 @@ export async function listProjectMedia(folder:string,offset=0,search='',signal?:
   if(!Array.isArray(rows))throw new Error('پاسخ کتابخانه رسانه نامعتبر است.')
   return rows.filter(row=>row&&typeof row.name==='string'&&(row.id===null||typeof row.id==='string'))
 }
+
+export async function listTeamMembers(signal?:AbortSignal):Promise<import('./team').TeamMember[]>{
+  return request('/rest/v1/team_members?select=*&order=locale.asc,sort_order.asc,name.asc,slug.asc',{signal},true)
+}
+export async function getPublishedTeam(locale:EditorialLocale,signal?:AbortSignal):Promise<import('./team').TeamMember[]>{
+  const filters=new URLSearchParams({select:'id,slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status',locale:'eq.'+locale,status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
+  const rows=await request('/rest/v1/team_members?'+filters.toString(),{signal}) as import('./team').TeamMember[]
+  return rows.filter(t=>t.locale===locale&&t.status==='published'&&!!t.name?.trim()&&!!t.role_title?.trim())
+    .sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
+}
+export async function saveTeamMember(t:import('./team').TeamMember):Promise<import('./team').TeamMember>{
+  const {id,slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status,updated_at}=t
+  const filters=new URLSearchParams()
+  if(id){filters.set('id','eq.'+id);if(updated_at)filters.set('updated_at','eq.'+updated_at)}
+  const data=await request('/rest/v1/team_members'+(id?'?'+filters.toString():''),{method:id?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status})},true)
+  if(!data?.[0])throw new Error('پرونده ذخیره نشد؛ ممکن است نسخه جدیدتری وجود داشته باشد.')
+  return data[0]
+}
+export async function deleteTeamMember(t:import('./team').TeamMember){
+  if(!t.id)throw new Error('پرونده هنوز ذخیره نشده است.')
+  const filters=new URLSearchParams({id:'eq.'+t.id})
+  if(t.updated_at)filters.set('updated_at','eq.'+t.updated_at)
+  const data=await request('/rest/v1/team_members?'+filters.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true)
+  if(!data?.[0])throw new Error('حذف تأیید نشد؛ فهرست را دوباره بارگیری کنید.')
+}

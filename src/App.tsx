@@ -7,6 +7,8 @@ import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
 import AdminProjectsPage from './AdminProjectsPage'
 import AdminMediaLibrary from './admin/MediaLibrary'
+import AdminTeamPage from './admin/AdminTeamPage'
+import PeoplePage,{usePublishedTeam} from './PeoplePage'
 import AdminThinksPage, { AdminEditorialPage } from './admin/AdminThinksPage'
 import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
@@ -48,6 +50,9 @@ export default function App() {
   if (isServicesRoute) return <ServicesPage />
   if (isProjectsRoute) return <ProjectsPage />
   if (isProjectDetailRoute) return <ProjectDetailPage />
+  if(currentPath==='/admin/team') return <AdminTeamPage/>
+  if(currentPath==='/team'||currentPath.startsWith('/team/')) return <PeoplePage kind="team"/>
+  if(currentPath==='/talent'||currentPath.startsWith('/talent/')) return <PeoplePage kind="talent"/>
   if (currentPath === '/admin/media') return <AdminMediaLibrary />
   if (isAdminProjectsRoute) return <AdminProjectsPage />
   if (isAdminThinksRoute) return <AdminThinksPage />
@@ -427,7 +432,7 @@ function Talent() {
         <span className="talent-eyebrow">KIKIZ TALENT NETWORK / 06</span>
         <h2 dir="rtl">مهمان‌نوازی،<br /><em>با آدم‌ها معنا پیدا می‌کند.</em></h2>
         <p dir="rtl">پشت هر تجربه‌ی خوب، آدم‌هایی هستند که کارشان را بلدند و به جزئیات اهمیت می‌دهند. شبکه‌ی استعداد کیکیز برای ارتباط حرفه‌ای با نیروهای حوزه‌ی رستوران و مهمان‌نوازی شکل گرفته است.</p>
-        <a href="#contact" className="talent-link">آشنایی با شبکه استعداد <ArrowUpLeft size={17} /></a>
+        <a href="/talent" className="talent-link">آشنایی با شبکه استعداد <ArrowUpLeft size={17} /></a>
       </div>
       <div className="talent-roles-note">
         <span className="talent-roles-heading">THE PEOPLE & DISCIPLINES WE CONNECT</span>
@@ -442,6 +447,7 @@ function Talent() {
 }
 
 function Team() {
+  const {rows,state}=usePublishedTeam('fa')
   return (
     <section id="team" className="team-section section-pad">
       <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
@@ -451,7 +457,7 @@ function Team() {
         <p dir="rtl">کیکیـز حاصل همکاری آدم‌هایی است که به جزئیات اهمیت می‌دهند و کسب‌وکار را از نزدیک می‌شناسند.</p>
       </div>
       <div className="founders-list founders-list-human">
-        <div className="founder-row">
+        {isProjectReviewPreview&&!rows.length?<><div className="founder-row">
           <span className="founder-index">01</span>
           <div className="founder-name"><strong>Ardalan Azimian</strong><small>FOUNDER</small></div>
           <span className="founder-mark">↗</span>
@@ -460,8 +466,9 @@ function Team() {
           <span className="founder-index">02</span>
           <div className="founder-name"><strong>Erfan Momenzadeh</strong><small>CO-FOUNDER</small></div>
           <span className="founder-mark">↗</span>
-        </div>
+        </div></>:state==='ready'&&rows.length?rows.slice(0,6).map((t,index)=><div className="founder-row" key={t.id}><span className="founder-index">{String(index+1).padStart(2,'0')}</span><div className="founder-name"><strong dir="auto">{t.name}</strong><small>{t.role_title}</small></div></div>):<p className="team-note">{state==='error'?'فهرست تیم در دسترس نیست.':state==='loading'?'در حال دریافت فهرست…':'هنوز معرفی تیم منتشر نشده است.'}</p>}
       </div>
+      <a href="/team" className="team-directory-link">آشنایی با تیم <ArrowUpLeft size={16}/></a>
       <p className="team-note" dir="rtl">معرفی کامل‌تر تیم و سوابق حرفه‌ای پس از تأیید متن و تصاویر هر فرد منتشر می‌شود.</p>
     </section>
   )
