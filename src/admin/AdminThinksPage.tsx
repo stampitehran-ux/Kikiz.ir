@@ -1,3 +1,5 @@
+import {MediaBrowser} from './MediaLibrary'
+import {ProjectMediaImage} from '../lib/ProjectMedia'
 import { useEffect, useMemo, useState } from 'react'
 import { Archive, BookOpen, Check, FilePlus2, Languages, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { AdminLogin, AdminWorkspace, useAdminAccess } from './AdminWorkspace'
@@ -22,6 +24,8 @@ export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [dirty, setDirty] = useState(false)
+  const [mediaPicker,setMediaPicker]=useState(false)
+  useEffect(()=>setMediaPicker(false),[draft?.id,draft?.locale])
   const busy = loading || saving
   const currentLocale = editorialLocales.find(item => item.id === draft?.locale) ?? editorialLocales[0]
 
@@ -58,16 +62,16 @@ export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
   function clearFeedback() { setError(''); setMessage('') }
   function selectRecord(record: EditorialEntry) {
     if (busy || draft?.id === record.id || !canLeave()) return
-    setDraft({ ...record }); setDirty(false); clearFeedback()
+    setMediaPicker(false);setDraft({ ...record }); setDirty(false); clearFeedback()
   }
   function newEntry() {
     if (busy || !canLeave()) return
-    setDraft(emptyEditorialEntry(kind,pillar === 'all' ? 'perspective' : pillar))
+    setMediaPicker(false);setDraft(emptyEditorialEntry(kind,pillar === 'all' ? 'perspective' : pillar))
     setDirty(true); clearFeedback()
   }
   function newTranslation() {
     if (!draft?.translation_group || !availableLocales.length || !canLeave()) return
-    setDraft({
+    setMediaPicker(false);setDraft({
       ...emptyEditorialEntry(kind,draft.pillar ?? 'perspective', availableLocales[0].id),
       translation_group: draft.translation_group, slug: draft.slug,event_starts_at:draft.event_starts_at,
     })
@@ -172,7 +176,14 @@ export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
                 </div>
               </section>
               <section className="admin-form-section">
-                <div className="admin-section-heading"><span>03</span><div><h3>جست‌وجو و معرفی</h3><p>عنوان و توضیح اختیاری برای موتورهای جست‌وجو.</p></div></div>
+                <div className="admin-section-heading"><span>03</span><div><h3>تصویر شاخص</h3><p>از کتابخانه مشترک؛ توضیح جایگزین به زبان همین نوشته.</p></div></div>
+                {draft.cover_media_path&&<div className="media-preview"><ProjectMediaImage path={draft.cover_media_path} alt={draft.cover_alt||'تصویر شاخص'} admin/></div>}
+                <div className="admin-heading-actions"><button type="button" className="admin-secondary-button" onClick={()=>setMediaPicker(v=>!v)}>انتخاب تصویر شاخص از کتابخانه</button>{draft.cover_media_path&&<button type="button" className="admin-secondary-button" onClick={()=>{field('cover_media_path',null);field('cover_alt','')}}>حذف تصویر شاخص</button>}</div>
+                {mediaPicker&&<MediaBrowser excluded={draft.cover_media_path?[draft.cover_media_path]:[]} onSelect={path=>{field('cover_media_path',path);field('cover_alt','');setMediaPicker(false)}}/>}
+                {draft.cover_media_path&&<div className="admin-fields-grid"><label className="full">توضیح جایگزین تصویر<input value={draft.cover_alt??''} dir={currentLocale.dir} lang={draft.locale} maxLength={300} onChange={e=>field('cover_alt',e.target.value)}/></label></div>}
+              </section>
+              <section className="admin-form-section">
+                <div className="admin-section-heading"><span>04</span><div><h3>جست‌وجو و معرفی</h3><p>عنوان و توضیح اختیاری برای موتورهای جست‌وجو.</p></div></div>
                 <div className="admin-fields-grid">
                   <label className="full">عنوان SEO<input dir={currentLocale.dir} value={draft.seo_title} maxLength={200} onChange={e => field('seo_title',e.target.value)}/></label>
                   <label className="full">توضیحات SEO<textarea dir={currentLocale.dir} rows={2} maxLength={320} value={draft.seo_description} onChange={e => field('seo_description',e.target.value)}/></label>

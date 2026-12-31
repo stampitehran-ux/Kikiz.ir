@@ -180,8 +180,8 @@ export async function listAdminEditorial(kind: EditorialKind): Promise<Editorial
   return request('/rest/v1/editorial_entries?'+query.toString(),{},true) as Promise<EditorialEntry[]>
 }
 export async function saveEditorialEntry(entry: EditorialEntry): Promise<EditorialEntry> {
-  const { id, translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at, updated_at } = entry
-  const payload = { translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at }
+  const { id, translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at, updated_at, cover_media_path, cover_alt } = entry
+  const payload = { translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at, cover_media_path, cover_alt }
   const filters = new URLSearchParams({kind:'eq.'+kind})
   if (id) {
     filters.set('id','eq.'+id)
@@ -221,4 +221,16 @@ export async function listPublishedTranslations(kind: EditorialKind, group: stri
   const params = new URLSearchParams({select:'locale,kind,status,slug',kind:'eq.'+kind,translation_group:'eq.'+group,status:'eq.published',limit:'4'})
   const rows = await request('/rest/v1/editorial_entries?'+params.toString(), {signal}) as EditorialTranslation[]
   return rows.filter(row => row.status === 'published' && row.kind === kind)
+}
+
+// Storage is the source of truth for file IDs, MIME and size; no duplicate metadata rows.
+export type MediaListItem={name:string;id:string|null;metadata?:{size?:number;mimetype?:string}|null;created_at?:string|null}
+export const MEDIA_PAGE_SIZE=24
+export async function listProjectMedia(folder:string,offset=0,search='',signal?:AbortSignal):Promise<MediaListItem[]>{
+  if(folder&&!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(folder))throw new Error('پوشه نامعتبر است.')
+  const rows=await request('/storage/v1/object/list/project-media',{
+    method:'POST',signal,body:JSON.stringify({prefix:folder,limit:MEDIA_PAGE_SIZE,offset,sortBy:{column:'name',order:'asc'},search:search.trim().slice(0,120)})
+  },true)
+  if(!Array.isArray(rows))throw new Error('پاسخ کتابخانه رسانه نامعتبر است.')
+  return rows.filter(row=>row&&typeof row.name==='string'&&(row.id===null||typeof row.id==='string'))
 }

@@ -113,3 +113,24 @@ test('public THINKS supports four locales and responsive reduced-motion layout',
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const arrow of await page.locator('.think-sketch-arrow').all()) await expect(arrow).toHaveCSS('animation-name','none');
 });
+
+test('published editorial cover uses anonymous private endpoint and draft cover remains hidden',async({page})=>{
+  const cover={...base,cover_media_path:'library/qa-cover.png',cover_alt:'تصویر شاخص آزمایشی'};
+  const hidden={...draft,cover_media_path:'library/qa-draft.png',cover_alt:'PRIVATE COVER'};
+  await mockPublic(page,{records:[cover,hidden]});
+  const requests=[];
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=','base64');
+  await page.route('**/storage/v1/object/**',route=>{
+    const req=route.request();requests.push(req.url());
+    expect(req.url()).toContain('/object/authenticated/project-media/library/qa-cover.png');
+    expect(req.headers().authorization).not.toContain('qa-admin-token');
+    return route.fulfill({status:200,contentType:'image/png',body:png});
+  });
+  await page.addInitScript(()=>localStorage.setItem('kikiz-admin-auth-v1',JSON.stringify({access_token:'qa-admin-token',refresh_token:'qa-refresh',expires_at:9876543210,user:{id:'qa',app_metadata:{role:'kikiz_admin'}}})));
+  await page.goto('/thinks/fa/qa-first');
+  await expect(page.getByAltText('تصویر شاخص آزمایشی')).toHaveAttribute('src',/^blob:/);
+  await page.goto('/thinks/fa/qa-draft');
+  await expect(page.getByRole('status')).toContainText('این نوشته پیدا نشد');
+  await expect(page.locator('.thinks-detail-cover')).toHaveCount(0);
+  expect(requests.every(url=>!url.includes('qa-draft'))).toBeTruthy();
+});

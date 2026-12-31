@@ -6,6 +6,7 @@ import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
 import AdminProjectsPage from './AdminProjectsPage'
+import AdminMediaLibrary from './admin/MediaLibrary'
 import AdminThinksPage, { AdminEditorialPage } from './admin/AdminThinksPage'
 import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
@@ -47,6 +48,7 @@ export default function App() {
   if (isServicesRoute) return <ServicesPage />
   if (isProjectsRoute) return <ProjectsPage />
   if (isProjectDetailRoute) return <ProjectDetailPage />
+  if (currentPath === '/admin/media') return <AdminMediaLibrary />
   if (isAdminProjectsRoute) return <AdminProjectsPage />
   if (isAdminThinksRoute) return <AdminThinksPage />
   if (isThinksRoute) return <ThinksPage />

@@ -1,3 +1,4 @@
+import {ProjectMediaImage} from '../lib/ProjectMedia'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownLeft, ArrowUpLeft, ArrowUpRight, RefreshCw } from 'lucide-react'
 import { editorialLocales, editorialPillars, isEditorialLocale, isEditorialPillar, editorialEntryPath, editorialIndexPath, type EditorialEntry, type EditorialKind, type EditorialLocale, type EditorialPillar, type EditorialSummary, type EditorialTranslation } from '../lib/editorial'
@@ -218,6 +219,7 @@ function DetailPage({kind,locale,slug,invalid}:{kind:EditorialKind;locale:Editor
           <div className="thinks-section-marker"><span dir="ltr">{pillar?.name??copy.label}</span><i/>{date&&<time dateTime={dateValue??undefined}>{date}{kind==='event'?' · '+copy.eventTime:''}</time>}</div>
           <h1>{entry.title}<span aria-hidden="true">.</span></h1><p>{entry.summary}</p>
         </header>
+        {entry.cover_media_path&&entry.cover_alt?.trim()&&<figure className="thinks-detail-cover"><ProjectMediaImage path={entry.cover_media_path} alt={entry.cover_alt} loading="eager" locale={locale}/></figure>}
         <div className="thinks-detail-body">{entry.body}</div>
         {translations.length>1&&<nav className="thinks-translation-links-public" aria-label={copy.related}><h2>{copy.related}</h2>{translations.map(t=><a key={t.locale} lang={t.locale} href={editorialEntryPath(kind,t.locale,t.slug)} aria-current={t.locale===locale?'page':undefined}>{editorialLocales.find(l=>l.id===t.locale)?.name}</a>)}</nav>}
         <div className="thinks-detail-end"><span dir="ltr">KIKIZ THINKS — FIELD NOTES</span><a href={editorialIndexPath(kind,locale)}>{copy.back} <Arrow size={16}/></a></div>

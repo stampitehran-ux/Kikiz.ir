@@ -1,4 +1,5 @@
 import { ProjectMediaImage, ProjectMediaLink } from './lib/ProjectMedia'
+import {MediaBrowser} from './admin/MediaLibrary'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Archive, Check, FilePlus2, ImagePlus, Search, Settings2, Trash2, UploadCloud } from 'lucide-react'
 import { getProjects, ProjectRecord, removeProject, saveProject, uploadProjectImage } from './lib/supabase'
@@ -24,6 +25,8 @@ export default function AdminProjectsPage() {
   const [error, setError] = useState('')
   const [showSettings, setShowSettings] = useState(false)
   const [dirty, setDirty] = useState(false)
+  const [mediaPicker,setMediaPicker]=useState<'cover'|'gallery'|null>(null)
+  useEffect(()=>setMediaPicker(null),[activeId,activeNew])
   const uploading = useRef(false)
   const active = activeNew ? records.find(item => item.id === '__new__') ?? emptyRecord(records.length * 10 + 10) : records.find(item => item.id === activeId) ?? records[0]
   const filtered = useMemo(() => records.filter(record => record.name.toLowerCase().includes(query.toLowerCase())), [records, query])
@@ -149,6 +152,8 @@ export default function AdminProjectsPage() {
               <div className="admin-form-section"><div className="admin-section-heading"><span>02</span><div><h3>روایت پروژه</h3><p>محتوای خالی منتشر نمی‌شود.</p></div></div><div className="admin-fields-grid"><label className="full">معرفی کوتاه<textarea rows={3} value={active.intro} onChange={e=>update('intro',e.target.value)}/></label><label className="full">مسئله و زمینه<textarea rows={3} value={active.challenge} onChange={e=>update('challenge',e.target.value)}/></label><label className="full">رویکرد کیکیز<textarea rows={3} value={active.approach} onChange={e=>update('approach',e.target.value)}/></label><label>حوزه‌های همکاری <small>هر مورد در یک خط</small><textarea rows={4} value={active.services.join('\n')} onChange={e=>update('services',splitLines(e.target.value))}/></label><label>نتایج و دستاوردها <small>هر مورد در یک خط</small><textarea rows={4} value={active.outcomes.join('\n')} onChange={e=>update('outcomes',splitLines(e.target.value))}/></label></div></div>
               <div className="admin-form-section"><div className="admin-section-heading"><span>03</span><div><h3>تصاویر پروژه</h3><p>حداکثر ۳ تصویر، شامل تصویر اصلی و گالری؛ هر فایل حداکثر ۱۰ مگابایت.</p></div></div>
                 <p className="admin-media-count" aria-live="polite">{mediaCount} از {MAX_PROJECT_IMAGES} تصویر</p>
+                <div className="admin-heading-actions"><button type="button" className="admin-secondary-button" disabled={busy||(!active.hero_media_path&&mediaCount>=MAX_PROJECT_IMAGES)} onClick={()=>setMediaPicker(mediaPicker==='cover'?null:'cover')}>انتخاب تصویر اصلی از کتابخانه</button><button type="button" className="admin-secondary-button" disabled={busy||mediaCount>=MAX_PROJECT_IMAGES} onClick={()=>setMediaPicker(mediaPicker==='gallery'?null:'gallery')}>افزودن از کتابخانه</button></div>
+                {mediaPicker&&<MediaBrowser disabled={busy||(mediaPicker==='gallery'?mediaCount>=MAX_PROJECT_IMAGES:!active.hero_media_path&&mediaCount>=MAX_PROJECT_IMAGES)} excluded={[...(active.hero_media_path?[active.hero_media_path]:[]),...active.gallery.map(item=>item.path)]} onSelect={path=>{if(mediaPicker==='cover')update('hero_media_path',path);else if(mediaCount<MAX_PROJECT_IMAGES)update('gallery',[...active.gallery,{path,alt:active.name+' — تصویر پروژه'}]);setMediaPicker(null)}}/>}
                 <p className="admin-media-warning">فقط تصاویر غیرمحرمانه و تأییدشده برای انتشار را انتخاب کنید. فایل‌ها فعلاً در مخزن عمومی هستند؛ حذف از پرونده، پیوند تصویر را حذف می‌کند نه خود فایل.</p>
                 <div className="admin-media-upload">
                   <div>{active.hero_media_path?<ProjectMediaImage path={active.hero_media_path} alt="تصویر اصلی پروژه" admin/>:<span>تصویر اصلی انتخاب نشده</span>}

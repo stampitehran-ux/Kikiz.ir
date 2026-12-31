@@ -129,3 +129,58 @@ test('published images use anonymous RLS downloads even with an admin session; d
   await expect(page.getByRole('heading',{name:'این پرونده پیدا نشد.'})).toBeVisible();
   expect(reads.every(path=>!path.includes('qa-draft'))).toBeTruthy();
 });
+
+test('shared media library requires admin and lists folder files with existing metadata',async({page},testInfo)=>{
+  const items=[{id:'one-file',name:'existing.png',metadata:{size:1024,mimetype:'image/png'}}];
+  let listCalls=0,uploaded=0;
+  await page.route('**/auth/v1/token?grant_type=password',route=>response(route,{access_token:'qa-library-token',refresh_token:'qa-library-refresh',expires_in:3600,user:{id:'qa-admin',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}}}));
+  await page.route('**/storage/v1/object/list/project-media',route=>{
+    expect(route.request().headers().authorization).toBe('Bearer qa-library-token');
+    listCalls++;
+    const query=route.request().postDataJSON();expect(query.limit).toBe(24);
+    return response(route,query.prefix==='library'?items:[{id:null,name:'library',metadata:null}]);
+  });
+  await page.route('**/storage/v1/object/project-media/library/**',route=>{
+    uploaded++;expect(route.request().headers().authorization).toBe('Bearer qa-library-token');
+    return response(route,{Key:'project-media/library/new.png'});
+  });
+  await page.route('**/storage/v1/object/authenticated/project-media/library/**',route=>{
+    expect(route.request().headers().authorization).toBe('Bearer qa-library-token');
+    return route.fulfill({status:200,contentType:'image/png',body:png});
+  });
+  await page.goto('/admin/media');
+  await expect(page.getByRole('heading',{name:'ورود به مدیریت کیکیز'})).toBeVisible();
+  expect(listCalls).toBe(0);
+  await page.getByLabel('ایمیل کاری').fill('qa@example.test');
+  await page.getByLabel('رمز عبور').fill('testing-only');
+  await page.getByRole('button',{name:'ورود امن'}).click();
+  await page.getByRole('button',{name:'library پوشه'}).click();
+  await expect(page.getByText('existing.png',{exact:true})).toBeVisible();
+  await expect(page.getByText('1 KB',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'پیش‌نمایش',exact:true}).click();
+  await expect(page.getByAltText('existing.png')).toHaveAttribute('src',/^blob:/);
+  await page.getByLabel('آپلود تصویر').setInputFiles(image('upload.png'));
+  await expect(page.getByRole('status')).toContainText('تصویر در پوشه library ثبت شد');
+  expect(uploaded).toBe(1);
+  await page.screenshot({path:testInfo.outputPath('media-library.png')});
+});
+
+test('project uses an existing library image without reuploading or duplicate selection',async({page})=>{
+  const {writes,uploads}=await setup(page);
+  await page.route('**/storage/v1/object/list/project-media',route=>{
+    expect(route.request().headers().authorization).toBe('Bearer qa-media-token');
+    return response(route,route.request().postDataJSON().prefix==='library'?[{id:'one-file',name:'existing.png',metadata:{size:1024,mimetype:'image/png'}}]:[{id:null,name:'library',metadata:null}]);
+  });
+  await page.getByRole('button',{name:'انتخاب تصویر اصلی از کتابخانه'}).click();
+  await page.getByRole('button',{name:'library پوشه'}).click();
+  await page.getByRole('button',{name:'انتخاب تصویر',exact:true}).click();
+  await expect(page.locator('.admin-media-count')).toContainText('1 از 3');
+  await page.getByRole('button',{name:'افزودن از کتابخانه'}).click();
+  await page.getByRole('button',{name:'library پوشه'}).click();
+  await expect(page.getByRole('button',{name:'انتخاب‌شده'})).toBeDisabled();
+  await page.getByRole('button',{name:'افزودن از کتابخانه'}).click();
+  await page.getByRole('button',{name:'ذخیره پیش‌نویس'}).click();
+  await expect(page.getByRole('status')).toContainText('پیش‌نویس در دیتابیس ذخیره شد');
+  expect(writes.at(-1).hero_media_path).toBe('library/existing.png');
+  expect(uploads).toHaveLength(0);
+});

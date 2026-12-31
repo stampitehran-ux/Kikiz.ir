@@ -18,9 +18,10 @@ function useMedia(path:string,admin:boolean){
   return result?.path===path&&result.admin===admin?result:null
 }
 
-export function ProjectMediaImage({path,alt,admin=false,loading='lazy'}:{path:string;alt:string;admin?:boolean;loading?:'lazy'|'eager'}){
+const mediaCopy={fa:['در حال دریافت تصویر…','دریافت تصویر ممکن نیست.'],en:['Loading image…','Image unavailable.'],ar:['جارٍ تحميل الصورة…','الصورة غير متاحة.'],zh:['正在加载图片…','无法加载图片。']} as const
+export function ProjectMediaImage({path,alt,admin=false,loading='lazy',locale='fa'}:{path:string;alt:string;admin?:boolean;loading?:'lazy'|'eager';locale?:keyof typeof mediaCopy}){
   const result=useMedia(path,admin)
-  if(!result||result.failed)return <span className="project-media-state">{result?.failed?'دریافت تصویر ممکن نیست.':'در حال دریافت تصویر…'}</span>
+  if(!result||result.failed)return <span className="project-media-state">{mediaCopy[locale][result?.failed?1:0]}</span>
   return <img src={result.url} alt={alt} loading={loading} decoding="async"/>
 }
 

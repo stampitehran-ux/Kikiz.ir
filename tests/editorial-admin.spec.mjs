@@ -161,3 +161,37 @@ test('THINKS admin editor fits 320–1440px with usable mobile module navigation
     expect(dimensions.content, 'THINKS editor overflow at '+width).toBeLessThanOrEqual(dimensions.viewport);
   }
 });
+
+test('editorial cover reuses library files and requires localized alt text before publication',async({page})=>{
+  const {rows,writes}=await setup(page);
+  await page.route('**/storage/v1/object/list/project-media',route=>{
+    expect(route.request().headers().authorization).toBe('Bearer qa-mock-token');
+    return response(route,route.request().postDataJSON().prefix==='library'?[{id:'one-file',name:'cover.png',metadata:{size:100}}]:[{id:null,name:'library',metadata:null}]);
+  });
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=','base64');
+  await page.route('**/storage/v1/object/authenticated/project-media/library/cover.png',route=>{
+    expect(route.request().headers().authorization).toBe('Bearer qa-mock-token');
+    return route.fulfill({status:200,contentType:'image/png',body:png});
+  });
+  await page.goto('/admin/thinks');await login(page);
+  await page.getByRole('button',{name:'نوشته جدید',exact:true}).first().click();
+  await page.getByLabel('شناسه صفحه (slug)').fill('qa-cover');
+  await page.getByLabel('عنوان',{exact:true}).fill('QA title');
+  await page.getByLabel('خلاصه',{exact:true}).fill('QA summary');
+  await page.getByLabel('متن نوشته',{exact:true}).fill('QA body');
+  await page.getByRole('button',{name:'انتخاب تصویر شاخص از کتابخانه'}).click();
+  await page.getByRole('button',{name:'library پوشه'}).click();
+  await page.getByRole('button',{name:'انتخاب تصویر',exact:true}).click();
+  await page.getByRole('button',{name:'انتشار نوشته'}).click();
+  await expect(page.getByRole('alert')).toContainText('توضیح جایگزین تصویر الزامی است');
+  expect(writes).toHaveLength(0);
+  await page.getByLabel('توضیح جایگزین تصویر').fill('توضیح آزمایشی');
+  await page.getByRole('button',{name:'انتشار نوشته'}).click();
+  await expect(page.getByRole('status')).toContainText('وضعیت انتشار نوشته ذخیره شد');
+  expect(rows[0].cover_media_path).toBe('library/cover.png');
+  expect(rows[0].cover_alt).toBe('توضیح آزمایشی');
+  await page.getByRole('button',{name:'حذف تصویر شاخص'}).click();
+  await page.getByRole('button',{name:'به‌روزرسانی انتشار'}).click();
+  await expect(page.getByRole('status')).toContainText('وضعیت انتشار نوشته ذخیره شد');
+  expect(rows[0].cover_media_path).toBeNull();
+});

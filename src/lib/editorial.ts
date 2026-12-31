@@ -28,6 +28,8 @@ export type EditorialEntry = {
   seo_title: string
   seo_description: string
   status: EditorialStatus
+  cover_media_path?: string | null
+  cover_alt?: string
   event_starts_at?: string | null
   created_at?: string
   updated_at?: string
@@ -40,7 +42,7 @@ export const editorialModules = {
   event: { route:'/events',admin:'/admin/events',label:'رویدادها', title:'رویداد', marker:'EVENTS' },
 } as const
 export function emptyEditorialEntry(kind:EditorialKind, pillar:EditorialPillar='perspective', locale:EditorialLocale='fa'): EditorialEntry {
-  return { kind, pillar:kind==='thinks'?pillar:null, locale, slug:'', title:'',summary:'',body:'',seo_title:'',seo_description:'',status:'draft',event_starts_at:null }
+  return { kind, pillar:kind==='thinks'?pillar:null, locale, slug:'', title:'',summary:'',body:'',seo_title:'',seo_description:'',status:'draft',event_starts_at:null, cover_media_path:null,cover_alt:'' }
 }
 export function emptyThinksEntry(pillar: EditorialPillar = 'perspective', locale: EditorialLocale = 'fa'): EditorialEntry {
   return emptyEditorialEntry('thinks',pillar,locale)
@@ -51,6 +53,8 @@ export function validateEditorial(entry: EditorialEntry): string | null {
   }
   if (entry.kind === 'thinks' && !editorialPillars.some(p => p.id === entry.pillar)) return 'دسته نوشته را انتخاب کنید.'
   if (entry.kind !== 'thinks' && entry.pillar !== null) return 'دسته THINKS تنها برای نوشته‌های THINKS مجاز است.'
+  if(entry.cover_media_path&&(!/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|avif)$/i.test(entry.cover_media_path)||entry.status==='published'&&!entry.cover_alt?.trim()))return 'برای انتشار تصویر، مسیر معتبر و توضیح جایگزین تصویر الزامی است.'
+  if((entry.cover_alt?.length??0)>300)return 'توضیح جایگزین تصویر حداکثر ۳۰۰ کاراکتر است.'
   if (entry.kind === 'event' && entry.status === 'published' && (!entry.event_starts_at || !Number.isFinite(Date.parse(entry.event_starts_at)))) return 'برای انتشار رویداد، زمان شروع معتبر لازم است.'
   if (entry.status === 'published' && (!entry.title.trim() || !entry.summary.trim() || !entry.body.trim())) {
     return 'برای انتشار، عنوان، خلاصه و متن نوشته باید کامل باشند.'

@@ -139,3 +139,6 @@
 }
 @media(max-width:440px){.kind-article .thinks-hero-composition h1{font-size:clamp(49px,15vw,70px)}.publication-switcher a{padding:10px 11px;font-size:13px}}
 .kind-news .thinks-hero-composition h1 em,.kind-event .thinks-hero-composition h1 em{letter-spacing:-.055em}
+.thinks-detail-cover{margin:28px auto 42px;max-width:920px;background:var(--journal-paper);overflow:hidden}
+.thinks-detail-cover img{display:block;width:100%;height:auto;max-height:620px;object-fit:cover}
+@media(max-width:600px){.thinks-detail-cover{margin:18px auto 26px}}
