@@ -18,3 +18,5 @@ Staged traffic measurement: explicit opt-in/version and withdrawal, GPC/DNT, no 
 SEO: raw builds and review remain crawl-disabled; canonical server adapter requires explicit release flag, actual candidate marker and canonical host. Public read API only with publishable key, published-only filters/defense, escaped CMS and JSON-LD, no shared cache for dynamic published metadata, no draft/admin/forms in sitemap. HTTP 404/503 noindex and private admin noindex/nofollow. No deployment configuration changed.
 
 Locale routing preserves review/admin crawl protection and public-only CMS reads. No new translated project records, draft content, user identifiers or hosted changes. Foreign-language homepage labels original CMS project text and Persian-only destination clearly. Existing opt-in measurement remains disabled; home language aliases do not transmit URL or locale as arbitrary tracking data.
+
+About/Services canonical locale prefixes expose only translated static brand content; no new user data, paid translation service, project slug changes or hosted schema changes. All review/standalone crawling guards remain in place.

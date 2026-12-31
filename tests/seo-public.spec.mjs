@@ -33,3 +33,11 @@ test('home language alternatives are reciprocal and CMS original stays explicitl
   await expect(page.locator('.v8-project-copy p')).toContainText('متن اصلی آزمایشی');if(locale!=='fa')await expect(page.locator('.home-original-note')).toBeVisible();
  }
 });
+
+test('localized About and Services publish self-canonical reciprocal alternatives only in public client',async({page})=>{
+ await page.route('**/rest/v1/**',r=>reply(r,[]));
+ for(const kind of ['about','services'])for(const [prefix,locale] of [['','fa'],['/en','en'],['/ar','ar'],['/zh','zh']]){
+  const path=prefix+'/'+kind;await page.goto(path);await expect(page.locator('html')).toHaveAttribute('lang',locale);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://kikiz.ir'+path);await expect(page.locator('link[hreflang]')).toHaveCount(5);await expect(page.locator('link[hreflang=fa]')).toHaveAttribute('href','https://kikiz.ir/'+kind);
+ }
+});

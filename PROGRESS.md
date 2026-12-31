@@ -18,7 +18,7 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 13 | Analytics and admin dashboard | Partial | Staged operational and opt-in aggregate events; search and valid conversion measurement, retention schedule and real activation pending |
 | 14 | AI insights with supported hypotheses | Not complete | No paid service changes without approval |
 | 15 | Technical/content SEO and discoverability | Partial | Staged canonical metadata, HTML-first adapter and published-only sitemap; actual host, Search Console, full locale/content/crawl QA pending |
-| 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Home and editorial/people/forms localized; About/Services/Projects and CMS original-content translations remain |
+| 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Home, About, Services and editorial/people/forms localized; Projects UI and locale-specific CMS content remain |
 | 17 | Light/Dark/System | Not complete | All routes deliberately art-directed |
 | 18 | Performance optimization | Partial | Build checked; budgets and measured Core Web Vitals still needed |
 | 19 | Security and accessibility QA | Partial | Per-stage RLS/keyboard checks; full audit/cross-device remain |
@@ -41,3 +41,5 @@ CI 204: [Commit 6ac6a2e](https://github.com/stampitehran-ux/Kikiz.ir/commit/6ac6
 CI 205: [Commit 0768913](https://github.com/stampitehran-ux/Kikiz.ir/commit/076891351b08699a08f0a09c7fc067aa1cd317fd), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52966915187) green; 156 browser checks passed, six skips, 11 server handler tests, four builds, both local Deno disabled smoke and real disposable PostgreSQL integration. Aggregate traffic remains opt-in disabled; real search/conversion data and retention/activation approval pending. Progress 50%.
 
 CI 206: [Commit 6d0a7e2](https://github.com/stampitehran-ux/Kikiz.ir/commit/6d0a7e26759dd0882fa6faf0f322d16f5d27a5a7), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52969327795) green; 162 browser checks passed, six skips, 17 Node/actual candidate HTML checks, four builds and disposable DB regression. Staged SEO adapter, no actual hosting/search validation. Progress 50%.
+
+CI 207: [Commit f78e115](https://github.com/stampitehran-ux/Kikiz.ir/commit/f78e11581cb98d7e89516a7afa1ed002af013cd7), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52970811277) green; 168 browser passes, six skips, 17 Node/candidate HTML checks, four builds, disposable DB and Deno. Home localization implemented; core pages and project language model remain. Progress 50%.

@@ -1,4 +1,6 @@
-import {setSeo} from './lib/seo'
+import {coreMetaFor,setSeo} from './lib/seo'
+import {CoreHeader,useCoreLocale} from './lib/CoreLocale'
+import './core-locales.css'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
@@ -77,32 +79,15 @@ function BrandSymbol() {
   </svg>
 }
 
-function ServicesHeader() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const links = [['خانه', '/'], ['درباره ما', '/about'], ['پروژه‌ها', '/projects'], ['KIKIZ THINKS', '/thinks'], ['شبکه استعداد', '/talent'], ['تماس', '/#contact']]
-  return <header className="site-header services-header" dir="rtl">
-    <a className="brand-lockup" href="/" aria-label="KIKIZ home" onClick={() => setMenuOpen(false)}><BrandSymbol /><span className="brand-name">KIKIZ</span></a>
-    <nav className="main-nav" aria-label="ناوبری اصلی">
-      <a className="is-current" href="/services" aria-current="page">خدمات</a>
-      {links.slice(1).map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-    </nav>
-    <a className="header-contact" href="/#contact"><span>شروع گفتگو</span><ArrowUpLeft size={15} strokeWidth={1.7} /></a>
-    <div className="mobile-header-actions">
-      <a className="mobile-contact" href="/#contact" aria-label="شروع گفتگو"><ArrowUpLeft size={19} /></a>
-      <button className={menuOpen ? 'mobile-menu-button is-open' : 'mobile-menu-button'} type="button" aria-label={menuOpen ? 'بستن منو' : 'باز کردن منو'} aria-expanded={menuOpen} aria-controls="services-mobile-navigation" onClick={() => setMenuOpen(value => !value)}><span /><span /></button>
-    </div>
-    {menuOpen && <nav id="services-mobile-navigation" className="mobile-nav" aria-label="ناوبری موبایل">
-      <a href="/services" aria-current="page" onClick={() => setMenuOpen(false)}><span>01</span>خدمات<ArrowUpLeft size={15} /></a>
-      {links.map(([label, href], index) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><span>0{index + 2}</span>{label}<ArrowUpLeft size={15} /></a>)}
-    </nav>}
-  </header>
-}
+function ServicesHeader(){return <CoreHeader page="services" brand={<BrandSymbol/>}/>}
 
 function Marker({ n, en, fa }: { n: string; en: string; fa: string }) {
-  return <div className="services-marker"><span>{n} /</span><span dir="ltr">{en}</span><span className="services-marker-fa" dir="rtl">{fa}</span><i /></div>
+  const {dir}=useCoreLocale()
+  return <div className="services-marker"><span>{n} /</span><span dir="ltr" lang="en">{en}</span><span className="services-marker-fa" dir={dir}>{fa}</span><i /></div>
 }
 
 function ServicesHero() {
+  const {locale,dir,home,tr}=useCoreLocale()
   const ref = useRef<HTMLElement | null>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
@@ -111,14 +96,14 @@ function ServicesHero() {
     <div className="services-hero-meta"><span><i /> OUR SERVICES / FIELD GUIDE</span><span dir="ltr">THE WORK, CONNECTED — 002</span></div>
     <div className="services-hero-grid">
       <div className="services-hero-copy">
-        <p className="services-kicker" dir="rtl">خدمات کیکیز / از فکر تا اجرا</p>
-        <h1 dir="ltr"><span>MAKE THE</span><span>WHOLE THING</span><span className="services-hero-mark">WORK<em>.</em><svg viewBox="0 0 330 90" aria-hidden="true"><motion.path d="M14 49 C39 13 103 11 166 20 C231 28 294 24 316 48 C293 76 230 76 163 68 C91 61 34 80 14 49Z" style={{ pathLength: drawing }} /></svg></span></h1>
-        <p className="services-hero-fa" dir="rtl">یک کسب‌وکار خوب، از تصمیم‌های درست و هماهنگ ساخته می‌شود.</p>
-        <p className="services-hero-description" dir="rtl">از شکل‌گیری کانسپت و ساخت هویت تا منو، بازاریابی، تیم، عملیات و کنترل عملکرد؛ کنار کسب‌وکارهای غذایی کار می‌کنیم تا اجزای مهم، در یک مسیر روشن به هم وصل شوند.</p>
-        <a className="services-scroll-link" href="#service-map" dir="rtl">حوزه‌های همکاری را ببین <ArrowDownLeft size={16} /></a>
+        <p className="services-kicker" dir={dir}>{tr("خدمات کیکیز / از فکر تا اجرا")}</p>
+        <h1 dir="ltr" lang="en"><span>MAKE THE</span><span>WHOLE THING</span><span className="services-hero-mark">WORK<em>.</em><svg viewBox="0 0 330 90" aria-hidden="true"><motion.path d="M14 49 C39 13 103 11 166 20 C231 28 294 24 316 48 C293 76 230 76 163 68 C91 61 34 80 14 49Z" style={{ pathLength: drawing }} /></svg></span></h1>
+        <p className="services-hero-fa" dir={dir}>{tr("یک کسب‌وکار خوب، از تصمیم‌های درست و هماهنگ ساخته می‌شود.")}</p>
+        <p className="services-hero-description" dir={dir}>{tr("از شکل‌گیری کانسپت و ساخت هویت تا منو، بازاریابی، تیم، عملیات و کنترل عملکرد؛ کنار کسب‌وکارهای غذایی کار می‌کنیم تا اجزای مهم، در یک مسیر روشن به هم وصل شوند.")}</p>
+        <a className="services-scroll-link" href="#service-map" dir={dir}>{tr("حوزه‌های همکاری را ببین")} <ArrowDownLeft size={16} /></a>
       </div>
-      <div className="services-hero-art" role="img" aria-label="نقشه‌ی دستی اتصال استراتژی، برند، منو، بازاریابی، عملیات و عملکرد">
-        <span className="services-art-index">A CONNECTED PRACTICE / K—03</span>
+      <div className="services-hero-art" role="img" aria-label={tr("نقشه‌ی دستی اتصال استراتژی، برند، منو، بازاریابی، عملیات و عملکرد")}>
+        <span className="services-art-index" lang="en">A CONNECTED PRACTICE / K—03</span>
         <div className="services-map">
           <svg viewBox="0 0 560 520" fill="none" aria-hidden="true">
             <g className="services-map-paper">
@@ -149,7 +134,7 @@ function ServicesHero() {
         </div>
         <span className="services-art-note services-art-note-one">NOT SILOS.<br />A CONNECTED SYSTEM.</span>
         <span className="services-art-note services-art-note-two">EVERY DECISION<br />LEAVES A TRACE.</span>
-        <span className="services-art-caption">WORKING MAP / KIKIZ</span>
+        <span className="services-art-caption" lang="en">WORKING MAP / KIKIZ</span>
       </div>
     </div>
     <div className="services-hero-footer"><span>01 — UNDERSTAND</span><span>02 — CONNECT</span><span>03 — MAKE IT WORK</span></div>
@@ -157,19 +142,20 @@ function ServicesHero() {
 }
 
 function ConnectedThinking() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return (
     <section className="services-connect services-pad">
-      <Marker n="01" en="A CONNECTED PRACTICE" fa="نگاه یکپارچه" />
+      <Marker n="01" en="A CONNECTED PRACTICE" fa={tr("نگاه یکپارچه")} />
       <div className="services-connect-story">
         <div className="services-connect-lead">
-          <span className="services-connect-kicker">A SMALL FIELD NOTE / 01</span>
-          <h2 dir="rtl">یک تغییر در منو،<br /><em>فقط به منو محدود نمی‌ماند.</em></h2>
-          <p dir="rtl">فرض کنید قیمت یک آیتم تغییر می‌کند. این تصمیم فقط روی عدد منو اثر نمی‌گذارد؛ روی انتخاب مهمان، خرید مواد، برنامه‌ی آشپزخانه و در نهایت حاشیه‌ی سود هم اثر می‌گذارد.</p>
-          <span className="services-connect-hand">FOLLOW THE RIPPLE. ↗</span>
+          <span className="services-connect-kicker" lang="en">A SMALL FIELD NOTE / 01</span>
+          <h2 dir={dir}>{tr("یک تغییر در منو،")}<br /><em>{tr("فقط به منو محدود نمی‌ماند.")}</em></h2>
+          <p dir={dir}>{tr("فرض کنید قیمت یک آیتم تغییر می‌کند. این تصمیم فقط روی عدد منو اثر نمی‌گذارد؛ روی انتخاب مهمان، خرید مواد، برنامه‌ی آشپزخانه و در نهایت حاشیه‌ی سود هم اثر می‌گذارد.")}</p>
+          <span className="services-connect-hand" lang="en">FOLLOW THE RIPPLE. ↗</span>
         </div>
-        <div className="services-impact-paper" aria-label="نمونه‌ی ارتباط یک تصمیم منو با دیگر بخش‌های کسب‌وکار" role="img">
-          <span className="impact-paper-label">ONE MENU DECISION / MANY CONSEQUENCES</span>
-          <div className="impact-root"><small>THE START</small><strong>قیمت یک آیتم</strong><span>MENU</span></div>
+        <div className="services-impact-paper" aria-label={tr("نمونه‌ی ارتباط یک تصمیم منو با دیگر بخش‌های کسب‌وکار")} role="img">
+          <span className="impact-paper-label" lang="en">ONE MENU DECISION / MANY CONSEQUENCES</span>
+          <div className="impact-root"><small>THE START</small><strong>{tr("قیمت یک آیتم")}</strong><span>MENU</span></div>
           <svg viewBox="0 0 520 260" aria-hidden="true">
             <path d="M115 112 C145 78 175 66 212 66 C260 66 278 111 315 111 S370 70 410 62" />
             <path d="M115 112 C160 142 172 193 225 193 S276 151 315 151 S372 193 410 199" />
@@ -178,12 +164,12 @@ function ConnectedThinking() {
             <circle cx="115" cy="112" r="5" /><circle cx="315" cy="111" r="5" /><circle cx="315" cy="151" r="5" />
           </svg>
           <div className="impact-branches">
-            <span>انتخاب مهمان<small>GUEST CHOICE</small></span>
-            <span>خرید و تأمین<small>PROCUREMENT</small></span>
-            <span>جریان آشپزخانه<small>KITCHEN FLOW</small></span>
-            <span>حاشیه‌ی سود<small>MARGIN</small></span>
+            <span>{tr("انتخاب مهمان")}<small>GUEST CHOICE</small></span>
+            <span>{tr("خرید و تأمین")}<small>PROCUREMENT</small></span>
+            <span>{tr("جریان آشپزخانه")}<small>KITCHEN FLOW</small></span>
+            <span>{tr("حاشیه‌ی سود")}<small>MARGIN</small></span>
           </div>
-          <span className="impact-pencil-note" dir="rtl">هیچ تصمیمی تنها نمی‌ماند.</span>
+          <span className="impact-pencil-note" dir={dir}>{tr("هیچ تصمیمی تنها نمی‌ماند.")}</span>
         </div>
       </div>
     </section>
@@ -203,54 +189,56 @@ function ServiceIllustration({ id }: { id: string }) {
 }
 
 function ServiceIndex() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return (
     <section id="service-map" className="services-index services-pad">
-      <Marker n="02" en="WHERE WE GET INVOLVED" fa="حوزه‌های همکاری" />
+      <Marker n="02" en="WHERE WE GET INVOLVED" fa={tr("حوزه‌های همکاری")} />
       <div className="services-index-heading services-index-heading-human">
         <div>
-          <span className="services-index-kicker">SIX PRACTICES / ONE CONNECTED VIEW</span>
-          <h2 dir="rtl">شش حوزه‌ی تخصصی.<br /><em>یک نگاه یکپارچه.</em></h2>
+          <span className="services-index-kicker" lang="en">SIX PRACTICES / ONE CONNECTED VIEW</span>
+          <h2 dir={dir}>{tr("شش حوزه‌ی تخصصی.")}<br /><em>{tr("یک نگاه یکپارچه.")}</em></h2>
         </div>
-        <p dir="rtl">ممکن است از منو شروع کنیم، از هویت برند یا از یک مسئله‌ی عملیاتی. مهم این است که بدانیم هر تصمیم چه اثری بر بقیه‌ی مجموعه می‌گذارد.</p>
+        <p dir={dir}>{tr("ممکن است از منو شروع کنیم، از هویت برند یا از یک مسئله‌ی عملیاتی. مهم این است که بدانیم هر تصمیم چه اثری بر بقیه‌ی مجموعه می‌گذارد.")}</p>
       </div>
-      <nav className="services-quick-index services-quick-index-human" aria-label="فهرست حوزه‌های خدمات">
-        {services.map(item => <a key={item.id} href={'#' + item.id}><span>{item.n}</span>{item.en}<ArrowDownLeft size={13} /></a>)}
+      <nav className="services-quick-index services-quick-index-human" aria-label={tr("فهرست حوزه‌های خدمات")}>
+        {services.map(item => <a key={item.id} href={'#' + item.id}><span>{item.n}</span>{tr(item.en)}<ArrowDownLeft size={13} /></a>)}
       </nav>
       <div className="services-detail-list services-detail-list-human">
         {services.map(item => (
           <article id={item.id} className="services-detail" key={item.id}>
-            <div className="services-detail-top"><span>{item.n} / KIKIZ PRACTICE</span><span>{item.note}</span></div>
+            <div className="services-detail-top"><span>{item.n} / KIKIZ PRACTICE</span><span>{tr(item.note)}</span></div>
             <div className="services-detail-body">
               <div className="services-detail-head">
                 <span className="services-detail-index">{item.n}</span>
-                <h3 dir="ltr">{item.en}</h3>
+                <h3 dir={locale==='fa'?'ltr':dir} lang={locale==='fa'?'en':locale}>{tr(item.en)}</h3>
               </div>
               <div className="services-detail-copy">
-                <p dir="rtl">{item.fa}</p>
-                <span>WHAT WE WORK ON</span>
-                <ul>{item.work.map(work => <li key={work} dir="rtl">{work}</li>)}</ul>
+                <p dir={dir}>{tr(item.fa)}</p>
+                <span>{tr("WHAT WE WORK ON")}</span>
+                <ul>{item.work.map(work => <li key={work} dir={dir}>{tr(work)}</li>)}</ul>
               </div>
               <div className="services-detail-sketch">
                 <ServiceIllustration id={item.id} />
                 <span>{['FIND THE RIGHT QUESTION', 'GIVE THE BRAND A POINT OF VIEW', 'MAKE TASTE MEET THE NUMBERS', 'STAY CLOSE TO REAL PEOPLE', 'MAKE THE DAILY WORK FLOW', 'SEE WHAT THE NUMBERS SAY'][Number(item.n) - 1]}</span>
               </div>
             </div>
-            <a className="services-detail-back" href="#service-map">بازگشت به فهرست <ArrowUpLeft size={13} /></a>
+            <a className="services-detail-back" href="#service-map">{tr("بازگشت به فهرست")} <ArrowUpLeft size={13} /></a>
           </article>
         ))}
       </div>
-      <p className="services-index-note" dir="rtl">این فهرست، نقشه‌ی توانمندی‌های ماست؛ نه یک پکیج ثابت. دامنه‌ی هر همکاری پس از شناخت مسئله و توافق دوطرفه مشخص می‌شود.</p>
+      <p className="services-index-note" dir={dir}>{tr("این فهرست، نقشه‌ی توانمندی‌های ماست؛ نه یک پکیج ثابت. دامنه‌ی هر همکاری پس از شناخت مسئله و توافق دوطرفه مشخص می‌شود.")}</p>
     </section>
   )
 }
 
 function BusinessStages() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return (
     <section className="services-stages services-pad">
-      <Marker n="03" en="WHEN TO BRING US IN" fa="در چه مرحله‌ای کنار شما هستیم" />
+      <Marker n="03" en="WHEN TO BRING US IN" fa={tr("در چه مرحله‌ای کنار شما هستیم")} />
       <div className="services-stages-heading services-stages-heading-human">
-        <h2 dir="rtl">هر مرحله،<br /><em>سؤال خودش را دارد.</em></h2>
-        <p dir="rtl">لازم نیست از روز اول همه‌چیز آماده باشد. می‌توانیم از مرحله‌ای وارد شویم که بیشترین نیاز به شفافیت، تخصص یا همراهی اجرایی وجود دارد.</p>
+        <h2 dir={dir}>{tr("هر مرحله،")}<br /><em>{tr("سؤال خودش را دارد.")}</em></h2>
+        <p dir={dir}>{tr("لازم نیست از روز اول همه‌چیز آماده باشد. می‌توانیم از مرحله‌ای وارد شویم که بیشترین نیاز به شفافیت، تخصص یا همراهی اجرایی وجود دارد.")}</p>
       </div>
       <div className="services-stage-map">
         <svg viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true">
@@ -259,7 +247,7 @@ function BusinessStages() {
         </svg>
         <div className="services-stage-list services-stage-list-human">
           {stages.map((stage, index) => <article key={stage.n}>
-            <span>{stage.n}</span><h3 dir="ltr">{stage.en}</h3><p dir="rtl">{stage.fa}</p>
+            <span>{stage.n}</span><h3 dir={locale==='fa'?'ltr':dir} lang={locale==='fa'?'en':locale}>{tr(stage.en)}</h3><p dir={dir}>{tr(stage.fa)}</p>
           </article>)}
         </div>
       </div>
@@ -268,16 +256,17 @@ function BusinessStages() {
 }
 
 function WorkingMethod() {
+  const {locale,dir,home,tr}=useCoreLocale()
   const ref = useRef<HTMLElement | null>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.25'] })
   const route = useSpring(useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0, 1]), { stiffness: 62, damping: 22 })
   return (
     <section ref={ref} className="services-method services-pad">
-      <Marker n="04" en="HOW WE WORK" fa="روش همکاری" />
+      <Marker n="04" en="HOW WE WORK" fa={tr("روش همکاری")} />
       <div className="services-method-heading services-method-heading-human">
-        <div><span className="services-method-kicker">A PRACTICAL WAY FORWARD / NOT A FORMULA</span><h2 dir="rtl">کار را با نسخه‌ی آماده<br /><em>شروع نمی‌کنیم.</em></h2></div>
-        <p dir="rtl">هر همکاری با شناخت مسئله آغاز می‌شود. بعد اولویت‌ها را مشخص می‌کنیم، در کنار تیم راه‌حل را می‌سازیم و از اجرا یاد می‌گیریم.</p>
+        <div><span className="services-method-kicker" lang="en">A PRACTICAL WAY FORWARD / NOT A FORMULA</span><h2 dir={dir}>{tr("کار را با نسخه‌ی آماده")}<br /><em>{tr("شروع نمی‌کنیم.")}</em></h2></div>
+        <p dir={dir}>{tr("هر همکاری با شناخت مسئله آغاز می‌شود. بعد اولویت‌ها را مشخص می‌کنیم، در کنار تیم راه‌حل را می‌سازیم و از اجرا یاد می‌گیریم.")}</p>
       </div>
       <div className="services-method-drawing" aria-hidden="true"><svg viewBox="0 0 1000 110" preserveAspectRatio="none">
         <path className="services-method-track" d="M17 76 C155 13 259 100 387 58 S630 15 756 66 S905 83 983 27" />
@@ -285,7 +274,7 @@ function WorkingMethod() {
         <circle cx="17" cy="76" r="5" /><circle cx="387" cy="58" r="5" /><circle cx="756" cy="66" r="5" /><circle cx="983" cy="27" r="5" />
       </svg></div>
       <div className="services-method-list services-method-list-human">{method.map((item, index) => <article key={item.n}>
-        <span>{item.n}</span><h3 dir="ltr">{item.title}</h3><p dir="rtl">{item.fa}</p>
+        <span>{item.n}</span><h3 dir={locale==='fa'?'ltr':dir} lang={locale==='fa'?'en':locale}>{tr(item.title)}</h3><p dir={dir}>{tr(item.fa)}</p>
         <small>{['LISTEN / OBSERVE', 'CHOOSE / PRIORITISE', 'MAKE / TEST', 'MEASURE / REFINE'][index]}</small>
       </article>)}</div>
     </section>
@@ -293,20 +282,22 @@ function WorkingMethod() {
 }
 
 function ServicesContact() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return <section className="services-contact">
     <div className="services-contact-meta"><span>05 / THE NEXT STEP</span><span>START WITH A CONVERSATION.</span></div>
-    <p dir="rtl">هنوز مطمئن نیستید از کجا باید شروع کرد؟</p>
+    <p dir={dir}>{tr("هنوز مطمئن نیستید از کجا باید شروع کرد؟")}</p>
     <h2 dir="ltr">LET'S FIND<br /><em>THE START.</em></h2>
-    <div className="services-contact-bottom"><a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer">درباره مسئله‌تان گفتگو کنیم <MoveUpRight size={17} /></a><span dir="rtl">اول مسئله را می‌فهمیم؛ بعد درباره‌ی مسیر همکاری تصمیم می‌گیریم.</span></div>
-    <footer className="services-footer" dir="rtl">
-      <a className="footer-brand" href="/"><BrandSymbol /> KIKIZ</a><span>طراحی، ساخت و رشد برندهای غذایی</span>
+    <div className="services-contact-bottom"><a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer">{tr("درباره مسئله‌تان گفتگو کنیم")} <MoveUpRight size={17} /></a><span dir={dir}>{tr("اول مسئله را می‌فهمیم؛ بعد درباره‌ی مسیر همکاری تصمیم می‌گیریم.")}</span></div>
+    <footer className="services-footer" dir={dir}>
+      <a className="footer-brand" href={home}><BrandSymbol /> KIKIZ</a><span>{tr("طراحی، ساخت و رشد برندهای غذایی")}</span>
       <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
-      <a href="#top" className="services-back-top">بازگشت به بالا <ArrowUpLeft size={14} /></a>
+      <a href="#top" className="services-back-top">{tr("بازگشت به بالا")} <ArrowUpLeft size={14} /></a>
     </footer>
   </section>
 }
 
 export default function ServicesPage() {
-  useEffect(() => {setSeo({title:'خدمات کیکیز | مشاوره و راه\u200cاندازی رستوران و کافه',description:'حوزه\u200cهای همکاری KIKIZ در طراحی، ساخت و رشد کسب\u200cوکارهای غذایی: استراتژی و کانسپت، برند، منو، بازاریابی، عملیات، منابع انسانی و کنترل عملکرد.',path:'/services',indexable:true})}, [])
-  return <main id="top" className="services-page"><ServicesHeader /><ServicesHero /><ConnectedThinking /><ServiceIndex /><BusinessStages /><WorkingMethod /><ServicesContact /></main>
+  const {locale,dir,home,tr}=useCoreLocale()
+  useEffect(()=>setSeo(coreMetaFor('services',locale)),[locale])
+  return <main id="top" className="services-page core-localized" data-locale={locale} lang={locale} dir={dir}><ServicesHeader /><ServicesHero /><ConnectedThinking /><ServiceIndex /><BusinessStages /><WorkingMethod /><ServicesContact /></main>
 }

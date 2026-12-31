@@ -1,4 +1,6 @@
-import {setSeo} from './lib/seo'
+import {coreMetaFor,setSeo} from './lib/seo'
+import {CoreHeader,useCoreLocale} from './lib/CoreLocale'
+import './core-locales.css'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
@@ -46,32 +48,15 @@ function BrandSymbol() {
   </svg>
 }
 
-function AboutHeader() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const links = [['خانه', '/'], ['خدمات', '/services'], ['پروژه‌ها', '/projects'], ['KIKIZ THINKS', '/thinks'], ['شبکه استعداد', '/talent'], ['تماس', '/#contact']]
-  return <header className="site-header about-header" dir="rtl">
-    <a className="brand-lockup" href="/" aria-label="KIKIZ home" onClick={() => setMenuOpen(false)}><BrandSymbol /><span className="brand-name">KIKIZ</span></a>
-    <nav className="main-nav" aria-label="ناوبری اصلی">
-      <a className="is-current" href="/about" aria-current="page">درباره ما</a>
-      {links.slice(1).map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-    </nav>
-    <a className="header-contact" href="/#contact"><span>شروع گفتگو</span><ArrowUpLeft size={15} strokeWidth={1.7} /></a>
-    <div className="mobile-header-actions">
-      <a className="mobile-contact" href="/#contact" aria-label="شروع گفتگو"><ArrowUpLeft size={19} /></a>
-      <button className={menuOpen ? 'mobile-menu-button is-open' : 'mobile-menu-button'} type="button" aria-label={menuOpen ? 'بستن منو' : 'باز کردن منو'} aria-expanded={menuOpen} aria-controls="about-mobile-navigation" onClick={() => setMenuOpen(value => !value)}><span /><span /></button>
-    </div>
-    {menuOpen && <nav id="about-mobile-navigation" className="mobile-nav" aria-label="ناوبری موبایل">
-      <a href="/about" aria-current="page" onClick={() => setMenuOpen(false)}><span>01</span>درباره ما<ArrowUpLeft size={15} /></a>
-      {links.map(([label, href], index) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><span>0{index + 2}</span>{label}<ArrowUpLeft size={15} /></a>)}
-    </nav>}
-  </header>
-}
+function AboutHeader(){return <CoreHeader page="about" brand={<BrandSymbol/>}/>}
 
 function SectionMarker({ number, en, fa }: { number: string; en: string; fa: string }) {
-  return <div className="about-section-marker"><span>{number} /</span><span dir="ltr">{en}</span><span className="about-marker-fa" dir="rtl">{fa}</span><i /></div>
+  const {dir}=useCoreLocale()
+  return <div className="about-section-marker"><span>{number} /</span><span dir="ltr" lang="en">{en}</span><span className="about-marker-fa" dir={dir}>{fa}</span><i /></div>
 }
 
 function AboutHero() {
+  const {locale,dir,home,tr}=useCoreLocale()
   const ref = useRef<HTMLElement | null>(null)
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
@@ -80,14 +65,14 @@ function AboutHero() {
     <div className="about-hero-meta"><span><i /> FOOD BRAND ARCHITECTS</span><span dir="ltr">OUR POINT OF VIEW — 001</span></div>
     <div className="about-hero-grid">
       <div className="about-hero-copy">
-        <p className="about-kicker" dir="rtl">درباره کیکیز / یک نگاه از نزدیک</p>
-        <h1 dir="ltr"><span>WE CARE</span><span className="about-title-marked">BEYOND<svg viewBox="0 0 420 90" aria-hidden="true"><motion.path d="M15 48 C47 13 130 12 215 24 C298 35 378 25 405 48 C377 77 284 75 201 67 C112 59 44 82 15 48Z" style={{ pathLength: drawing }} /></svg></span><span>THE BRAND<span className="about-title-period">.</span></span></h1>
-        <p className="about-hero-fa" dir="rtl">کسب‌وکار فقط یک برند نیست.</p>
-        <p className="about-hero-description" dir="rtl">ما به تمام چیزی فکر می‌کنیم که یک کسب‌وکار غذایی را می‌سازد و زنده نگه می‌دارد؛ از ایده و هویت تا محصول، آدم‌ها، تجربه‌ی مشتری و سیستم اجرایی.</p>
-        <a href="#our-thinking" className="about-scroll-link" dir="rtl">با نگاه ما آشنا شو <ArrowDownLeft size={16} /></a>
+        <p className="about-kicker" dir={dir}>{tr("درباره کیکیز / یک نگاه از نزدیک")}</p>
+        <h1 dir="ltr" lang="en"><span>WE CARE</span><span className="about-title-marked">BEYOND<svg viewBox="0 0 420 90" aria-hidden="true"><motion.path d="M15 48 C47 13 130 12 215 24 C298 35 378 25 405 48 C377 77 284 75 201 67 C112 59 44 82 15 48Z" style={{ pathLength: drawing }} /></svg></span><span>THE BRAND<span className="about-title-period">.</span></span></h1>
+        <p className="about-hero-fa" dir={dir}>{tr("کسب‌وکار فقط یک برند نیست.")}</p>
+        <p className="about-hero-description" dir={dir}>{tr("ما به تمام چیزی فکر می‌کنیم که یک کسب‌وکار غذایی را می‌سازد و زنده نگه می‌دارد؛ از ایده و هویت تا محصول، آدم‌ها، تجربه‌ی مشتری و سیستم اجرایی.")}</p>
+        <a href="#our-thinking" className="about-scroll-link" dir={dir}>{tr("با نگاه ما آشنا شو")} <ArrowDownLeft size={16} /></a>
       </div>
-      <div className="about-hero-art" role="img" aria-label="نقشه‌ی دست‌کشیده‌ی ارتباط میان بخش‌های مختلف یک کسب‌وکار غذایی">
-        <span className="about-art-index">A BUSINESS / IN RELATIONSHIPS</span>
+      <div className="about-hero-art" role="img" aria-label={tr("نقشه‌ی دست‌کشیده‌ی ارتباط میان بخش‌های مختلف یک کسب‌وکار غذایی")}>
+        <span className="about-art-index" lang="en">A BUSINESS / IN RELATIONSHIPS</span>
         <div className="about-map-sheet">
           <svg viewBox="0 0 560 520" fill="none" aria-hidden="true">
             <g className="about-map-structure">
@@ -112,26 +97,27 @@ function AboutHero() {
               <path d="M52 112 L34 132 L43 158 M462 294 L493 287 M479 279 L481 303" />
             </g>
           </svg>
-          <span className="about-sheet-top">SYSTEM STUDY / K—02</span><span className="about-sheet-bottom">ONE BUSINESS / MANY CONNECTED DECISIONS</span>
+          <span className="about-sheet-top" lang="en">SYSTEM STUDY / K—02</span><span className="about-sheet-bottom" lang="en">ONE BUSINESS / MANY CONNECTED DECISIONS</span>
         </div>
-        <span className="about-art-note about-art-note-one">NOT A LOGO.<br />A LIVING SYSTEM.</span>
-        <span className="about-art-note about-art-note-two">EVERY PART<br />AFFECTS THE WHOLE.</span>
-        <span className="about-art-caption">FIELD OBSERVATION / KIKIZ</span>
+        <span className="about-art-note about-art-note-one" lang="en">NOT A LOGO.<br />A LIVING SYSTEM.</span>
+        <span className="about-art-note about-art-note-two" lang="en">EVERY PART<br />AFFECTS THE WHOLE.</span>
+        <span className="about-art-caption" lang="en">FIELD OBSERVATION / KIKIZ</span>
       </div>
     </div>
   </section>
 }
 
 function Thinking() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return <section id="our-thinking" className="about-thinking about-pad">
-    <SectionMarker number="01" en="WHAT WE BELIEVE" fa="باور ما" />
+    <SectionMarker number="01" en="WHAT WE BELIEVE" fa={tr("باور ما")} />
     <div className="about-thinking-layout">
-      <aside className="about-margin-note"><span>✳</span><p>یک تصمیم،<br />چند پیامد.</p><svg viewBox="0 0 170 36" aria-hidden="true"><path d="M5 22 C52 4 104 8 164 17" /></svg></aside>
+      <aside className="about-margin-note"><span>✳</span><p>{tr("یک تصمیم،")}<br />{tr("چند پیامد.")}</p><svg viewBox="0 0 170 36" aria-hidden="true"><path d="M5 22 C52 4 104 8 164 17" /></svg></aside>
       <div className="about-thinking-main">
-        <h2 dir="rtl">بخش‌ها<br /><em>جدا از هم</em><br />کار نمی‌کنند.</h2>
-        <p dir="rtl">یک نام خوب و هویت بصری قوی مهم‌اند؛ اما به‌تنهایی تجربه‌ی خوب نمی‌سازند. آن تجربه از هماهنگی میان محصول، قیمت، فضا، سرویس، تیم، ارتباطات و کیفیت اجرا به‌وجود می‌آید.</p>
-        <p dir="rtl">برای همین، به جای نگاه‌کردن به هر بخش به‌صورت جداگانه، رابطه‌ی میان آن‌ها را بررسی می‌کنیم. گاهی مسئله در منو است، گاهی در مسیر مهمان، گاهی در فرآیندهای پشت صحنه و گاهی در تعریفی که برند از خودش دارد.</p>
-        <div className="about-hand-note"><span dir="rtl">همه‌چیز به هم وصل است.</span><b>↙</b></div>
+        <h2 dir={dir}>{tr("بخش‌ها")}<br /><em>{tr("جدا از هم")}</em><br />{tr("کار نمی‌کنند.")}</h2>
+        <p dir={dir}>{tr("یک نام خوب و هویت بصری قوی مهم‌اند؛ اما به‌تنهایی تجربه‌ی خوب نمی‌سازند. آن تجربه از هماهنگی میان محصول، قیمت، فضا، سرویس، تیم، ارتباطات و کیفیت اجرا به‌وجود می‌آید.")}</p>
+        <p dir={dir}>{tr("برای همین، به جای نگاه‌کردن به هر بخش به‌صورت جداگانه، رابطه‌ی میان آن‌ها را بررسی می‌کنیم. گاهی مسئله در منو است، گاهی در مسیر مهمان، گاهی در فرآیندهای پشت صحنه و گاهی در تعریفی که برند از خودش دارد.")}</p>
+        <div className="about-hand-note"><span dir={dir}>{tr("همه‌چیز به هم وصل است.")}</span><b>↙</b></div>
       </div>
     </div>
   </section>
@@ -220,15 +206,16 @@ function CapabilitySketch({ kind }: { kind: string }) {
 }
 
 function CapabilityMap() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return <section className="about-capabilities about-pad">
-    <SectionMarker number="02" en="WHERE WE GET INVOLVED" fa="کجا وارد عمل می‌شویم" />
+    <SectionMarker number="02" en="WHERE WE GET INVOLVED" fa={tr("کجا وارد عمل می‌شویم")} />
     <div className="about-capabilities-heading">
-      <h2 dir="rtl">جایی که فکر،<br /><em>به کار روزانه می‌رسد.</em></h2>
-      <p dir="rtl">گاهی از یک ایده شروع می‌کنیم؛ گاهی از منویی که خوب کار نمی‌کند، تجربه‌ای که یکدست نیست یا تیمی که به روش روشن‌تری نیاز دارد. نقطه‌ی شروع هر بار فرق می‌کند. ما از همان‌جا وارد می‌شویم و ارتباطش را با بقیه‌ی کسب‌وکار می‌بینیم.</p>
+      <h2 dir={dir}>{tr("جایی که فکر،")}<br /><em>{tr("به کار روزانه می‌رسد.")}</em></h2>
+      <p dir={dir}>{tr("گاهی از یک ایده شروع می‌کنیم؛ گاهی از منویی که خوب کار نمی‌کند، تجربه‌ای که یکدست نیست یا تیمی که به روش روشن‌تری نیاز دارد. نقطه‌ی شروع هر بار فرق می‌کند. ما از همان‌جا وارد می‌شویم و ارتباطش را با بقیه‌ی کسب‌وکار می‌بینیم.")}</p>
     </div>
-    <div className="about-capability-field-intro" dir="rtl">
-      <span>پنج حوزه، نه پنج جزیره.</span>
-      <p>هر کدام یک نقطه‌ی ورود است؛ هیچ‌کدام جدا از بقیه‌ی کار نمی‌ماند.</p>
+    <div className="about-capability-field-intro" dir={dir}>
+      <span>{tr("پنج حوزه، نه پنج جزیره.")}</span>
+      <p>{tr("هر کدام یک نقطه‌ی ورود است؛ هیچ‌کدام جدا از بقیه‌ی کار نمی‌ماند.")}</p>
       <svg viewBox="0 0 190 30" aria-hidden="true"><path d="M5 18 C46 3 105 6 184 14" /><path d="M168 5 L185 14 L167 23" /></svg>
     </div>
     <div className="about-capability-list about-capability-list-fieldnotes">
@@ -236,21 +223,22 @@ function CapabilityMap() {
         <article className={`about-capability-row about-capability-note about-capability-note-${item.id}`} key={item.n} data-capability={item.id}>
           <div className="about-capability-note-meta">
             <span className="about-capability-number" dir="ltr">{item.n}<i> / 05</i></span>
-            <span className="about-capability-focus" dir="ltr">{item.focus}</span>
+            <span className="about-capability-focus" lang="en" dir="ltr">{item.focus}</span>
           </div>
           <div className="about-capability-note-copy">
-            <h3 dir="ltr">{item.en}</h3>
-            <p dir="rtl">{item.fa}</p>
+            <h3 dir={locale==='fa'?'ltr':dir} lang={locale==='fa'?'en':locale}>{tr(item.en)}</h3>
+            <p dir={dir}>{tr(item.fa)}</p>
           </div>
           <div className="about-capability-note-art"><CapabilitySketch kind={item.id} /></div>
-          <span className="about-capability-note-hand" dir="rtl">{item.note}</span>
+          <span className="about-capability-note-hand" dir={dir}>{tr(item.note)}</span>
         </article>
       ))}
     </div>
-    <p className="about-capability-foot" dir="rtl">قرار نیست در هر پروژه همه‌ی این کارها را انجام بدهیم. اول مسئله را می‌شناسیم و بعد، با هم، محدوده‌ی همکاری را مشخص می‌کنیم.</p>
+    <p className="about-capability-foot" dir={dir}>{tr("قرار نیست در هر پروژه همه‌ی این کارها را انجام بدهیم. اول مسئله را می‌شناسیم و بعد، با هم، محدوده‌ی همکاری را مشخص می‌کنیم.")}</p>
   </section>
 }
 function Process() {
+  const {locale,dir,home,tr}=useCoreLocale()
   const ref = useRef<HTMLElement | null>(null)
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.82', 'end 0.22'] })
@@ -260,10 +248,10 @@ function Process() {
   const markerThree = useTransform(route, [0.56, 0.68], reduceMotion ? [1, 1] : [0.45, 1])
   const markerFour = useTransform(route, [0.84, 0.96], reduceMotion ? [1, 1] : [0.45, 1])
   return <section ref={ref} className="about-process about-pad">
-    <SectionMarker number="03" en="HOW WE WORK" fa="چطور کار می‌کنیم" />
+    <SectionMarker number="03" en="HOW WE WORK" fa={tr("چطور کار می‌کنیم")} />
     <div className="about-process-intro">
-      <h2 dir="rtl">اول خوب می‌فهمیم.<br /><em>بعد باهم می‌سازیم.</em></h2>
-      <div><p dir="rtl">روش ما یک فرمول ازپیش‌نوشته‌شده نیست. از شنیدن و شناختن شروع می‌شود، به یک مسیر روشن می‌رسد و در اجرا، با یادگیری و اصلاح ادامه پیدا می‌کند.</p><span className="about-process-note" dir="rtl">چهار قدم؛ یک همکاری زنده و پیوسته.</span></div>
+      <h2 dir={dir}>{tr("اول خوب می‌فهمیم.")}<br /><em>{tr("بعد باهم می‌سازیم.")}</em></h2>
+      <div><p dir={dir}>{tr("روش ما یک فرمول ازپیش‌نوشته‌شده نیست. از شنیدن و شناختن شروع می‌شود، به یک مسیر روشن می‌رسد و در اجرا، با یادگیری و اصلاح ادامه پیدا می‌کند.")}</p><span className="about-process-note" dir={dir}>{tr("چهار قدم؛ یک همکاری زنده و پیوسته.")}</span></div>
     </div>
     <div className="about-process-drawing" aria-hidden="true">
       <svg viewBox="0 0 1000 220" preserveAspectRatio="none">
@@ -276,48 +264,51 @@ function Process() {
         <path className="about-process-tick" d="M938 95 l-7 -8 M698 91 l-8 -8 M494 85 l-8 -8 M50 73 l-8 -8" />
       </svg>
     </div>
-    <div className="about-process-steps" dir="rtl">{processSteps.map(item => <article className="about-process-step" key={item.n}>
-      <div className="about-process-step-meta"><span>{item.n}</span><i>{item.en}</i></div>
-      <h3 dir="rtl">{item.title}</h3>
-      <p dir="rtl">{item.fa}</p>
-      <small dir="rtl">{item.note}</small>
+    <div className="about-process-steps" dir={dir}>{processSteps.map(item => <article className="about-process-step" key={item.n}>
+      <div className="about-process-step-meta"><span>{item.n}</span><i lang="en">{item.en}</i></div>
+      <h3 dir={dir}>{tr(item.title)}</h3>
+      <p dir={dir}>{tr(item.fa)}</p>
+      <small dir={dir}>{tr(item.note)}</small>
     </article>)}</div>
   </section>
 }
 
 function Founders() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return <section className="about-founders about-pad">
-    <SectionMarker number="04" en="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
+    <SectionMarker number="04" en="THE PEOPLE BEHIND KIKIZ" fa={tr("آدم‌های پشت کیکیز")} />
     <div className="about-founders-heading">
-      <h2 dir="rtl">آدم‌هایی که<br /><em>پشت کار هستند.</em></h2>
-      <p dir="rtl">کیکیـز را اردلان عظیمیان و عرفان مومن‌زاده بنیان گذاشته‌اند. باور ما این است که کار خوب از همکاری نزدیک، مسئولیت‌پذیری و شناخت واقعی جزئیات به‌وجود می‌آید.</p>
+      <h2 dir={dir}>{tr("آدم‌هایی که")}<br /><em>{tr("پشت کار هستند.")}</em></h2>
+      <p dir={dir}>{tr("کیکیـز را اردلان عظیمیان و عرفان مومن‌زاده بنیان گذاشته‌اند. باور ما این است که کار خوب از همکاری نزدیک، مسئولیت‌پذیری و شناخت واقعی جزئیات به‌وجود می‌آید.")}</p>
     </div>
     <div className="about-founder-list">
-      <div><span>01</span><strong>Ardalan Azimian</strong><small>FOUNDER</small><i>↗</i></div>
-      <div><span>02</span><strong>Erfan Momenzadeh</strong><small>CO-FOUNDER</small><i>↗</i></div>
+      <div><span>01</span><strong>Ardalan Azimian</strong><small>{tr("FOUNDER")}</small><i>↗</i></div>
+      <div><span>02</span><strong>Erfan Momenzadeh</strong><small>{tr("CO-FOUNDER")}</small><i>↗</i></div>
     </div>
-    <p className="about-founder-note" dir="rtl">معرفی حرفه‌ای و سوابق هر یک از اعضا پس از بازبینی و تأیید متن نهایی تکمیل می‌شود.</p>
+    <p className="about-founder-note" dir={dir}>{tr("معرفی حرفه‌ای و سوابق هر یک از اعضا پس از بازبینی و تأیید متن نهایی تکمیل می‌شود.")}</p>
   </section>
 }
 
 function AboutContact() {
+  const {locale,dir,home,tr}=useCoreLocale()
   return <section className="about-contact">
     <div className="about-contact-meta"><span>05 / WHAT'S NEXT</span><span>GOOD WORK STARTS WITH A GOOD CONVERSATION.</span></div>
-    <p dir="rtl">هر کسب‌وکار از یک سؤال درست شروع می‌شود.</p>
-    <h2 dir="rtl">از یک گفت‌وگوی خوب<br /><em>شروع کنیم.</em></h2>
+    <p dir={dir}>{tr("هر کسب‌وکار از یک سؤال درست شروع می‌شود.")}</p>
+    <h2 dir={dir}>{tr("از یک گفت‌وگوی خوب")}<br /><em>{tr("شروع کنیم.")}</em></h2>
     <div className="about-contact-bottom">
-      <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer">شروع گفتگو با کیکیز <MoveUpRight size={17} /></a>
-      <span dir="rtl">نه وعده‌ی بزرگ؛ یک گفت‌وگوی دقیق درباره‌ی مسئله‌ی واقعی.</span>
+      <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer">{tr("شروع گفتگو با کیکیز")} <MoveUpRight size={17} /></a>
+      <span dir={dir}>{tr("نه وعده‌ی بزرگ؛ یک گفت‌وگوی دقیق درباره‌ی مسئله‌ی واقعی.")}</span>
     </div>
-    <footer className="about-footer" dir="rtl">
-      <a className="footer-brand" href="/"><BrandSymbol /> KIKIZ</a><span>طراحی، ساخت و رشد برندهای غذایی</span>
+    <footer className="about-footer" dir={dir}>
+      <a className="footer-brand" href={home}><BrandSymbol /> KIKIZ</a><span>{tr("طراحی، ساخت و رشد برندهای غذایی")}</span>
       <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
-      <a className="about-back-top" href="#top">بازگشت به بالا <ArrowUpLeft size={14} /></a>
+      <a className="about-back-top" href="#top">{tr("بازگشت به بالا")} <ArrowUpLeft size={14} /></a>
     </footer>
   </section>
 }
 
 export default function AboutPage() {
-  useEffect(() => {setSeo({title:'درباره کیکیز | KIKIZ — Food Brand Architects',description:'با نگاه، رویکرد و روش کار KIKIZ آشنا شوید؛ همراه کسب\u200cوکارهای غذایی از ایده و هویت تا تجربه، عملیات و رشد.',path:'/about',indexable:true})}, [])
-  return <main id="top" className="about-page"><AboutHeader /><AboutHero /><Thinking /><CapabilityMap /><Process /><Founders /><AboutContact /></main>
+  const {locale,dir,home,tr}=useCoreLocale()
+  useEffect(()=>setSeo(coreMetaFor('about',locale)),[locale])
+  return <main id="top" className="about-page core-localized" data-locale={locale} lang={locale} dir={dir}><AboutHeader /><AboutHero /><Thinking /><CapabilityMap /><Process /><Founders /><AboutContact /></main>
 }

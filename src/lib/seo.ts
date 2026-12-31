@@ -56,3 +56,21 @@ export function homeMetaFor(locale:SeoLocale):SeoOptions{
  const path=locale==='fa'?'/':'/'+locale
  return {...meta,path,locale,indexable:true,alternates:seoLocales.map(l=>({locale:l,path:l==='fa'?'/':'/'+l})),schema:locale==='fa'?homeMeta.schema:{'@context':'https://schema.org','@graph':[organizationSchema,{...websiteSchema,inLanguage:['fa','en','ar','zh']}]}}
 }
+
+export function coreMetaFor(page:'about'|'services',locale:SeoLocale):SeoOptions{
+ const meta={
+ about:{
+ fa:{title:'درباره کیکیز | KIKIZ — Food Brand Architects',description:'با نگاه، رویکرد و روش کار KIKIZ آشنا شوید؛ همراه کسب‌وکارهای غذایی از ایده و هویت تا تجربه، عملیات و رشد.'},
+ en:{title:'About KIKIZ | Food Brand Architects',description:'Get to know the KIKIZ approach: working alongside food businesses from concept and identity to guest experience, operations and growth.'},
+ ar:{title:'عن كيكيز | هندسة العلامات الغذائية',description:'تعرّف على رؤية كيكيز وطريقة عملها إلى جانب المشاريع الغذائية من الفكرة والهوية إلى التجربة والتشغيل والنمو.'},
+ zh:{title:'关于 KIKIZ | 餐饮品牌顾问',description:'了解 KIKIZ 的理念与工作方式：从概念和品牌识别，到顾客体验、运营和增长，与餐饮企业并肩工作。'}
+ },
+ services:{
+ fa:{title:'خدمات کیکیز | مشاوره و راه‌اندازی رستوران و کافه',description:'حوزه‌های همکاری KIKIZ در طراحی، ساخت و رشد کسب‌وکارهای غذایی: استراتژی و کانسپت، برند، منو، بازاریابی، عملیات، منابع انسانی و کنترل عملکرد.'},
+ en:{title:'KIKIZ services | Restaurant & café consulting',description:'KIKIZ food-business services: concept and strategy, brand, menu, marketing, operations, people and performance control.'},
+ ar:{title:'خدمات كيكيز | استشارات المطاعم والمقاهي',description:'خدمات كيكيز للمشاريع الغذائية: المفهوم والاستراتيجية والعلامة والقائمة والتسويق والتشغيل والأفراد وضبط الأداء.'},
+ zh:{title:'KIKIZ 服务 | 餐厅与咖啡馆咨询',description:'KIKIZ 餐饮业务服务：概念和战略、品牌、菜单、营销、运营、人员与绩效管理。'}
+ }}[page][locale]
+ const path=locale==='fa'?'/'+page:'/'+locale+'/'+page
+ return {...meta,path,locale,indexable:true,alternates:seoLocales.map(l=>({locale:l,path:l==='fa'?'/'+page:'/'+l+'/'+page}))}
+}

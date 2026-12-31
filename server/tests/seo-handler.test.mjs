@@ -36,11 +36,13 @@ test('published-only HTML, escaped content, canonical, valid alternates and real
  r=await h(req('/talent/fa'));assert.equal(r.status,308);assert.equal(r.headers.get('location'),origin+'/talent');
  r=await h(req('/talent/en'));assert.match(await r.text(),/hreflang="fa" href="https:\/\/kikiz.ir\/talent"/);
  r=await h(req('/ar'));assert.equal(r.status,200);const arabic=await r.text();assert.match(arabic,/<html lang="ar" dir="rtl">/);assert.match(arabic,/hreflang="en" href="https:\/\/kikiz.ir\/en"/);assert.match(arabic,/href="\/thinks\/ar"/);assert.equal((await h(req('/fa'))).status,308);
+ for(const locale of ['en','ar','zh'])for(const page of ['about','services']){const path='/'+locale+'/'+page;const r=await h(req(path));assert.equal(r.status,200);const content=await r.text();assert.ok(content.includes('href="'+origin+path+'"'));assert.ok(content.includes('hreflang="fa" href="'+origin+'/'+page+'"'));}
+ assert.equal((await h(req('/fa/about'))).status,308);
 });
 test('sitemap contains only canonical published routes; no fake or draft records; outage 503',async()=>{
  const h=createSeoHandler({html,source,releaseEnabled:true});
  const sitemap=await (await h(req('/sitemap.xml'))).text();
- assert.match(sitemap,/https:\/\/kikiz.ir\/articles\/fa\/qa-story/);assert.match(sitemap,/https:\/\/kikiz.ir\/articles\/en\/qa-story-en/);assert.match(sitemap,/https:\/\/kikiz.ir\/projects\/qa-public/);for(const locale of ['en','ar','zh'])assert.ok(sitemap.includes(origin+'/'+locale+'</loc>'));assert.doesNotMatch(sitemap,/qa-draft|archived|\/admin|\/apply|\/collaborate|\/team</);
+ assert.match(sitemap,/https:\/\/kikiz.ir\/articles\/fa\/qa-story/);assert.match(sitemap,/https:\/\/kikiz.ir\/articles\/en\/qa-story-en/);assert.match(sitemap,/https:\/\/kikiz.ir\/projects\/qa-public/);for(const locale of ['en','ar','zh']){assert.ok(sitemap.includes(origin+'/'+locale+'</loc>'));assert.ok(sitemap.includes(origin+'/'+locale+'/about</loc>'));assert.ok(sitemap.includes(origin+'/'+locale+'/services</loc>'));}assert.doesNotMatch(sitemap,/qa-draft|archived|\/admin|\/apply|\/collaborate|\/team</);
  assert.match(await (await h(req('/robots.txt'))).text(),/Sitemap: https:\/\/kikiz.ir\/sitemap.xml/);
  const broken=createSeoHandler({html,source:{...source,editorialAll:async()=>{throw Error('private error')},project:async()=>{throw Error('private error')}},releaseEnabled:true});
  assert.equal((await broken(req('/sitemap.xml'))).status,503);const r=await broken(req('/projects/qa-public'));assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/private error/);

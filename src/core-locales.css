@@ -1,0 +1,20 @@
+.core-localized[data-locale=en]{--persian:'Lato','Estedad Variable',sans-serif}
+.core-localized[data-locale=zh]{--persian:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+.core-localized[data-locale=ar]{--persian:'Estedad Variable',Tahoma,sans-serif}
+.core-localized[dir=ltr] :is(.about-hero-fa,.about-hero-description,.about-thinking-main h2,.about-thinking-main p,.about-capabilities-heading h2,.about-capability-note-copy p,.about-process-intro h2,.about-process-step p,.about-founders-heading h2,.about-contact h2,.services-hero-fa,.services-hero-description,.services-connect-lead h2,.services-index-heading h2,.services-stages-heading h2,.services-method-heading h2,.services-stage-list p,.services-method-list p){text-align:left;direction:ltr}
+.core-localized[dir=ltr] :is(.about-hero-description,.about-thinking-main p,.services-hero-description){margin-inline:0 auto}
+.core-localized:not([data-locale=fa]) :is(.about-thinking-main h2,.about-capabilities-heading h2,.about-process-intro h2,.about-founders-heading h2,.about-contact h2,.services-connect-lead h2,.services-index-heading h2,.services-stages-heading h2,.services-method-heading h2){font-size:clamp(29px,4.0vw,59px);line-height:1.32;overflow-wrap:anywhere;white-space:normal}
+.core-localized[data-locale=ar] :is(h2,h3)[dir=rtl]{line-height:1.55}
+.core-localized:not([data-locale=fa]) :is(.about-capability-note-copy h3,.about-capability-note-hand,.about-capability-field-intro span,.services-quick-index a,.services-detail-head h3,.services-method-list h3,.services-stage-list h3){white-space:normal;overflow-wrap:anywhere}
+.core-localized[data-locale=ar] :is(.about-capability-note-copy h3,.services-detail-head h3,.services-quick-index a,.services-stage-list h3,.services-method-list h3),.core-localized[data-locale=zh] :is(.about-capability-note-copy h3,.services-detail-head h3,.services-quick-index a,.services-stage-list h3,.services-method-list h3){font-family:var(--persian);letter-spacing:0}
+.core-localized:not([data-locale=fa]) .main-nav{gap:clamp(7px,1.3vw,20px)}
+.core-localized[dir=ltr] .mobile-nav a svg{margin-left:auto;margin-right:0}
+.core-localized[dir=ltr] :is(.header-contact,.mobile-contact,.mobile-nav,.about-back-top,.services-back-top,.services-detail-back) .lucide-arrow-up-left{transform:scaleX(-1)}
+.core-localized[dir=ltr] .about-process-drawing svg{transform:scaleX(-1)}
+.core-localized[dir=ltr] .about-process-steps{direction:ltr}
+.core-localized[data-locale=ar] :is(.services-stage-list-human,.services-method-list-human){direction:rtl}
+.core-localized[data-locale=ar] :is(.services-stage-map>svg,.services-method-drawing svg){transform:scaleX(-1)}
+@media(max-width:720px){
+ .core-localized:not([data-locale=fa]) :is(.about-thinking-main h2,.about-capabilities-heading h2,.about-process-intro h2,.about-founders-heading h2,.about-contact h2,.services-connect-lead h2,.services-index-heading h2,.services-stages-heading h2,.services-method-heading h2){font-size:clamp(26px,7vw,41px)}
+ .core-localized:not([data-locale=fa]) :is(.about-marker-fa,.services-marker-fa){white-space:normal}
+}

@@ -10,6 +10,7 @@ export function trafficSection(path:string):TrafficSection|null{
  const parts=path.replace(/\/+$/,'').split('/').filter(Boolean)
  if(!parts.length||(parts.length===1&&validLocale.test(parts[0])))return 'home'
  if(['about','services'].includes(parts[0])&&parts.length===1)return parts[0] as TrafficSection
+ if(parts.length===2&&validLocale.test(parts[0])&&['about','services'].includes(parts[1]))return parts[1] as TrafficSection
  if(parts[0]==='projects'){if(parts.length===1)return 'projects';if(parts.length===2&&slug.test(parts[1]))return 'project_detail';return null}
  if(['thinks','articles','news','events'].includes(parts[0])&&(parts.length===1||(parts.length===2&&validLocale.test(parts[1]))||(parts.length===3&&validLocale.test(parts[1])&&slug.test(parts[2]))))return parts[0] as TrafficSection
  if(['team','talent','apply','collaborate'].includes(parts[0])&&(parts.length===1||(parts.length===2&&validLocale.test(parts[1]))))return parts[0] as TrafficSection

@@ -11,6 +11,12 @@ export function homeLocale(path:string):SiteLocale|null{
 }
 // Existing locale-specific CMS routes retain suffix language convention.
 export const localizedPublicPath=(base:string,locale:SiteLocale)=>base+(locale==='fa'?'':'/'+locale)
-// Core subpages still Persian in this increment; never present them as translated.
-export const corePath=(base:'/about'|'/services'|'/projects',_locale:SiteLocale)=>base
+// About/Services have real translated pages. Projects remains explicitly Persian.
+export type CorePage='about'|'services'
+export const corePath=(base:'/about'|'/services'|'/projects',locale:SiteLocale)=>base==='/projects'||locale==='fa'?base:'/'+locale+base
+export function coreLocaleRoute(path:string):{page:CorePage;locale:SiteLocale}|null{
+ const p=path.replace(/\/+$/,'').split('/').filter(Boolean)
+ const page=p.length===1?p[0]:p.length===2?p[1]:'';const locale=p.length===1?'fa':p[0]
+ return (page==='about'||page==='services')&&isSiteLocale(locale)?{page,locale}:null
+}
 export const languageNames:Record<SiteLocale,string>={fa:'فارسی',en:'English',ar:'العربية',zh:'中文'}

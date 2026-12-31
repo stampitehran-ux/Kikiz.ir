@@ -1,8 +1,6 @@
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState, useEffect, lazy, Suspense } from 'react'
-import AboutPage from './AboutPage'
-import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
 import PeoplePage,{usePublishedTeam} from './PeoplePage'
@@ -11,11 +9,13 @@ import V8ProjectSequence from './V8ProjectSequence'
 import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
 import {homeMetaFor,setSeo} from './lib/seo'
-import {homeLocale,homePath,languageNames,siteLocales,localeDirection} from './lib/locales'
+import {homeLocale,homePath,languageNames,siteLocales,localeDirection,coreLocaleRoute,corePath} from './lib/locales'
 import {HomeLocaleProvider,useHomeLocale} from './lib/HomeLocale'
 import type {HomeKey} from './lib/home-copy'
 import './home-locales.css'
 
+const AboutPage=lazy(()=>import('./AboutPage'))
+const ServicesPage=lazy(()=>import('./ServicesPage'))
 const AdminProjectsPage=lazy(()=>import('./AdminProjectsPage'))
 const AdminMediaLibrary=lazy(()=>import('./admin/MediaLibrary'))
 const AdminTeamPage=lazy(()=>import('./admin/AdminTeamPage'))
@@ -34,8 +34,7 @@ const thinkingPillars = ['KIKIZ Perspective', 'The Why Behind', 'Trend Radar', '
 export default function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
   const locale=homeLocale(currentPath)
-  const isAboutRoute = currentPath === '/about'
-  const isServicesRoute = currentPath === '/services'
+  const core=coreLocaleRoute(currentPath)
   const isProjectsRoute = currentPath === '/projects'
   const isProjectDetailRoute = currentPath.startsWith('/projects/') && currentPath.split('/').filter(Boolean).length === 2
   const isAdminProjectsRoute = currentPath === '/admin/projects' || currentPath === '/admin'
@@ -47,8 +46,7 @@ export default function App() {
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
-  if (isAboutRoute) return <AboutPage />
-  if (isServicesRoute) return <ServicesPage />
+  if(core)return <HomeLocaleProvider locale={core.locale}><Suspense fallback={<main className="people-content" lang={core.locale} dir={localeDirection(core.locale)}><p role="status">{({fa:'در حال بارگیری…',en:'Loading…',ar:'جارٍ التحميل…',zh:'正在加载…'})[core.locale]}</p></main>}>{core.page==='about'?<AboutPage/>:<ServicesPage/>}</Suspense></HomeLocaleProvider>
   if (isProjectsRoute) return <ProjectsPage />
   if (isProjectDetailRoute) return <ProjectDetailPage />
   if(currentPath==='/admin/recover') return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال آماده‌سازی بازیابی…</p></main>}><AdminRecoveryPage/></Suspense>
@@ -112,8 +110,8 @@ function SiteHeader() {
   const {locale,dir,t,localized}=useHomeLocale()
   const [menuOpen, setMenuOpen] = useState(false)
   const links = [
-    [t('navAbout'), '/about'],
-    [t('navServices'), '/services'],
+    [t('navAbout'), corePath('/about',locale)],
+    [t('navServices'), corePath('/services',locale)],
     [t('navProjects'), '/projects'],
     ['KIKIZ THINKS', localized('/thinks')],
     [t('navTalent'), '#talent'],
@@ -126,7 +124,7 @@ function SiteHeader() {
         <span className="brand-name">KIKIZ</span>
       </a>
       <nav className="main-nav" aria-label={t('navLabel')}>
-        {links.map(([label, href]) => <a key={href} href={href} hrefLang={['/about','/services','/projects'].includes(href)?'fa':undefined}>{label}{['/about','/services','/projects'].includes(href)&&<PersianOnly/>}</a>)}
+        {links.map(([label, href]) => <a key={href} href={href} hrefLang={href==='/projects'?'fa':undefined}>{label}{href==='/projects'&&<PersianOnly/>}</a>)}
       </nav>
       <a className="header-contact" href="#contact">
         <span>{t('contact')}</span><ArrowUpLeft size={15} strokeWidth={1.7} />
@@ -140,8 +138,8 @@ function SiteHeader() {
       {menuOpen && (
         <nav id="mobile-navigation" className="mobile-nav" aria-label={t('mobileNav')}>
           {links.map(([label, href], index) => (
-            <a key={href} href={href} hrefLang={['/about','/services','/projects'].includes(href)?'fa':undefined} onClick={() => setMenuOpen(false)}>
-              <span>0{index + 1}</span>{label}{['/about','/services','/projects'].includes(href)&&<PersianOnly/>}<ArrowUpLeft size={15} />
+            <a key={href} href={href} hrefLang={href==='/projects'?'fa':undefined} onClick={() => setMenuOpen(false)}>
+              <span>0{index + 1}</span>{label}{href==='/projects'&&<PersianOnly/>}<ArrowUpLeft size={15} />
             </a>
           ))}
         </nav>
@@ -184,7 +182,7 @@ function Hero() {
           </div>
           <div className="hero-bottom-copy" dir={dir}>
             <p>{t('heroBody')}</p>
-            <a className="text-link" href="/about" hrefLang="fa">{t('heroMore')} <PersianOnly/><ArrowUpLeft size={16} /></a>
+            <a className="text-link" href={corePath('/about',locale)} hrefLang={locale}>{t('heroMore')} <ArrowUpLeft size={16} /></a>
           </div>
         </div>
 
@@ -346,7 +344,7 @@ function Services() {
           </Reveal>
         ))}
       </div>
-      <a className="services-view-all" href="/services" hrefLang="fa" dir={dir}>{t('servicesMore')} <PersianOnly/><ArrowUpLeft size={17} /></a>
+      <a className="services-view-all" href={corePath('/services',locale)} hrefLang={locale} dir={dir}>{t('servicesMore')} <ArrowUpLeft size={17} /></a>
       <div className="services-margin-note" lang="en">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
     </section>
   )
