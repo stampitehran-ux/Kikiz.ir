@@ -20,3 +20,10 @@ The current visual direction is **KIKIZ — Human-made / Perfectly Imperfect**. 
 - Merge this branch into `main` without explicit owner approval.
 - Deploy, connect hosting, or change DNS without explicit owner approval.
 - Treat this homepage pass as the complete website, CMS or Talent Network implementation.
+
+
+## Routes
+- / — KIKIZ homepage / brand overview.
+- /about — independent About page: point of view, business-system thinking, capabilities, method and founders.
+- /services — independent Services page: six practices, business lifecycle and engagement method.
+- Direct route hosting requires SPA fallback to index.html. This is a hosting requirement only; no host has been configured.
