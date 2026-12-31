@@ -186,8 +186,8 @@ function CapabilityMap() {
       {capabilities.map(item => (
         <article className={`about-capability-row about-capability-note about-capability-note-${item.id}`} key={item.n} data-capability={item.id}>
           <div className="about-capability-note-meta">
-            <span className="about-capability-number">{item.n}<i> / 05</i></span>
-            <span className="about-capability-focus">{item.focus}</span>
+            <span className="about-capability-number" dir="ltr">{item.n}<i> / 05</i></span>
+            <span className="about-capability-focus" dir="ltr">{item.focus}</span>
           </div>
           <div className="about-capability-note-copy">
             <h3 dir="ltr">{item.en}</h3>
