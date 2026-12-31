@@ -90,9 +90,9 @@ export default function AdminProjectsPage() {
       <a className="admin-brand" href="/" dir="ltr"><span className="admin-brand-mark">K</span><span>KIKIZ <small>STUDIO</small></span></a>
       <div className="admin-workspace"><span className="admin-workspace-dot" /> فضای مدیریت کیکیز <ChevronDown size={14} /></div>
       <span className="admin-nav-label">مدیریت محتوا</span>
-      <a className="admin-nav-item" href="#overview"><LayoutDashboard size={17} /> نمای کلی</a>
+      <span className="admin-nav-item is-muted" aria-disabled="true"><LayoutDashboard size={17} /> نمای کلی</span>
       <a className="admin-nav-item active" href="/admin/projects"><FilePlus2 size={17} /> پروژه‌ها <span>{records.length}</span></a>
-      <a className="admin-nav-item" href="#media"><ImagePlus size={17} /> کتابخانه رسانه</a>
+      <span className="admin-nav-item is-muted" aria-disabled="true"><ImagePlus size={17} /> کتابخانه رسانه</span>
       <a className="admin-nav-item" href="#settings" onClick={event => { event.preventDefault(); setShowSettings(value => !value) }}><Settings2 size={17} /> تنظیمات محتوا</a>
       <div className="admin-sidebar-bottom"><LockKeyhole size={15} /><span>محیط طراحی رابط مدیریت<br /><b>اتصال امن در مرحله‌ی بک‌اند</b></span></div>
     </aside>
