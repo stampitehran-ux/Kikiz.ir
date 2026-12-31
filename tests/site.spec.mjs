@@ -174,7 +174,7 @@ test('About page mobile navigation opens and closes', async ({ page }, testInfo)
   const nav = page.locator('#about-mobile-navigation');
   await expect(nav).toBeVisible();
   await nav.getByRole('link', { name: /خدمات/ }).click();
-  await expect(page).toHaveURL(/#services$/);
+  await expect(page).toHaveURL(url => new URL(url).pathname === '/services');
   await expect(page.locator('#about-mobile-navigation')).toHaveCount(0);
 });
 
