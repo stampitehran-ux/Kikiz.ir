@@ -17,7 +17,9 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await expect(page.locator('.about-system-sketch')).toBeAttached();
   await expect(page.locator('#services')).toBeAttached();
   await expect(page.locator('.service-sketch')).toHaveCount(6);
-  await expect(page.locator('.projects-board')).toBeAttached();
+  await expect(page.locator('.v8-project-sequence')).toBeAttached();
+  await expect(page.locator('.v8-project-card')).toHaveCount(3);
+  await expect(page.locator('.v8-project-drawing svg')).toHaveCount(3);
   await expect(page.locator('.process-editorial')).toBeAttached();
   await expect(page.locator('.thinks-editorial')).toBeAttached();
   await expect(page.locator('.talent-role-list span')).toHaveCount(6);
@@ -360,7 +362,7 @@ test('homepage editorial sections use distinct content-led compositions', async 
   const requiredStructures = [
     '.about-system-sketch',
     '.services-list-human',
-    '.projects-board',
+    '.v8-project-sequence',
     '.process-editorial',
     '.thinks-editorial',
     '.talent-role-list',
@@ -370,7 +372,10 @@ test('homepage editorial sections use distinct content-led compositions', async 
     await expect(page.locator(selector)).toBeAttached();
   }
   expect(await page.locator('.service-sketch').count()).toBe(6);
-  expect(await page.locator('.project-small').count()).toBe(2);
+  expect(await page.locator('.v8-project-card').count()).toBe(3);
+  await expect(page.locator('.v8-project-card h3').nth(0)).toContainText('Huqqa Lounge');
+  await expect(page.locator('.v8-project-card h3').nth(1)).toContainText('Clap Farmanieh');
+  await expect(page.locator('.v8-project-card h3').nth(2)).toContainText('Azulik');
 });
 
 test('Services categories are not laid out as identical repeated rows on desktop', async ({ page }, testInfo) => {
