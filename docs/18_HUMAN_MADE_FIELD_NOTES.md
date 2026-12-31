@@ -67,3 +67,15 @@ A confident, editorial food-business studio with a human hand in the details. Th
 - Scope is defined after understanding the business; it is not marketed as a fixed package. No performance guarantee or unverified case metric is claimed.
 - The hand-drawn system map is original SVG. Its route draws on scroll and remains understandable with reduced motion.
 - Responsive checks cover 320–1440 CSS pixels; mobile navigation has a separate route test.
+
+
+## Human texture refinement — homepage and service categories
+- The homepage now uses distinct content-led compositions instead of repeating a standard two-column heading + list pattern across sections.
+- About uses a Persian-first editorial statement and a hand-drawn system sketch connecting product, people, guest experience and business numbers.
+- Services preview uses six individual line drawings and alternating desktop rows. The alternate layout is applied at the Reveal-wrapper level; mobile deliberately returns to a consistent readable stack.
+- Projects uses a featured case-file composition plus smaller project notes. Huqqa Lounge is clearly marked as a case file in preparation; Munchi and Puffy Patty are not presented with invented metrics or claims.
+- Process, KIKIZ THINKS, Talent, Team and Contact each use different layouts and Persian-led statements.
+- Services route adds a concrete menu-pricing ripple example and six discipline-specific drawings rather than reusing one generic sketch.
+- About route headings and process statements are Persian-first, with English retained for brand navigation and editorial metadata.
+- Team responsibilities are not inferred. Only approved names and founder/co-founder roles remain until biographies are owner-approved.
+- Human-made elements must support meaning (annotations, sketches, marginal notes, work notes); avoid adding decoration merely to signal handmade design.
