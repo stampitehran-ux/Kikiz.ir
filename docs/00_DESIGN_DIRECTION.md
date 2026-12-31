@@ -18,3 +18,11 @@ Scroll-driven line drawing belongs to the story, not decoration. Motion should b
 
 ## Content integrity
 Use project names only until KIKIZ-approved imagery, project descriptions and measurable outcomes are available. Never invent client metrics, staff counts, business results or biographies.
+
+
+## Editorial page system
+- Interior pages use the same paper / ink / cobalt foundations, but each page earns its own narrative composition rather than repeating the homepage hero.
+- Section markers behave like restrained field labels; annotations should resemble working notes, not decoration.
+- The About route establishes the pattern: point of view, integrated business view, capabilities, working method, people, conversation.
+- Responsive checks cover 320, 360, 390, 720, 721, 1024 and 1440 CSS pixels. Mobile is re-composed, not merely scaled.
+- Any directly addressable route needs a hosting rewrite to the SPA entry point; no deployment or DNS change is implied by source implementation.
