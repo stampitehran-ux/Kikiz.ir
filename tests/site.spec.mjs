@@ -406,3 +406,38 @@ test('About capability rows keep usable text columns on mobile', async ({ page }
   await expect(page.locator('.about-capability-note-hand')).toHaveCount(5);
   await page.locator('.about-capabilities').screenshot({ path: testInfo.outputPath('about-capabilities-mobile-layout.png') });
 });
+
+
+test('KIKIZ project dashboard exposes the editor and local-preview boundary', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/admin/projects');
+  await expect(page).toHaveTitle(/مدیریت پروژه‌ها/i);
+  await expect(page.locator('.admin-project-item')).toHaveCount(13);
+  await expect(page.locator('.admin-project-item').first()).toContainText('Huqqa Lounge');
+  await expect(page.locator('.admin-form-top h2')).toContainText('Huqqa Lounge');
+  await expect(page.locator('.admin-notice')).toContainText('فقط در همین مرورگر');
+  await expect(page.getByRole('heading', { name: 'روایت پروژه' })).toBeVisible();
+  await expect(page.getByLabel('معرفی کوتاه')).toBeVisible();
+  await expect(page.getByLabel('مسئله و زمینه')).toBeVisible();
+  await expect(page.getByLabel('رویکرد کیکیز')).toBeVisible();
+  await expect(page.getByLabel('آدرس تصویر اصلی')).toBeVisible();
+  await expect(page.getByLabel('SEO title')).toBeVisible();
+  await page.getByLabel('معرفی کوتاه').fill('متن آزمایشی پرونده');
+  await page.getByRole('button', { name: 'ذخیره پیش‌نویس' }).first().click();
+  await expect(page.getByText('پیش‌نویس در همین مرورگر ذخیره شد')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('معرفی کوتاه')).toHaveValue('متن آزمایشی پرونده');
+  await page.screenshot({ path: testInfo.outputPath('admin-projects-dashboard.png'), fullPage: true });
+});
+
+test('project dashboard remains responsive without horizontal overflow', async ({ page }) => {
+  await page.goto('/admin/projects');
+  for (const width of [320, 360, 390, 720, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, 'Dashboard horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
