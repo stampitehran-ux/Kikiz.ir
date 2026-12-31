@@ -479,13 +479,29 @@ function Contact() {
 }
 
 function SectionLabel({ number, label, fa }: { number: string; label: string; fa: string }) {
+  const reduceMotion = useReducedMotion()
+  const transition = { duration: reduceMotion ? 0.01 : 0.72, ease: [0.22, 1, 0.36, 1] as const }
+
   return (
-    <div className="section-label">
+    <motion.div
+      className="section-label"
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.6 }}
+      transition={transition}
+    >
       <span className="section-index">{number} /</span>
       <span className="section-label-en">{label}</span>
       <span className="section-label-fa" dir="rtl">{fa}</span>
-      <span className="label-rule" />
-    </div>
+      <motion.span
+        className="label-rule"
+        initial={reduceMotion ? false : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 0.6 }}
+        transition={{ ...transition, delay: reduceMotion ? 0 : 0.12 }}
+        style={{ transformOrigin: 'right' }}
+      />
+    </motion.div>
   )
 }
 
