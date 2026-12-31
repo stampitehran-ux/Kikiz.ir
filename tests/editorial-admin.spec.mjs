@@ -76,7 +76,8 @@ test('central CMS navigation reuses admin session across Projects and THINKS', a
   await expect(page.getByRole('heading', {name:'KIKIZ THINKS.'})).toBeVisible();
   await expect(nav.getByRole('link', {name:'KIKIZ THINKS'})).toHaveAttribute('aria-current','page');
   await expect(page.getByLabel('ایمیل کاری')).toHaveCount(0);
-  await nav.getByRole('link', {name:'پروژه‌ها'}).click();
+  await expect(nav.getByRole('link', {name:'ترجمه پروژه‌ها',exact:true})).toHaveAttribute('href','/admin/project-translations');
+  await nav.getByRole('link', {name:'پروژه‌ها',exact:true}).click();
   await expect(page).toHaveURL(/\/admin\/projects$/);
   await expect(page.getByRole('heading', {name:'پروژه‌ها', exact:true})).toBeVisible();
 });
