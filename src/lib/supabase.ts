@@ -102,10 +102,12 @@ export async function getProjectBySlug(slug: string): Promise<ProjectRecord | nu
   return rows[0] ?? null
 }
 export async function saveProject(record: ProjectRecord): Promise<ProjectRecord> {
-  const payload = { ...record, updated_by: readSession()?.user.id, created_by: record.created_at ? undefined : readSession()?.user.id }
+  const isExisting = Boolean(record.id && record.id !== '__new__')
+  const { id: _localId, ...fields } = record
+  const payload = { ...fields, updated_by: readSession()?.user.id, created_by: isExisting ? undefined : readSession()?.user.id }
   const headers = { Prefer: 'return=representation' }
-  const rows = await request('/rest/v1/projects' + (record.id ? '?id=eq.' + encodeURIComponent(record.id) : ''), {
-    method: record.id ? 'PATCH' : 'POST', headers, body: JSON.stringify(payload),
+  const rows = await request('/rest/v1/projects' + (isExisting ? '?id=eq.' + encodeURIComponent(record.id as string) : ''), {
+    method: isExisting ? 'PATCH' : 'POST', headers, body: JSON.stringify(payload),
   }, true) as ProjectRecord[]
   return rows[0]
 }
