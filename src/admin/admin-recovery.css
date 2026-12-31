@@ -1,0 +1,3 @@
+.admin-recovery-link{display:inline-flex;align-items:center;min-height:44px;color:#1554a5;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.recovery-card p{line-height:1.9;overflow-wrap:anywhere}
+.recovery-card a:focus-visible{outline:2px solid #1554a5;outline-offset:3px}

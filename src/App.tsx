@@ -1,6 +1,6 @@
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, lazy, Suspense } from 'react'
 import AboutPage from './AboutPage'
 import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
@@ -14,6 +14,8 @@ import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
 import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
+
+const AdminRecoveryPage=lazy(()=>import('./admin/AdminRecoveryPage'))
 
 const services = [
   { n: '01', title: 'Concept & launch', fa: 'از شکل‌گیری ایده و مدل کسب‌وکار تا طراحی تجربه و روز افتتاح.' },
@@ -50,6 +52,7 @@ export default function App() {
   if (isServicesRoute) return <ServicesPage />
   if (isProjectsRoute) return <ProjectsPage />
   if (isProjectDetailRoute) return <ProjectDetailPage />
+  if(currentPath==='/admin/recover') return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال آماده‌سازی بازیابی…</p></main>}><AdminRecoveryPage/></Suspense>
   if(currentPath==='/admin/team') return <AdminTeamPage/>
   if(currentPath==='/team'||currentPath.startsWith('/team/')) return <PeoplePage kind="team"/>
   if(currentPath==='/talent'||currentPath.startsWith('/talent/')) return <PeoplePage kind="talent"/>

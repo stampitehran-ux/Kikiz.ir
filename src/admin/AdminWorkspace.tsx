@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Calendar, ChevronDown, FilePlus2, ImagePlus, News
 import { readSession, restoreAdminSession, SESSION_KEY, SESSION_INVALID_EVENT, signIn, signOut, type AuthUser } from '../lib/supabase'
 import { editorialModules, type EditorialKind } from '../lib/editorial'
 import '../admin-projects.css'
+import './admin-recovery.css'
 
 export function useAdminAccess(title: string) {
   const [user,setUser]=useState<AuthUser|null>(null)
@@ -81,6 +82,7 @@ export function AdminLogin({ onLogin,notice='' }: { onLogin: (user: AuthUser) =>
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary-button" disabled={busy}>{busy ? 'در حال بررسی…' : 'ورود امن'} <ArrowRight size={15} /></button>
       </form>
+      <a className="admin-recovery-link" href="/admin/recover/">رمز عبور را فراموش کرده‌ام</a>
       <span className="admin-login-foot"><LockKeyhole size={14} /> ثبت‌نام از این پنل ممکن نیست؛ حساب مدیر باید از پنل امن Supabase ساخته و نقش مدیریتی دریافت کند.</span>
     </section>
   </main>

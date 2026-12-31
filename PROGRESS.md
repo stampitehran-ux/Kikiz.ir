@@ -4,7 +4,7 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | # | Work package | CI-verified branch milestone | Hosted/remaining gate |
 |---|---|---|---|
 | 1 | Existing architecture, six handover docs, CI audit | Complete | Update docs every stage |
-| 2 | Authentication and manager access | Partial | Owner role/email confirmed; server-checked local session and scoped logout staged; actual owner sign-in and backend signup setting unresolved |
+| 2 | Authentication and manager access | Partial | Owner role/email confirmed; server-checked local session and scoped logout staged; backend signup disabled and verified; safe recovery implementation and actual owner sign-in remain |
 | 3 | Project CMS and published archive | Complete | Hosted schema active, actual owner CRUD still unverified |
 | 4 | KIKIZ THINKS editorial CMS/readers | Complete | Hosted schema active; real owner content/write pending |
 | 5 | Articles and news/events CMS/readers | Complete | Hosted schema active; real owner content/write pending |
@@ -26,6 +26,8 @@ This is a transparent milestone-count measure of CI-verified branch development,
 
 **CI-verified implementation progress: 7/20 = 35%.** Latest feature commit 41c7e523d043c17e63cb2a63d55c652d120700e7, CI 197 https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52956199509: 104 review tests + 10 public tests = 114 passed, 6 intentional skips, both builds and nine staged migrations/five disposable database tests. No failure. No production changes. Auth remains an explicit open gate, not a counted completed package.
 
-Auth follow-up: CI 198 verified 114 passed / 6 intentional skips after migration reconciliation. Current branch adds server session restore and scoped logout plus a staged least-privilege/index migration; actual owner login, backend signup setting and hosted application still pending, so package #2 remains partial.
+Auth follow-up: CI 198 verified 114 passed / 6 intentional skips after migration reconciliation. Current branch adds server session restore and scoped logout plus a staged least-privilege/index migration; actual owner login and hosted least-privilege migration still pending; backend signup now verified disabled, so package #2 remains partial.
 
 CI 200 verified 126 browser tests passed, six skips; corrective commit efd39a90c85f9adbb2b93ebacd7229700e62c01b. Secure-form backend foundation partially implements packages 9–12; the UI, provider, privacy and real deployment gates are unfinished. Progress stays 35%.
+
+CI 201 verified 126 browser tests and seven server-handler tests, Deno and disposable SQL/integration. Owner disabled public signup and this was verified independently. Auth still partial while secure password recovery and the actual owner login are pending; no progress inflation.

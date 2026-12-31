@@ -307,3 +307,5 @@ export async function deleteTeamMember(t:import('./team').TeamMember){
   const data=await request('/rest/v1/team_members?'+filters.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true)
   if(!data?.[0])throw new Error('حذف تأیید نشد؛ فهرست را دوباره بارگیری کنید.')
 }
+
+export function clearLocalAdminSession(){storeSession(null)}
