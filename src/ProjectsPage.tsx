@@ -93,10 +93,10 @@ function FeaturedCase() {
     <div className="projects-page-marker"><span>01 /</span><span>FEATURED CASE FILE</span><span dir="rtl">پرونده‌ی منتخب</span><i /></div>
     <div className="projects-featured-layout">
       <div className="projects-featured-heading">
-        <span className="projects-featured-kicker">HOSPITALITY / TEHRAN</span>
+        <span className="projects-featured-kicker">PROJECT FILE / 001</span>
         <h2 dir="ltr">Huqqa<br /><em>Lounge.</em></h2>
-        <p dir="rtl">یک پروژه‌ی مهمان‌نوازی با دامنه‌ای چندبخشی؛ از مشاوره‌ی راه‌اندازی و مدیریت پروژه تا هویت، مهندسی فروش منو، تیم و بازاریابی.</p>
-        <span className="projects-file-status" dir="rtl"><i /> پرونده‌ی تصویری و شرح تفصیلی در حال آماده‌سازی</span>
+        <p dir="rtl">قالب پرونده‌ی این پروژه آماده است. روایت، تصاویر و جزئیات همکاری بعداً از داشبورد وارد و منتشر می‌شوند.</p>
+        <span className="projects-file-status" dir="rtl"><i /> منتظر ثبت محتوا از داشبورد</span>
       </div>
       <div className="projects-featured-drawing" role="img" aria-label="نقشه‌ی شماتیک فضای مهمان‌نوازی و مسیر تجربه‌ی مهمان">
         <svg viewBox="0 0 620 420" fill="none" aria-hidden="true">
@@ -115,13 +115,7 @@ function FeaturedCase() {
         <span>SPACE / SERVICE / PEOPLE / PERFORMANCE</span>
       </div>
     </div>
-    <div className="projects-featured-workstreams" dir="rtl">
-      <span>مشاوره‌ی راه‌اندازی و اجرا</span>
-      <span>هویت و تجربه‌ی برند</span>
-      <span>مهندسی منو و فروش</span>
-      <span>تیم، آموزش و بازاریابی</span>
-    </div>
-    <div className="projects-featured-foot"><span>CASE FILE / 001</span><span>DETAILS PENDING OWNER REVIEW</span><span>HUQQA LOUNGE — TEHRAN</span></div>
+    <div className="projects-featured-foot"><span>CASE FILE / 001</span><span>CONTENT PENDING DASHBOARD ENTRY</span><span>HUQQA LOUNGE — TEHRAN</span></div>
   </section>
 }
 
