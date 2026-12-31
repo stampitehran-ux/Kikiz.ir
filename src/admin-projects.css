@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap');
 .admin-projects{min-height:100vh;display:grid;grid-template-columns:246px minmax(0,1fr);background:#f4f3ef;color:#202633;font-family:var(--persian);font-size:13px}
 .admin-sidebar{position:sticky;top:0;height:100vh;padding:25px 18px;background:#fff;border-left:1px solid #e7e5df;display:flex;flex-direction:column;z-index:5}
 .admin-brand{display:flex;align-items:center;gap:10px;color:#1b2635;font:700 16px var(--english);letter-spacing:.04em}
