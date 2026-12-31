@@ -45,3 +45,14 @@ export function setSeo(o:SeoOptions){
 export const organizationSchema={'@context':'https://schema.org','@type':'Organization','@id':SITE_ORIGIN+'/#organization',name:'KIKIZ',url:SITE_ORIGIN+'/'}
 export const websiteSchema={'@context':'https://schema.org','@type':'WebSite',name:'KIKIZ',url:SITE_ORIGIN+'/',inLanguage:'fa',publisher:{'@id':SITE_ORIGIN+'/#organization'}}
 export const homeMeta={title:'KIKIZ | مشاوره، طراحی و راه‌اندازی رستوران و کافه',description:'کیکیـز، همراه کسب‌وکارهای غذایی در طراحی کانسپت، هویت برند، منو، تجربه مهمان، عملیات و رشد. WE CARE ABOUT YOUR BUSINESS.',path:'/',indexable:true,schema:{'@context':'https://schema.org','@graph':[organizationSchema,websiteSchema]}}
+
+export function homeMetaFor(locale:SeoLocale):SeoOptions{
+ const meta={
+ fa:{title:homeMeta.title,description:homeMeta.description},
+ en:{title:'KIKIZ | Restaurant & café consulting, design and launch',description:'KIKIZ works alongside food businesses on concept design, brand identity, menus, guest experience, operations and growth. WE CARE ABOUT YOUR BUSINESS.'},
+ ar:{title:'KIKIZ | استشارات وتصميم وافتتاح المطاعم والمقاهي',description:'كيكيز تعمل إلى جانب المشاريع الغذائية في تصميم المفهوم والهوية والقائمة وتجربة الضيوف والتشغيل والنمو.'},
+ zh:{title:'KIKIZ | 餐厅与咖啡馆咨询、设计及开业',description:'KIKIZ 与餐饮企业并肩开展概念设计、品牌识别、菜单、顾客体验、运营和增长工作。'}
+ }[locale]
+ const path=locale==='fa'?'/':'/'+locale
+ return {...meta,path,locale,indexable:true,alternates:seoLocales.map(l=>({locale:l,path:l==='fa'?'/':'/'+l})),schema:locale==='fa'?homeMeta.schema:{'@context':'https://schema.org','@graph':[organizationSchema,{...websiteSchema,inLanguage:['fa','en','ar','zh']}]}}
+}

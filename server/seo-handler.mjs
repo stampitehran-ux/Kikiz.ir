@@ -7,6 +7,18 @@ const staticPages={
  '/about':{title:'درباره کیکیز | KIKIZ — Food Brand Architects',description:'با نگاه، رویکرد و روش کار KIKIZ آشنا شوید؛ همراه کسب‌وکارهای غذایی از ایده و هویت تا تجربه، عملیات و رشد.',heading:'درباره کیکیز'},
  '/services':{title:'خدمات کیکیز | مشاوره و راه‌اندازی رستوران و کافه',description:'حوزه‌های همکاری KIKIZ در طراحی، ساخت و رشد کسب‌وکارهای غذایی: استراتژی و کانسپت، برند، منو، بازاریابی، عملیات، منابع انسانی و کنترل عملکرد.',heading:'خدمات کیکیز'}
 };
+const homeLocales={
+ fa:{...staticPages['/'],path:'/',locale:'fa'},
+ en:{title:'KIKIZ | Restaurant & café consulting, design and launch',description:'KIKIZ works alongside food businesses on concept design, brand identity, menus, guest experience, operations and growth. WE CARE ABOUT YOUR BUSINESS.',heading:'KIKIZ — Food Brand Architects',path:'/en',locale:'en'},
+ ar:{title:'KIKIZ | استشارات وتصميم وافتتاح المطاعم والمقاهي',description:'كيكيز تعمل إلى جانب المشاريع الغذائية في تصميم المفهوم والهوية والقائمة وتجربة الضيوف والتشغيل والنمو.',heading:'KIKIZ — كيكيز',path:'/ar',locale:'ar'},
+ zh:{title:'KIKIZ | 餐厅与咖啡馆咨询、设计及开业',description:'KIKIZ 与餐饮企业并肩开展概念设计、品牌识别、菜单、顾客体验、运营和增长工作。',heading:'KIKIZ',path:'/zh',locale:'zh'}
+};
+const homeNav={
+ fa:['درباره ما','خدمات','پروژه‌ها','KIKIZ THINKS','مقالات','اخبار','رویدادها','تیم','شبکه استعداد'],
+ en:['About (FA)','Services (FA)','Projects (FA)','KIKIZ THINKS','Articles','News','Events','Team','Talent Network'],
+ ar:['من نحن (FA)','الخدمات (FA)','المشاريع (FA)','KIKIZ THINKS','المقالات','الأخبار','الفعاليات','الفريق','شبكة المواهب'],
+ zh:['关于我们（FA）','服务（FA）','项目（FA）','KIKIZ THINKS','文章','新闻','活动','团队','人才网络']
+};
 const talent={
  fa:['شبکه استعداد کیکیز','برای ارتباط حرفه‌ای با نیروهای حوزه رستوران و مهمان‌نوازی؛ نه یک سایت عمومی آگهی استخدام.'],
  en:['KIKIZ Talent Network','A professional connection for restaurant and hospitality talent, not a public job board.'],
@@ -50,6 +62,10 @@ function alternateMarkup(o){
  const fa=o.alternates.find(x=>x.locale==='fa');if(fa)result+='<link rel="alternate" hreflang="x-default" href="'+origin+esc(fa.path)+'">';return result;
 }
 export async function resolvePage(path,source,query=''){
+ if(path==='/'||/^\/(fa|en|ar|zh)$/.test(path)){
+  const locale=path==='/'?'fa':path.slice(1),m=homeLocales[locale],nav=['/about','/services','/projects','/thinks','/articles','/news','/events','/team','/talent'];
+  return page({...m,alternates:locales.map(l=>({locale:l,path:homeLocales[l].path})),schema:locale==='fa'?m.schema:{'@context':'https://schema.org','@graph':[brand,{...website,inLanguage:locales}]},body:nav.map((base,i)=>'<p>'+link(i<3?base:pathFor(base,locale),homeNav[locale][i])+'</p>').join('')+locales.map(l=>'<p>'+link(homeLocales[l].path,l.toUpperCase())+'</p>').join('')});
+ }
  if(Object.hasOwn(staticPages,path))return page({...staticPages[path],path,body:publicNav.filter(([p])=>p!==path).map(([p,label])=>'<p>'+link(p,label)+'</p>').join('')});
  const part=path.split('/').filter(Boolean),base=part[0],locale=part[1]??'fa';
  if(base==='admin')return page({indexable:false,private:true,title:'مدیریت کیکیز',description:'فضای مدیریت خصوصی',heading:'فضای مدیریت کیکیز'});
@@ -104,7 +120,7 @@ export function renderPage(html,o){
 }
 export async function renderSitemap(source){
  const [projects,editorial,team]=await Promise.all([source.projects(),source.editorialAll(),source.teamAll()]);
- const urls=new Set(Object.keys(staticPages));for(const l of locales)urls.add(pathFor('/talent',l));
+ const urls=new Set(Object.keys(staticPages));for(const l of locales){urls.add(pathFor('/talent',l));urls.add(homeLocales[l].path)}
  for(const r of projects.filter(publicProject)){urls.add('/projects');urls.add('/projects/'+r.slug)}
  for(const r of editorial.filter(publicEditorial)){urls.add(indexPath(r.kind,r.locale));urls.add(detailPath(r))}
  for(const r of team.filter(publicTeam))urls.add(pathFor('/team',r.locale));

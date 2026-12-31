@@ -23,3 +23,13 @@ test('published editorial detail receives actual translated alternates only, mis
  await page.goto('/articles/fa/not-published');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');await expect(page.locator('script[data-kikiz-seo]')).toHaveCount(0);
  await page.goto('/thinks?pillar=perspective');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
 });
+
+test('home language alternatives are reciprocal and CMS original stays explicitly marked',async({page})=>{
+ await page.route('**/rest/v1/projects?*',r=>reply(r,[{id:'p',slug:'qa-original',name:'QA project',category:'Hospitality',status:'published',intro:'متن اصلی آزمایشی',sort_order:0,hero_media_path:null}]));
+ await page.route('**/rest/v1/team_members?*',r=>reply(r,[]));
+ for(const [path,locale,dir] of [['/','fa','rtl'],['/en','en','ltr'],['/ar','ar','rtl'],['/zh','zh','ltr']]){
+  await page.goto(path);await expect(page.locator('html')).toHaveAttribute('lang',locale);await expect(page.locator('html')).toHaveAttribute('dir',dir);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://kikiz.ir'+path);await expect(page.locator('link[hreflang]')).toHaveCount(5);
+  await expect(page.locator('.v8-project-copy p')).toContainText('متن اصلی آزمایشی');if(locale!=='fa')await expect(page.locator('.home-original-note')).toBeVisible();
+ }
+});

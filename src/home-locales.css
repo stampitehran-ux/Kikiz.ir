@@ -1,0 +1,30 @@
+/* Locale rail is part of the existing editorial page, not a second template. */
+.home-language-rail{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 clamp(20px,5vw,82px);border-bottom:1px solid var(--line);font-size:11px;color:var(--ink-soft);min-height:36px}
+.home-language-rail>div{display:flex;gap:8px;align-items:center}
+.home-language-rail a{min-width:31px;min-height:36px;display:grid;place-items:center;font:700 11px var(--english);letter-spacing:.04em;border-bottom:2px solid transparent;color:var(--ink-soft)}
+.home-language-rail a[aria-current=page]{border-color:var(--blue);color:var(--blue)}
+.home-fa-badge{display:inline-block;font:600 8px var(--english);color:var(--blue);outline:1px solid currentColor;border-radius:2px;line-height:1;padding:2px 3px;margin-inline:3px;vertical-align:middle}
+.site-shell[data-locale=en]{--persian:'Lato','Estedad Variable',sans-serif}
+.site-shell[data-locale=zh]{--persian:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+.site-shell[data-locale=ar]{--persian:'Estedad Variable',Tahoma,sans-serif}
+.site-shell[dir=ltr] .hero-pretitle{text-align:left;margin-inline:0 auto}
+.site-shell[dir=ltr] .hero-margin-note{margin-inline:0 auto}
+.site-shell[dir=ltr] :is(.about-editorial-heading,.services-intro-human,.projects-intro-human,.process-opening,.thinks-editorial-opening,.talent-human-intro,.team-editorial-heading,.contact-conversation-main) h2{text-align:left}
+.site-shell[dir=ltr] .project-disclaimer{text-align:left}
+.site-shell:not([data-locale=fa]) .about-editorial-heading h2 em{white-space:normal}
+.site-shell:not([data-locale=fa]) :is(.about-editorial-heading,.services-intro-human,.projects-intro-human,.process-opening,.thinks-editorial-opening,.talent-human-intro,.team-editorial-heading,.contact-conversation-main) h2{font-size:clamp(29px,4vw,59px);overflow-wrap:anywhere;line-height:1.28}
+.site-shell[data-locale=ar] :is(.about-editorial-heading,.services-intro-human,.projects-intro-human,.process-opening,.thinks-editorial-opening,.talent-human-intro,.team-editorial-heading,.contact-conversation-main) h2{line-height:1.6}
+.site-shell[data-locale=zh] :is(.hero-pretitle,.hero-bottom-copy p,.statement-copy,.service-row-copy p,.process-step p,.team-note){line-height:1.8}
+.site-shell[data-locale=ar] .service-row-copy h3,.site-shell[data-locale=zh] .service-row-copy h3{font-family:var(--persian);overflow-wrap:anywhere}
+.site-shell:not([data-locale=fa]) .main-nav{gap:clamp(7px,1.3vw,20px)}
+.site-shell:not([data-locale=fa]) .hero-bottom-copy{flex-wrap:wrap}
+.site-shell:not([data-locale=fa]) .text-link{white-space:normal;overflow-wrap:anywhere}
+.site-shell:not([data-locale=fa]) .section-label-fa{white-space:normal}
+.site-shell[dir=ltr] .mobile-nav a svg{margin-left:auto;margin-right:0}
+.home-original-note{display:block;color:var(--ink-soft);font-size:11px;line-height:1.5;margin:6px 0}
+@media(max-width:720px){
+ .home-language-rail{min-height:44px;justify-content:space-between}
+ .home-language-rail a{min-height:44px;min-width:40px}
+ .site-shell:not([data-locale=fa]) :is(.about-editorial-heading,.services-intro-human,.projects-intro-human,.process-opening,.thinks-editorial-opening,.talent-human-intro,.team-editorial-heading,.contact-conversation-main) h2{font-size:clamp(28px,7.3vw,43px)}
+}
+.site-shell[dir=ltr] :is(.header-contact,.mobile-contact,.mobile-nav,.text-link,.services-view-all,.projects-view-all,.thinks-home-cta,.home-publication-links,.talent-link,.team-directory-link,.contact-cta,.back-top,.v8-project-copy) .lucide-arrow-up-left{transform:scaleX(-1)}

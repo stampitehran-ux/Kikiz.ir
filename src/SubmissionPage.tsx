@@ -1,3 +1,4 @@
+import {homePath} from './lib/locales'
 import {setSeo} from './lib/seo'
 import {useEffect,useRef,useState} from 'react'
 import {editorialLocales,type EditorialLocale} from './lib/editorial'
@@ -65,10 +66,10 @@ export default function SubmissionPage({kind}:{kind:SubmissionKind}){
   finally{setToken('');setRevision(n=>n+1);setBusy(false)}
  }
  return <main className="thinks-public-page people-page submission-page" lang={locale} dir={rtl?'rtl':'ltr'}>
- <header className="thinks-public-header"><a className="brand-lockup" href="/" dir="ltr">KIKIZ</a><nav className="thinks-public-nav" aria-label="Navigation"><a href="/">{t.home}</a><a href={locale==='fa'?'/talent':'/talent/'+locale}>{t.talent}</a></nav><nav className="thinks-lang-nav" aria-label="Languages">{editorialLocales.map(l=><a key={l.id} href={routeFor(kind,l.id)} lang={l.id} aria-current={l.id===locale?'page':undefined}>{l.id.toUpperCase()}</a>)}</nav></header>
+ <header className="thinks-public-header"><a className="brand-lockup" href={homePath(locale)} dir="ltr">KIKIZ</a><nav className="thinks-public-nav" aria-label="Navigation"><a href={homePath(locale)}>{t.home}</a><a href={locale==='fa'?'/talent':'/talent/'+locale}>{t.talent}</a></nav><nav className="thinks-lang-nav" aria-label="Languages">{editorialLocales.map(l=><a key={l.id} href={routeFor(kind,l.id)} lang={l.id} aria-current={l.id===locale?'page':undefined}>{l.id.toUpperCase()}</a>)}</nav></header>
  <section className="people-content"><div className="people-marker" dir="ltr">KIKIZ / {project?'PROJECT INQUIRY':'TALENT NETWORK'}</div><div className="people-hero"><h1>{valid?title:'404'}<span>.</span></h1><p>{intro}</p></div>
- {!valid||!cfg.ready?<div className="submission-unavailable" role="status"><h2>{t.unavailable}</h2><a className="people-contact" href="/#contact">{t.contact}</a></div>:
- done?<div className="submission-unavailable"><h2 ref={successRef} tabIndex={-1}>{t.success}</h2><p>{t.successText}</p><a href="/">{t.home}</a></div>:
+ {!valid||!cfg.ready?<div className="submission-unavailable" role="status"><h2>{t.unavailable}</h2><a className="people-contact" href={homePath(locale)+'#contact'}>{t.contact}</a></div>:
+ done?<div className="submission-unavailable"><h2 ref={successRef} tabIndex={-1}>{t.success}</h2><p>{t.successText}</p><a href={homePath(locale)}>{t.home}</a></div>:
  <form className="public-submission-form" onSubmit={e=>{e.preventDefault();void send(e.currentTarget)}} aria-busy={busy}>
  <fieldset disabled={busy}><legend>{title}</legend><div className="submission-fields">
  <label>{t.name}<input name="full_name" autoComplete="name" required minLength={2} maxLength={120}/></label>

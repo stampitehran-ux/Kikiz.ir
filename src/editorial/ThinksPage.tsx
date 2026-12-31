@@ -1,3 +1,4 @@
+import {homePath} from '../lib/locales'
 import {setSeo,type SeoAlternate} from '../lib/seo'
 import {ProjectMediaImage} from '../lib/ProjectMedia'
 import { useEffect, useMemo, useState } from 'react'
@@ -38,12 +39,12 @@ function Header({kind,locale}:{kind:EditorialKind;locale:EditorialLocale}) {
   return <>
     <a className="thinks-skip-link" href="#thinks-reading">{copy.skip}</a>
     <header className="thinks-public-header">
-      <a className="brand-lockup" href="/" aria-label={'KIKIZ '+copy.home}><BrandMark/><span className="brand-name">KIKIZ</span></a>
+      <a className="brand-lockup" href={homePath(locale)} aria-label={'KIKIZ '+copy.home}><BrandMark/><span className="brand-name">KIKIZ</span></a>
       <nav className="thinks-public-nav" aria-label="KIKIZ THINKS">
         <a href={editorialIndexPath('thinks',locale)} aria-current={kind==='thinks'?'page':undefined}>KIKIZ THINKS</a>
         <a href={editorialIndexPath('article',locale)} aria-current={kind==='article'?'page':undefined}>{publicationLabel('article',locale)}</a>
         <a href={editorialIndexPath('news',locale)} aria-current={kind==='news'||kind==='event'?'location':undefined}>{publicationLabel('news',locale)}{locale==='fa'?' و ':locale==='ar'?' و':locale==='zh'?'与':' & '}{publicationLabel('event',locale)}</a>
-        <a href="/#contact">{copy.contact}</a>
+        <a href={homePath(locale)+'#contact'}>{copy.contact}</a>
       </nav>
       <nav className="thinks-lang-nav" aria-label={copy.lang}>
         {editorialLocales.map(lang=><a key={lang.id} lang={lang.id} href={editorialIndexPath(kind,lang.id)} aria-current={lang.id===locale?'true':undefined} aria-label={lang.name}>{lang.id.toUpperCase()}</a>)}
@@ -53,7 +54,7 @@ function Header({kind,locale}:{kind:EditorialKind;locale:EditorialLocale}) {
 }
 function Footer({kind,locale}:{kind:EditorialKind;locale:EditorialLocale}) {
   const copy=editorialCopy(kind,locale)
-  return <footer className="thinks-public-footer"><span dir="ltr">KIKIZ <b>{kind==='thinks'?'THINKS.':kind==='article'?'ARTICLES.':kind==='event'?'EVENTS.':'NEWS.'}</b></span><p>{copy.footer}</p><a href="/#contact">{copy.contact} <ArrowUpLeft size={16} aria-hidden="true"/></a></footer>
+  return <footer className="thinks-public-footer"><span dir="ltr">KIKIZ <b>{kind==='thinks'?'THINKS.':kind==='article'?'ARTICLES.':kind==='event'?'EVENTS.':'NEWS.'}</b></span><p>{copy.footer}</p><a href={homePath(locale)+'#contact'}>{copy.contact} <ArrowUpLeft size={16} aria-hidden="true"/></a></footer>
 }
 function JournalSketch() {
   return <svg className="thinks-field-sketch" viewBox="0 0 320 210" fill="none" aria-hidden="true" focusable="false">

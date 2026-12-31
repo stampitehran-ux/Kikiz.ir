@@ -10,7 +10,11 @@ import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
 import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
-import {homeMeta,setSeo} from './lib/seo'
+import {homeMetaFor,setSeo} from './lib/seo'
+import {homeLocale,homePath,languageNames,siteLocales,localeDirection} from './lib/locales'
+import {HomeLocaleProvider,useHomeLocale} from './lib/HomeLocale'
+import type {HomeKey} from './lib/home-copy'
+import './home-locales.css'
 
 const AdminProjectsPage=lazy(()=>import('./AdminProjectsPage'))
 const AdminMediaLibrary=lazy(()=>import('./admin/MediaLibrary'))
@@ -23,25 +27,13 @@ const AdminAnalyticsPage=lazy(()=>import('./admin/AdminAnalyticsPage'))
 const AdminSubmissionPage=lazy(()=>import('./admin/AdminSubmissionPage'))
 const SubmissionPage=lazy(()=>import('./SubmissionPage'))
 
-const services = [
-  { n: '01', title: 'Concept & launch', fa: 'از شکل‌گیری ایده و مدل کسب‌وکار تا طراحی تجربه و روز افتتاح.' },
-  { n: '02', title: 'Brand direction', fa: 'استراتژی، جایگاه‌یابی، نام‌گذاری و ساخت هویت متمایز.' },
-  { n: '03', title: 'Menu intelligence', fa: 'طراحی و مهندسی منو، قیمت‌گذاری و تصمیم‌گیری بر پایه عدد.' },
-  { n: '04', title: 'Marketing & growth', fa: 'محتوا، ارتباط با مشتری، کمپین و رشد قابل‌اندازه‌گیری.' },
-  { n: '05', title: 'People & operations', fa: 'استانداردها، آموزش، جذب نیرو و ساختن سیستم اجرایی.' },
-  { n: '06', title: 'Cost & performance control', fa: 'کنترل بهای تمام‌شده، هزینه‌ها، موجودی و شاخص‌های عملکرد.' },
-]
-
-const projects = [
-  { n: '01', name: 'Huqqa Lounge', tag: 'Hospitality' },
-  { n: '02', name: 'Munchi', tag: 'Food brand' },
-  { n: '03', name: 'Puffy Patty', tag: 'Food brand' },
-]
+const serviceCount=['01','02','03','04','05','06'] as const
 
 const thinkingPillars = ['KIKIZ Perspective', 'The Why Behind', 'Trend Radar', 'Interactive Insights']
 
 export default function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
+  const locale=homeLocale(currentPath)
   const isAboutRoute = currentPath === '/about'
   const isServicesRoute = currentPath === '/services'
   const isProjectsRoute = currentPath === '/projects'
@@ -51,7 +43,7 @@ export default function App() {
   const isThinksRoute = currentPath === '/thinks' || currentPath.startsWith('/thinks/')
   const editorialKind = ([['/articles','article'],['/news','news'],['/events','event']] as const).find(([route]) => currentPath === route || currentPath.startsWith(route+'/'))?.[1]
   const adminEditorialKind = ({'/admin/articles':'article','/admin/news':'news','/admin/events':'event'} as const)[currentPath as '/admin/articles'|'/admin/news'|'/admin/events']
-  useEffect(()=>{if(currentPath==='/')setSeo(homeMeta)},[currentPath])
+  useEffect(()=>{if(locale)setSeo(homeMetaFor(locale))},[currentPath,locale])
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
@@ -73,11 +65,12 @@ export default function App() {
   if (editorialKind) return <ThinksPage kind={editorialKind}/>
   if (adminEditorialKind) return <Suspense fallback={adminLoading}><AdminEditorialPage kind={adminEditorialKind}/></Suspense>
 
-  if(currentPath!=='/')return <NotFound/>
+  if(!locale)return <NotFound/>
   return (
-    <main className="site-shell">
+    <HomeLocaleProvider locale={locale}><main className="site-shell" lang={locale} dir={localeDirection(locale)} data-locale={locale}>
       <motion.div className="reading-progress" style={{ scaleX: progress }} />
       <SiteHeader />
+      <LanguageRail/>
       <Hero />
       <About />
       <Services />
@@ -87,7 +80,7 @@ export default function App() {
       <Talent />
       <Team />
       <Contact />
-    </main>
+    </main></HomeLocaleProvider>
   )
 }
 
@@ -106,39 +99,49 @@ function NotFound(){
  return <main className="people-content" dir="rtl"><h1>این صفحه پیدا نشد.</h1><p>برای ادامه به صفحه اصلی کیکیز برگردید.</p><a href="/">بازگشت به صفحه اصلی</a></main>
 }
 
+function PersianOnly(){
+ const {locale,t}=useHomeLocale()
+ return locale==='fa'?null:<small className="home-fa-badge" title={t('persianOnly')} aria-label={t('persianOnly')}>FA</small>
+}
+function LanguageRail(){
+ const {locale,t}=useHomeLocale()
+ return <nav className="home-language-rail" aria-label={t('language')}><span>{t('language')}</span><div dir="ltr">{siteLocales.map(lang=><a key={lang} href={homePath(lang)} hrefLang={lang} lang={lang} aria-label={languageNames[lang]} aria-current={lang===locale?'page':undefined}>{lang.toUpperCase()}</a>)}</div></nav>
+}
+
 function SiteHeader() {
+  const {locale,dir,t,localized}=useHomeLocale()
   const [menuOpen, setMenuOpen] = useState(false)
   const links = [
-    ['درباره ما', '/about'],
-    ['خدمات', '/services'],
-    ['پروژه‌ها', '/projects'],
-    ['KIKIZ THINKS', '/thinks'],
-    ['شبکه استعداد', '#talent'],
-    ['تیم', '#team'],
+    [t('navAbout'), '/about'],
+    [t('navServices'), '/services'],
+    [t('navProjects'), '/projects'],
+    ['KIKIZ THINKS', localized('/thinks')],
+    [t('navTalent'), '#talent'],
+    [t('navTeam'), '#team'],
   ]
   return (
-    <header className="site-header" dir="rtl">
-      <a className="brand-lockup" href="#home" aria-label="KIKIZ home" onClick={() => setMenuOpen(false)}>
+    <header className="site-header" dir={dir}>
+      <a className="brand-lockup" href="#home" aria-label={'KIKIZ – '+t('home')} onClick={() => setMenuOpen(false)}>
         <BrandSymbol />
         <span className="brand-name">KIKIZ</span>
       </a>
-      <nav className="main-nav" aria-label="ناوبری اصلی">
-        {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+      <nav className="main-nav" aria-label={t('navLabel')}>
+        {links.map(([label, href]) => <a key={href} href={href} hrefLang={['/about','/services','/projects'].includes(href)?'fa':undefined}>{label}{['/about','/services','/projects'].includes(href)&&<PersianOnly/>}</a>)}
       </nav>
       <a className="header-contact" href="#contact">
-        <span>شروع گفتگو</span><ArrowUpLeft size={15} strokeWidth={1.7} />
+        <span>{t('contact')}</span><ArrowUpLeft size={15} strokeWidth={1.7} />
       </a>
       <div className="mobile-header-actions">
-        <a className="mobile-contact" href="#contact" aria-label="شروع گفتگو"><ArrowUpLeft size={19} /></a>
-        <button className={`mobile-menu-button ${menuOpen ? 'is-open' : ''}`} type="button" aria-label={menuOpen ? 'بستن منو' : 'باز کردن منو'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(value => !value)}>
+        <a className="mobile-contact" href="#contact" aria-label={t('contact')}><ArrowUpLeft size={19} /></a>
+        <button className={`mobile-menu-button ${menuOpen ? 'is-open' : ''}`} type="button" aria-label={menuOpen ? t('menuClose') : t('menuOpen')} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(value => !value)}>
           <span /><span />
         </button>
       </div>
       {menuOpen && (
-        <nav id="mobile-navigation" className="mobile-nav" aria-label="ناوبری موبایل">
+        <nav id="mobile-navigation" className="mobile-nav" aria-label={t('mobileNav')}>
           {links.map(([label, href], index) => (
-            <a key={href} href={href} onClick={() => setMenuOpen(false)}>
-              <span>0{index + 1}</span>{label}<ArrowUpLeft size={15} />
+            <a key={href} href={href} hrefLang={['/about','/services','/projects'].includes(href)?'fa':undefined} onClick={() => setMenuOpen(false)}>
+              <span>0{index + 1}</span>{label}{['/about','/services','/projects'].includes(href)&&<PersianOnly/>}<ArrowUpLeft size={15} />
             </a>
           ))}
         </nav>
@@ -147,6 +150,7 @@ function SiteHeader() {
   )
 }
 function Hero() {
+  const {locale,dir,t,localized}=useHomeLocale()
   const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
@@ -155,13 +159,13 @@ function Hero() {
   return (
     <section ref={ref} id="home" className="hero-section">
       <div className="hero-topline">
-        <span className="eyebrow"><i /> FOOD BRAND ARCHITECTS</span>
-        <span className="hero-edition" dir="ltr">FIELD NOTES — 001 / TEHRAN</span>
+        <span className="eyebrow" lang="en"><i /> FOOD BRAND ARCHITECTS</span>
+        <span className="hero-edition" lang="en" dir="ltr">FIELD NOTES — 001 / TEHRAN</span>
       </div>
 
       <div className="hero-grid">
         <div className="hero-copy" dir="ltr">
-          <p className="hero-pretitle" dir="rtl">ما فقط به ظاهر برند فکر نمی‌کنیم؛ به سیستمی فکر می‌کنیم که هر روز آن را زنده نگه می‌دارد.</p>
+          <p className="hero-pretitle" dir={dir}>{t('heroPre')}</p>
           <h1 className="hero-title" lang="en">
             <span className="title-line title-line-one">WE <span className="care-word">CARE
               <svg className="care-circle" viewBox="0 0 260 112" aria-hidden="true">
@@ -171,21 +175,21 @@ function Hero() {
             <span className="title-line title-line-two">ABOUT YOUR</span>
             <span className="title-line title-line-three">BUSINESS<span className="title-period">.</span></span>
           </h1>
-          <div className="hero-margin-note" dir="rtl">
-            <span>از ایده تا روزهای واقعی اجرا</span>
+          <div className="hero-margin-note" dir={dir}>
+            <span>{t('heroNote')}</span>
             <svg viewBox="0 0 170 42" aria-hidden="true">
               <motion.path d="M5 10 C43 2 88 4 120 18 S150 28 163 19" style={{ pathLength: sketchProgress }} />
               <motion.path d="M150 11 L164 19 L151 27" style={{ pathLength: sketchProgress }} />
             </svg>
           </div>
-          <div className="hero-bottom-copy" dir="rtl">
-            <p>از ایده تا افتتاح، از هویت تا عملیات و رشد. کنار کسب‌وکارهای غذایی می‌ایستیم؛ با فکر دقیق، دست‌های درگیر و توجه به جزئیات واقعی.</p>
-            <a className="text-link" href="/about">بیشتر درباره نگاه ما <ArrowUpLeft size={16} /></a>
+          <div className="hero-bottom-copy" dir={dir}>
+            <p>{t('heroBody')}</p>
+            <a className="text-link" href="/about" hrefLang="fa">{t('heroMore')} <PersianOnly/><ArrowUpLeft size={16} /></a>
           </div>
         </div>
 
-        <div className="hero-art" aria-label="ترسیم دستی نقشه‌ی یک تجربه‌ی رستورانی" role="img">
-          <div className="art-index">A BUSINESS IS<br />MORE THAN A LOGO</div>
+        <div className="hero-art" aria-label={t('heroArt')} role="img">
+          <div className="art-index" lang="en">A BUSINESS IS<br />MORE THAN A LOGO</div>
           <div className="sketch-sheet">
             <svg className="floor-sketch" viewBox="0 0 520 520" fill="none" aria-hidden="true">
               <g className="sketch-base">
@@ -226,32 +230,33 @@ function Hero() {
                 <path d="M211 457 C231 461 256 461 276 454" />
               </g>
             </svg>
-            <span className="sheet-label label-top">GUEST JOURNEY</span>
-            <span className="sheet-label label-bottom">THE FLOOR / THE FEELING / THE FLOW</span>
-            <span className="sheet-stamp">K—01</span>
+            <span className="sheet-label label-top" lang="en">GUEST JOURNEY</span>
+            <span className="sheet-label label-bottom" lang="en">THE FLOOR / THE FEELING / THE FLOW</span>
+            <span className="sheet-stamp" lang="en">K—01</span>
           </div>
-          <div className="art-note art-note-one"><span className="note-star">✳</span> every detail<br />has a job</div>
-          <div className="art-note art-note-two">NOT JUST<br />A FIRST IMPRESSION.</div>
-          <span className="art-caption">A SMALL STUDY OF HOW THINGS WORK.</span>
+          <div className="art-note art-note-one" lang="en"><span className="note-star">✳</span> every detail<br />has a job</div>
+          <div className="art-note art-note-two" lang="en">NOT JUST<br />A FIRST IMPRESSION.</div>
+          <span className="art-caption" lang="en">A SMALL STUDY OF HOW THINGS WORK.</span>
         </div>
       </div>
 
       <div className="hero-footer">
-        <span className="hero-scroll"><ArrowDownLeft size={15} /> اسکرول کن، بیشتر ببین</span>
-        <span className="hero-services" dir="ltr">STRATEGY <b>·</b> BRAND <b>·</b> OPERATIONS <b>·</b> GROWTH</span>
-        <span className="hero-coordinate" dir="ltr">35° 41' N / 51° 25' E</span>
+        <span className="hero-scroll"><ArrowDownLeft size={15} /> {t('scroll')}</span>
+        <span className="hero-services" lang="en" dir="ltr">STRATEGY <b>·</b> BRAND <b>·</b> OPERATIONS <b>·</b> GROWTH</span>
+        <span className="hero-coordinate" lang="en" dir="ltr">35° 41' N / 51° 25' E</span>
       </div>
     </section>
   )
 }
 
 function About() {
+  const {locale,dir,t,localized}=useHomeLocale()
   return (
     <section id="about" className="about-section section-pad">
-      <SectionLabel number="01" label="THE WAY WE SEE IT" fa="نگاه کیکیز" />
+      <SectionLabel number="01" label="THE WAY WE SEE IT" fa={t('aboutLabel')} />
       <div className="about-editorial">
-        <aside className="about-editorial-margin" aria-label="یادداشت کیکیز">
-          <span className="about-margin-index">FIELD NOTE / 01</span>
+        <aside className="about-editorial-margin" aria-label={t('aboutNote')}>
+          <span className="about-margin-index" lang="en">FIELD NOTE / 01</span>
           <span className="about-margin-star">✳</span>
           <p>THE SMALL<br />THINGS ARE<br />THE BIG THING.</p>
           <svg viewBox="0 0 170 44" aria-hidden="true">
@@ -263,12 +268,12 @@ function About() {
 
         <div className="about-editorial-main">
           <div className="about-editorial-heading">
-            <span className="about-editorial-kicker">A RESTAURANT IS NEVER JUST ONE THING.</span>
-            <h2 dir="rtl">از بیرون، یک برند.<br /><em>از نزدیک، هزار جزئیات.</em></h2>
+            <span className="about-editorial-kicker" lang="en">A RESTAURANT IS NEVER JUST ONE THING.</span>
+            <h2 dir={dir}>{t('aboutHead1')}<br /><em>{t('aboutHead2')}</em></h2>
           </div>
           <div className="about-editorial-lower">
-            <p className="statement-copy" dir="rtl">برای ما، برند از لوگو و رنگ شروع نمی‌شود و به یک افتتاحیه هم ختم نمی‌شود. به آدم‌ها، تصمیم‌ها، عددها، تجربه‌ی مشتری و جزئیاتی فکر می‌کنیم که هر روز یک کسب‌وکار را سرپا نگه می‌دارند.</p>
-            <div className="about-system-sketch" aria-label="ارتباط میان محصول، آدم‌ها، تجربه و عملکرد" role="img">
+            <p className="statement-copy" dir={dir}>{t('aboutBody')}</p>
+            <div className="about-system-sketch" aria-label={t('aboutDiagram')} role="img">
               <svg viewBox="0 0 440 210" aria-hidden="true">
                 <path className="system-thread" d="M75 82 C125 24 181 27 221 82 S319 138 367 74" />
                 <path className="system-thread system-thread-two" d="M75 82 C112 143 164 160 221 112 S319 33 367 74" />
@@ -284,7 +289,7 @@ function About() {
                 <text x="341" y="137">GUEST</text>
                 <text x="282" y="23">NUMBERS / FLOW / FEELING</text>
               </svg>
-              <span className="about-sketch-caption">THE PARTS TALK TO EACH OTHER.</span>
+              <span className="about-sketch-caption" lang="en">THE PARTS TALK TO EACH OTHER.</span>
             </div>
           </div>
           <div className="about-editorial-foot">
@@ -314,74 +319,73 @@ function ServiceSketch({ index }: { index: number }) {
 }
 
 function Services() {
+  const {locale,dir,t,localized}=useHomeLocale()
   return (
     <section id="services" className="services-section section-pad">
-      <SectionLabel number="02" label="WHAT WE DO" fa="حوزه‌های کار" />
+      <SectionLabel number="02" label="WHAT WE DO" fa={t('servicesLabel')} />
       <div className="services-intro services-intro-human">
         <div>
-          <span className="services-intro-note">NO TWO BUSINESSES NEED THE SAME START.</span>
-          <h2 dir="rtl">از همان‌جایی شروع می‌شویم<br /><em>که مسئله هست.</em></h2>
+          <span className="services-intro-note" lang="en">NO TWO BUSINESSES NEED THE SAME START.</span>
+          <h2 dir={dir}>{t('servicesHead1')}<br /><em>{t('servicesHead2')}</em></h2>
         </div>
-        <p dir="rtl">همه‌ی این تخصص‌ها برای یک هدف کنار هم قرار می‌گیرند: پیدا کردن مسئله‌ی واقعی و ساختن راه‌حلی که در کار روزمره‌ی مجموعه جواب بدهد.</p>
+        <p dir={dir}>{t('servicesBody')}</p>
       </div>
       <div className="services-list services-list-human">
-        {services.map((service, index) => (
-          <Reveal key={service.n} delay={index * 0.025}>
-            <article className={'service-row service-row-' + service.n}>
-              <span className="service-number">{service.n}</span>
+        {serviceCount.map((number, index) => (
+          <Reveal key={number} delay={index * 0.025}>
+            <article className={'service-row service-row-' + number}>
+              <span className="service-number">{number}</span>
               <div className="service-row-art"><ServiceSketch index={index} /></div>
               <div className="service-row-copy">
-                <h3 dir="ltr">{service.title}</h3>
-                <p dir="rtl">{service.fa}</p>
+                <h3 dir={locale==='fa'?'ltr':dir} lang={locale==='fa'?'en':locale}>{t(('serviceTitle'+index) as HomeKey)}</h3>
+                <p dir={dir}>{t(('service'+index) as HomeKey)}</p>
               </div>
-              <span className="service-row-note" dir="ltr">{['FIND THE RIGHT START', 'MAKE IT MEAN SOMETHING', 'MAKE THE PRODUCT WORK', 'STAY CLOSE TO THE GUEST', 'CARE FOR THE DAILY DETAILS', 'KEEP THE NUMBERS HONEST'][index]}</span>
+              <span className="service-row-note" lang="en" dir="ltr">{['FIND THE RIGHT START', 'MAKE IT MEAN SOMETHING', 'MAKE THE PRODUCT WORK', 'STAY CLOSE TO THE GUEST', 'CARE FOR THE DAILY DETAILS', 'KEEP THE NUMBERS HONEST'][index]}</span>
               <span className="service-arrow" aria-hidden="true"><ArrowUpLeft size={18} /></span>
             </article>
           </Reveal>
         ))}
       </div>
-      <a className="services-view-all" href="/services" dir="rtl">جزئیات حوزه‌های همکاری را ببینید <ArrowUpLeft size={17} /></a>
-      <div className="services-margin-note">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
+      <a className="services-view-all" href="/services" hrefLang="fa" dir={dir}>{t('servicesMore')} <PersianOnly/><ArrowUpLeft size={17} /></a>
+      <div className="services-margin-note" lang="en">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
     </section>
   )
 }
 
 function Projects() {
+  const {locale,dir,t,localized}=useHomeLocale()
   return (
     <section id="projects" className="projects-section section-pad">
-      <SectionLabel number="03" label="SELECTED WORK" fa="پروژه‌های منتخب" />
+      <SectionLabel number="03" label="SELECTED WORK" fa={t('projectsLabel')} />
       <div className="projects-intro-human">
         <div>
-          <span className="projects-note">WORK NOTES / A FEW OPEN FILES</span>
-          <h2 dir="rtl">هر پروژه،<br /><em>یک مسئله‌ی متفاوت.</em></h2>
+          <span className="projects-note" lang="en">WORK NOTES / A FEW OPEN FILES</span>
+          <h2 dir={dir}>{t('projectHead1')}<br /><em>{t('projectHead2')}</em></h2>
         </div>
-        <p dir="rtl">به‌جای وعده‌دادن با چند تصویر زیبا، درباره‌ی مسئله، تصمیم‌ها و نتیجه‌ی هر همکاری با جزئیات و اطلاعات تأییدشده حرف می‌زنیم.</p>
+        <p dir={dir}>{t('projectsBody')}</p>
       </div>
       <V8ProjectSequence />
-      {isProjectReviewPreview&&<p className="project-disclaimer" dir="rtl">این ترسیم‌ها صرفاً طرح‌های شماتیک هستند، نه عکس پروژه‌ها. محتوای واقعی هر پرونده پس از ثبت و تأیید از داشبورد منتشر می‌شود.</p>}
-      <a className="projects-view-all" href="/projects" dir="rtl">مرور پرونده‌های پروژه‌ها <ArrowUpLeft size={17} /></a>
+      {isProjectReviewPreview&&<p className="project-disclaimer" dir={dir}>{t('projectDisclaimer')}</p>}
+      <a className="projects-view-all" href="/projects" hrefLang="fa" dir={dir}>{t('projectMore')} <PersianOnly/><ArrowUpLeft size={17} /></a>
     </section>
   )
 }
 
 function Process() {
+  const {locale,dir,t,localized}=useHomeLocale()
   const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.78', 'end 0.3'] })
   const line = useSpring(useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 65, damping: 30 })
-  const steps = [
-    { n: '01', title: 'THINK', fa: 'اول گوش می‌دهیم، سؤال می‌پرسیم و مسئله‌ی واقعی را پیدا می‌کنیم.' },
-    { n: '02', title: 'BUILD', fa: 'فکر را به تصمیم، طراحی، تجربه و سیستم قابل اجرا تبدیل می‌کنیم.' },
-    { n: '03', title: 'GROW', fa: 'نتیجه را می‌سنجیم، یاد می‌گیریم و برای رشد بهتر اصلاح می‌کنیم.' },
-  ]
+  const steps = ['THINK','BUILD','GROW'] as const
   return (
     <section ref={ref} className="process-section section-pad">
-      <SectionLabel number="04" label="HOW WE MOVE" fa="روش کار" />
+      <SectionLabel number="04" label="HOW WE MOVE" fa={t('processLabel')} />
       <div className="process-editorial">
         <div className="process-opening">
-          <span className="process-pencil-note">NO TWO BRIEFS START IN THE SAME PLACE.</span>
-          <h2 dir="rtl">اول خوب می‌فهمیم.<br /><em>بعد دست به کار می‌شویم.</em></h2>
-          <p dir="rtl">یک مسیر از پیش‌تعیین‌شده نداریم. اول گوش می‌دهیم، بعد تصمیم می‌گیریم کدام بخش باید تغییر کند و با چه ترتیبی.</p>
+          <span className="process-pencil-note" lang="en">NO TWO BRIEFS START IN THE SAME PLACE.</span>
+          <h2 dir={dir}>{t('processHead1')}<br /><em>{t('processHead2')}</em></h2>
+          <p dir={dir}>{t('processBody')}</p>
         </div>
         <div className="process-working-note">
           <span>THE WORKING RULE</span>
@@ -400,12 +404,12 @@ function Process() {
       </div>
       <div className="process-steps process-steps-human">
         {steps.map((step, index) => (
-          <Reveal key={step.n} delay={index * 0.08}>
+          <Reveal key={step} delay={index * 0.08}>
             <article className="process-step process-step-human">
-              <span className="step-number">{step.n}</span>
-              <h3 dir="ltr">{step.title}</h3>
-              <p dir="rtl">{step.fa}</p>
-              <span className="step-margin-note">{['ASK / OBSERVE', 'MAKE / TEST', 'MEASURE / REFINE'][index]}</span>
+              <span className="step-number">{String(index+1).padStart(2,'0')}</span>
+              <h3 dir="ltr" lang="en">{step}</h3>
+              <p dir={dir}>{t(('step'+index) as HomeKey)}</p>
+              <span className="step-margin-note" lang="en">{['ASK / OBSERVE', 'MAKE / TEST', 'MEASURE / REFINE'][index]}</span>
             </article>
           </Reveal>
         ))}
@@ -415,27 +419,28 @@ function Process() {
 }
 
 function Thinks() {
+  const {locale,dir,t,localized}=useHomeLocale()
   return (
     <section id="thinks" className="thinks-section section-pad">
-      <SectionLabel number="05" label="KIKIZ THINKS" fa="فکرهایی فراتر از پروژه" />
+      <SectionLabel number="05" label="KIKIZ THINKS" fa={t('thinksLabel')} />
       <div className="thinks-editorial">
         <div className="thinks-editorial-opening">
-          <span className="thinks-kicker">NOTES FROM THE FOOD BUSINESS</span>
-          <h2 dir="rtl">چیزهایی که<br /><em>در کار واقعی</em><br />یاد می‌گیریم.</h2>
-          <p dir="rtl">همه‌چیز به یک پروژه ختم نمی‌شود. بعضی تجربه‌ها ارزش دارند نوشته شوند، بررسی شوند و دوباره به کار گرفته شوند.</p>
-          <span className="thinks-hand-note">READ. QUESTION. USE.</span>
-          <a className="thinks-home-cta" href="/thinks">همه‌ی نوشته‌ها <ArrowUpLeft size={16}/></a>
-          <nav className="home-publication-links" aria-label="نشریه کیکیز"><a href="/articles">مقالات <ArrowUpLeft size={12}/></a><a href="/news">اخبار و رویدادها <ArrowUpLeft size={12}/></a></nav>
+          <span className="thinks-kicker" lang="en">NOTES FROM THE FOOD BUSINESS</span>
+          <h2 dir={dir}>{t('thinksHead1')}<br /><em>{t('thinksHead2')}</em><br />{t('thinksHead3')}</h2>
+          <p dir={dir}>{t('thinksBody')}</p>
+          <span className="thinks-hand-note" lang="en">READ. QUESTION. USE.</span>
+          <a className="thinks-home-cta" href={localized('/thinks')}>{t('thinksMore')} <ArrowUpLeft size={16}/></a>
+          <nav className="home-publication-links" aria-label={t('publications')}><a href={localized('/articles')}>{t('articles')} <ArrowUpLeft size={12}/></a><a href={localized('/news')}>{t('news')} <ArrowUpLeft size={12}/></a></nav>
         </div>
         <div className="thinks-editorial-index">
           {thinkingPillars.map((pillar, i) => (
-            <a className={'thinks-topic thinks-topic-' + (i + 1)} key={pillar} href={'/thinks?pillar=' + ['perspective','the-why-behind','trend-radar','interactive-insights'][i]}>
+            <a className={'thinks-topic thinks-topic-' + (i + 1)} key={pillar} href={localized('/thinks')+'?pillar=' + ['perspective','the-why-behind','trend-radar','interactive-insights'][i]}>
               <span>0{i + 1}</span>
-              <div><h3 dir="ltr">{pillar}</h3><p dir="rtl">{['زاویه‌ی دید کیکیز درباره‌ی تصمیم‌های مهم کسب‌وکار غذایی.', 'پشت‌صحنه‌ی چرایی انتخاب‌ها و راه‌حل‌ها.', 'ردیابی تغییرات بازار و رفتار مهمان.', 'ایده‌ها و ابزارهایی برای فکرکردن و تصمیم‌گرفتن.'][i]}</p></div>
+              <div><h3 dir="ltr" lang="en">{pillar}</h3><p dir={dir}>{t(('pillar'+i) as HomeKey)}</p></div>
               <i aria-hidden="true">↗</i>
             </a>
           ))}
-          <span className="thinks-index-stamp">AN OPEN NOTEBOOK / 001</span>
+          <span className="thinks-index-stamp" lang="en">AN OPEN NOTEBOOK / 001</span>
         </div>
       </div>
       <div className="thinks-bottom-rule"><span>KIKIZ THINKS</span><span>IDEAS ARE MEANT TO BE USED.</span></div>
@@ -444,83 +449,87 @@ function Thinks() {
 }
 
 function Talent() {
-  const roles = ['Kitchen & Culinary', 'Service & FOH', 'Beverage & Bar', 'Management & Operations', 'Marketing & Creative', 'HR / Finance / Support']
+  const {locale,dir,t,localized}=useHomeLocale()
+  const roles = Array.from({length:6},(_,i)=>t(('role'+i) as HomeKey))
   return (
     <section id="talent" className="talent-section talent-section-human">
       <div className="talent-human-intro">
-        <span className="talent-eyebrow">KIKIZ TALENT NETWORK / 06</span>
-        <h2 dir="rtl">مهمان‌نوازی،<br /><em>با آدم‌ها معنا پیدا می‌کند.</em></h2>
-        <p dir="rtl">پشت هر تجربه‌ی خوب، آدم‌هایی هستند که کارشان را بلدند و به جزئیات اهمیت می‌دهند. شبکه‌ی استعداد کیکیز برای ارتباط حرفه‌ای با نیروهای حوزه‌ی رستوران و مهمان‌نوازی شکل گرفته است.</p>
-        <a href="/talent" className="talent-link">آشنایی با شبکه استعداد <ArrowUpLeft size={17} /></a>
+        <span className="talent-eyebrow" lang="en">KIKIZ TALENT NETWORK / 06</span>
+        <h2 dir={dir}>{t('talentHead1')}<br /><em>{t('talentHead2')}</em></h2>
+        <p dir={dir}>{t('talentBody')}</p>
+        <a href={localized('/talent')} className="talent-link">{t('talentMore')} <ArrowUpLeft size={17} /></a>
       </div>
       <div className="talent-roles-note">
-        <span className="talent-roles-heading">THE PEOPLE & DISCIPLINES WE CONNECT</span>
+        <span className="talent-roles-heading" lang="en">THE PEOPLE & DISCIPLINES WE CONNECT</span>
         <div className="talent-role-list">
-          {roles.map((role, index) => <span key={role}><b>0{index + 1}</b>{role}</span>)}
+          {roles.map((role, index) => <span key={role} lang={locale==='fa'?'en':locale}><b>0{index + 1}</b>{role}</span>)}
         </div>
-        <small>برای متخصصان و جویندگان فرصت شغلی؛ ثبت‌نام به‌معنای تضمین استخدام نیست.</small>
-        <span className="talent-pencil-note" dir="rtl">آدم درست، می‌تواند حال‌وهوای یک مجموعه را عوض کند.</span>
+        <small>{t('talentNote')}</small>
+        <span className="talent-pencil-note" dir={dir}>{t('talentPencil')}</span>
       </div>
     </section>
   )
 }
 
 function Team() {
-  const {rows,state}=usePublishedTeam('fa')
+  const {locale,dir,t,localized}=useHomeLocale()
+  const {rows,state}=usePublishedTeam(locale)
   return (
     <section id="team" className="team-section section-pad">
-      <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
+      <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa={t('teamLabel')} />
       <div className="team-editorial-heading">
-        <span className="team-margin-note">A SMALL TEAM.<br />A CLOSE EYE.</span>
-        <h2 dir="rtl">کار را<br /><em>آدم‌ها</em> می‌سازند.</h2>
-        <p dir="rtl">کیکیـز حاصل همکاری آدم‌هایی است که به جزئیات اهمیت می‌دهند و کسب‌وکار را از نزدیک می‌شناسند.</p>
+        <span className="team-margin-note" lang="en">A SMALL TEAM.<br />A CLOSE EYE.</span>
+        <h2 dir={dir}>{t('teamHead1')}<br /><em>{t('teamHead2')}</em>{t('teamHead3')}</h2>
+        <p dir={dir}>{t('teamBody')}</p>
       </div>
       <div className="founders-list founders-list-human">
         {isProjectReviewPreview&&!rows.length?<><div className="founder-row">
           <span className="founder-index">01</span>
-          <div className="founder-name"><strong>Ardalan Azimian</strong><small>FOUNDER</small></div>
+          <div className="founder-name"><strong>Ardalan Azimian</strong><small>{t('founder')}</small></div>
           <span className="founder-mark">↗</span>
         </div>
         <div className="founder-row">
           <span className="founder-index">02</span>
-          <div className="founder-name"><strong>Erfan Momenzadeh</strong><small>CO-FOUNDER</small></div>
+          <div className="founder-name"><strong>Erfan Momenzadeh</strong><small>{t('cofounder')}</small></div>
           <span className="founder-mark">↗</span>
-        </div></>:state==='ready'&&rows.length?rows.slice(0,6).map((t,index)=><div className="founder-row" key={t.id}><span className="founder-index">{String(index+1).padStart(2,'0')}</span><div className="founder-name"><strong dir="auto">{t.name}</strong><small>{t.role_title}</small></div></div>):<p className="team-note">{state==='error'?'فهرست تیم در دسترس نیست.':state==='loading'?'در حال دریافت فهرست…':'هنوز معرفی تیم منتشر نشده است.'}</p>}
+        </div></>:state==='ready'&&rows.length?rows.slice(0,6).map((t,index)=><div className="founder-row" key={t.id}><span className="founder-index">{String(index+1).padStart(2,'0')}</span><div className="founder-name"><strong dir="auto">{t.name}</strong><small>{t.role_title}</small></div></div>):<p className="team-note">{state==='error'?t('teamError'):state==='loading'?t('teamLoading'):t('teamEmpty')}</p>}
       </div>
-      <a href="/team" className="team-directory-link">آشنایی با تیم <ArrowUpLeft size={16}/></a>
-      <p className="team-note" dir="rtl">معرفی کامل‌تر تیم و سوابق حرفه‌ای پس از تأیید متن و تصاویر هر فرد منتشر می‌شود.</p>
+      <a href={localized('/team')} className="team-directory-link">{t('teamMore')} <ArrowUpLeft size={16}/></a>
+      <p className="team-note" dir={dir}>{t('teamNote')}</p>
     </section>
   )
 }
 
 function Contact() {
+  const {locale,dir,t,localized}=useHomeLocale()
   return (
     <section id="contact" className="contact-section contact-section-human">
       <div className="contact-topline"><span>08 / THE NEXT GOOD THING</span><span>A GOOD CONVERSATION IS A GOOD START.</span></div>
       <div className="contact-conversation">
         <div className="contact-conversation-main">
-          <p dir="rtl">لازم نیست از قبل جواب همه‌چیز را بدانید.</p>
-          <h2 dir="rtl">از یک گفت‌وگوی خوب<br /><em>شروع کنیم.</em></h2>
-          <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">شروع گفتگو در اینستاگرام <ArrowUpLeft size={18} /></a>
-          <a href="/collaborate" className="team-directory-link">فرم درخواست همکاری <ArrowUpLeft size={16}/></a>
+          <p dir={dir}>{t('contactPre')}</p>
+          <h2 dir={dir}>{t('contactHead1')}<br /><em>{t('contactHead2')}</em></h2>
+          <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">{t('instagram')} <ArrowUpLeft size={18} /></a>
+          <a href={localized('/collaborate')} className="team-directory-link">{t('collaborate')} <ArrowUpLeft size={16}/></a>
         </div>
         <aside className="contact-hand-note">
           <span>NO FORMULA.<br />NO BIG PROMISES.</span>
           <svg viewBox="0 0 220 100" aria-hidden="true"><path d="M8 57 C53 17 119 18 208 38" /><path d="M190 26 L210 38 L190 49" /><path d="M30 80 C76 90 127 89 169 79" /></svg>
-          <p dir="rtl">فقط یک مسئله‌ی واقعی<br />و فرصتی برای فکرکردن به آن.</p>
+          <p dir={dir}>{t('contactNote1')}<br />{t('contactNote2')}</p>
         </aside>
       </div>
-      <footer className="site-footer" dir="rtl">
+      <footer className="site-footer" dir={dir}>
         <a className="footer-brand" href="#home"><BrandSymbol /> KIKIZ</a>
-        <span>طراحی، ساخت و رشد برندهای غذایی</span>
+        <span>{t('footer')}</span>
         <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
-        <a href="#home" className="back-top">بازگشت به بالا <ArrowUpLeft size={14} /></a>
+        <a href="#home" className="back-top">{t('backTop')} <ArrowUpLeft size={14} /></a>
       </footer>
     </section>
   )
 }
 
 function SectionLabel({ number, label, fa }: { number: string; label: string; fa: string }) {
+  const {dir}=useHomeLocale()
   const reduceMotion = useReducedMotion()
   const transition = { duration: reduceMotion ? 0.01 : 0.72, ease: [0.22, 1, 0.36, 1] as const }
 
@@ -533,8 +542,8 @@ function SectionLabel({ number, label, fa }: { number: string; label: string; fa
       transition={transition}
     >
       <span className="section-index">{number} /</span>
-      <span className="section-label-en">{label}</span>
-      <span className="section-label-fa" dir="rtl">{fa}</span>
+      <span className="section-label-en" lang="en">{label}</span>
+      <span className="section-label-fa" dir={dir}>{fa}</span>
       <motion.span
         className="label-rule"
         initial={reduceMotion ? false : { scaleX: 0 }}
