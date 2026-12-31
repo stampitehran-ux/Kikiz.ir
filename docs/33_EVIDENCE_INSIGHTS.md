@@ -16,3 +16,5 @@ The typed fixed-code evidence snapshot contains only validated numeric counts, d
 
 ## Local evidence
 Five pure Node rule/ranking contract tests, 16 analytics browser checks (mock RPC), 12 actual local Node HTML/HTTP/security/budget tests pass. Desktop/mobile populated evidence screenshots reviewed; mobile date wrapping refined and click/impression phrasing made explicit. Both review and final candidate builds pass. Final populated candidate analytics audit 2 states, 47 rule-state passes each, no detected violations or incomplete signals for those two states. Full CI pending. No new schema or runtime dependency.
+
+CI 219 green https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52990026667: 222 browser passes, six intentional skips, 28 Node including five evidence rules, actual disposable PostgreSQL/Deno, four builds and 42 axe states zero detected violations. #14 partial: no approved live model.

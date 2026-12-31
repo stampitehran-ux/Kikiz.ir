@@ -97,3 +97,12 @@ test('policy only allows configured validated origins and one marked static boot
  assert.match(safe,/connect-src 'self' https:\/\/qa.example.test https:\/\/challenges.cloudflare.com/);assert.match(safe,/frame-src https:\/\/challenges.cloudflare.com/);assert.equal((safe.match(/sha256-/g)||[]).length,1);assert.doesNotMatch(safe.split('; ').find(x=>x.startsWith('script-src ')),/unsafe-inline|unsafe-eval/);
  const unsafe=siteSecurityHeaders('<meta name="kikiz-data-origin" content="https://qa.example.test; script-src *"/><script>bad</script>')['content-security-policy'];assert.match(unsafe,/connect-src 'self';/);assert.match(unsafe,/frame-src 'none'/);assert.doesNotMatch(unsafe,/qa\.example\.test|sha256-|challenges\.cloudflare\.com/);
 });
+
+test('editorial SEO archive, translation and sitemap queries filter nonblank body without retrieving full body',async()=>{
+ let calls=0;
+ const source=createPublicSeoSource({url:'https://db.example.test',key:'sb_publishable_qa_only',fetcher:async(url,init)=>{
+  calls++;const q=new URL(url).searchParams;
+  assert.equal(q.get('status'),'eq.published');assert.equal(q.get('body'),'match.[^[:space:]]');assert.ok(!q.get('select').split(',').includes('body'));assert.equal(init.headers.Authorization,'Bearer sb_publishable_qa_only');return Response.json([article]);
+ }});
+ await source.editorial('article','fa');await source.translations('article',article.translation_group);await source.editorialAll();assert.equal(calls,3);
+});

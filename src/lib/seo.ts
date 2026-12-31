@@ -11,8 +11,16 @@ function meta(name:string,value:string,prop=false){
  if(!el){el=document.createElement('meta');el.setAttribute(attr,name);document.head.appendChild(el)}
  el.content=value
 }
+// The initial server response is the authority for crawl eligibility. The
+// standalone/Vite build must never make itself indexable during hydration.
+function serverIndexPolicy(){
+ if(previewBuild||window.location.origin!==SITE_ORIGIN||document.head.querySelector('meta[name="kikiz-build-mode"]')?.getAttribute('content')!=='release-candidate')return 'blocked'
+ const policy=document.head.querySelector('meta[name="kikiz-index-policy"]')?.getAttribute('content')
+ return policy==='release-indexable'||policy==='release-noindex'?policy:'blocked'
+}
 export function robots(indexable:boolean,privatePage=false){
- meta('robots',previewBuild||privatePage?'noindex, nofollow':indexable?'index, follow':'noindex, follow')
+ const policy=serverIndexPolicy()
+ meta('robots',privatePage||policy==='blocked'?'noindex, nofollow':indexable&&policy==='release-indexable'?'index, follow':'noindex, follow')
 }
 export function alternatesFor(base:string):SeoAlternate[]{
  return seoLocales.map(locale=>({locale,path:locale==='fa'?base:base+'/'+locale}))

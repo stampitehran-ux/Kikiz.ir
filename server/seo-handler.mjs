@@ -135,7 +135,8 @@ export function renderPage(html,o){
  // Only render inside the trusted Vite shell. All CMS content is escaped,
  // including JSON-LD closing-tag injection. No snapshots of unpublished rows.
  const robots=o.private?'noindex, nofollow':o.indexable?'index, follow':'noindex, follow';
- let head='<title>'+esc(o.title)+'</title><meta name="description" content="'+esc(o.description)+'"><meta name="robots" content="'+robots+'">';
+ const indexPolicy=o.release===true&&!o.private&&o.status===200?(o.indexable?'release-indexable':'release-noindex'):'blocked';
+ let head='<meta name="kikiz-index-policy" content="'+indexPolicy+'"><title>'+esc(o.title)+'</title><meta name="description" content="'+esc(o.description)+'"><meta name="robots" content="'+robots+'">';
  for(const [name,value] of [['og:title',o.title],['og:description',o.description],['og:type',o.article?'article':'website'],['og:site_name','KIKIZ']])head+='<meta property="'+name+'" content="'+esc(value)+'">';
  for(const [name,value] of [['twitter:card','summary'],['twitter:title',o.title],['twitter:description',o.description]])head+='<meta name="'+name+'" content="'+esc(value)+'">';
  if(o.path)head+='<link rel="canonical" href="'+origin+esc(o.path)+'"><meta property="og:url" content="'+origin+esc(o.path)+'">';
@@ -145,7 +146,7 @@ export function renderPage(html,o){
  return html.replace(/<html\b[^>]*>/i,'<html '+attrs(o)+'>')
   .replace(/<meta\b[^>]*name="referrer"[^>]*>/gi,'<meta name="referrer" content="'+(o.private?'no-referrer':'strict-origin-when-cross-origin')+'">')
   .replace(/<title>[^<]*<\/title>/gi,'')
-  .replace(/<meta\b[^>]*(?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi,'')
+  .replace(/<meta\b[^>]*(?:name="(?:description|robots|kikiz-index-policy|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi,'')
   .replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/gi,'')
   .replace('</head>',()=>head+'</head>').replace(/<div id="root"><\/div>/,()=>'<div id="root">'+fallback+'</div>');
 }
@@ -153,7 +154,7 @@ export async function renderSitemap(source){
  const [projects,editorial,team]=await Promise.all([source.projects(),source.editorialAll(),source.teamAll()]);
  const urls=new Set(Object.keys(staticPages));for(const l of locales){urls.add(pathFor('/talent',l));urls.add(homeLocales[l].path);urls.add(corePath('about',l));urls.add(corePath('services',l))}
  const publicProjects=projects.filter(publicProject),copies=source.projectTranslations?await source.projectTranslations(publicProjects):[];
- for(const r of publicProjects){urls.add('/projects');urls.add('/projects/'+r.slug);for(const t of copies.filter(t=>publicProjectTranslation(t,r,true))){urls.add(corePath('projects',t.locale));urls.add(corePath('projects',t.locale)+'/'+r.slug)}}
+ for(const r of publicProjects){urls.add('/projects');urls.add('/projects/'+r.slug);for(const t of copies.filter(t=>publicProjectTranslation(t,r))){urls.add(corePath('projects',t.locale));if(publicProjectTranslation(t,r,true))urls.add(corePath('projects',t.locale)+'/'+r.slug)}}
  for(const r of editorial.filter(publicEditorial)){urls.add(indexPath(r.kind,r.locale));urls.add(detailPath(r))}
  for(const r of team.filter(publicTeam))urls.add(pathFor('/team',r.locale));
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...urls].sort().map(p=>'<url><loc>'+xml(origin+p)+'</loc></url>').join('')+'</urlset>';
@@ -174,6 +175,6 @@ export function createSeoHandler({html,source,releaseEnabled=false}){
   let pageInfo;try{pageInfo=await resolvePage(path,source,u.search)}catch{pageInfo=errorPage(503)}
   // Alias normalization only for a known real route. Preserve query filters.
   if(pageInfo.status===200&&pageInfo.path&&u.pathname!==(pageInfo.routePath??pageInfo.path))return new Response(null,{status:308,headers:{Location:origin+(pageInfo.routePath??pageInfo.path)+u.search,'Cache-Control':'no-store'}});
-  return respond(renderPage(html,pageInfo),pageInfo.status,'text/html; charset=utf-8',pageInfo.indexable?{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}:{...noindex,'X-Robots-Tag':pageInfo.private?'noindex, nofollow':'noindex, follow'});
+  return respond(renderPage(html,{...pageInfo,release:true}),pageInfo.status,'text/html; charset=utf-8',pageInfo.indexable?{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}:{...noindex,'X-Robots-Tag':pageInfo.private?'noindex, nofollow':'noindex, follow'});
  };
 }

@@ -34,3 +34,5 @@ Follow-up analytics stays manager-only SECURITY INVOKER + explicit grants + RLS,
 Search performance import: private RLS table, manager-only invoker RPC, bounded daily aggregate-only batch, no query/URL/files/identifiers, source confirmation before write, no actual provider connection or hosted changes. No manager deletion grant; keep unapproved retention separate.
 
 Deterministic insights reuse validated manager aggregate data in memory, no new RPC, network, local storage or applicant details. Future ranking contract rejects unseen IDs, duplicates, partial ordering, added fields/prose; server/provider approval/rate/cost/privacy controls and real execution remain explicit gates.
+
+Crawler gate: raw static and all noncanonical/preview/admin responses remain crawl-disabled after JS hydration. Client requires exact canonical HTTPS origin, candidate build and explicit route-level release-indexable marker issued by HTML adapter. Server strips prior marker and can enforce noindex via HTTP. This is not access control; actual private deployment authentication remains mandatory.

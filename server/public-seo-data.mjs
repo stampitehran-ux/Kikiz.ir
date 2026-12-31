@@ -14,7 +14,7 @@ export function publicProjectTranslation(r,p,detail=false){
  if(!refs.every(path=>r.media_copy.some(m=>m?.path===path&&text(m.alt)&&typeof(m.caption??'')==='string')))return false;
  return !detail||[r.challenge,r.approach,r.quote_text,r.quote_attribution,r.quote_role].every(x=>typeof x==='string')&&Array.isArray(r.services)&&r.services.every(x=>typeof x==='string')&&Array.isArray(r.outcomes)&&r.outcomes.every(x=>typeof x==='string')&&(!r.quote_text||text(p.quote?.text)&&text(r.quote_attribution));
 }
-export function publicEditorial(r){return r&&r.status==='published'&&validSlug(r.slug)&&locales.includes(r.locale)&&Object.hasOwn(paths,r.kind)&&text(r.title)&&text(r.summary)&&date(r.published_at)&&(r.kind!=='event'||date(r.event_starts_at))}
+export function publicEditorial(r){return r&&r.status==='published'&&validSlug(r.slug)&&locales.includes(r.locale)&&Object.hasOwn(paths,r.kind)&&text(r.title)&&text(r.summary)&&(!Object.hasOwn(r,'body')||text(r.body))&&date(r.published_at)&&(r.kind!=='event'||date(r.event_starts_at))}
 export function publicTeam(r){return r&&r.status==='published'&&locales.includes(r.locale)&&text(r.name)&&text(r.role_title)}
 export function indexPath(kind,locale){return paths[kind]+(locale==='fa'?'':'/'+locale)}
 export function detailPath(r){return paths[r.kind]+'/'+r.locale+'/'+r.slug}
@@ -36,6 +36,8 @@ export function createPublicSeoSource({url,key,fetcher=fetch}){
  const pd=p+',challenge,approach,services,outcomes';
  const pt='project_id,locale,name,category,intro,status,source_updated_at,seo_title,seo_description,media_copy,challenge,approach,services,outcomes,quote_text,quote_attribution,quote_role';
  const e='id,kind,locale,slug,title,summary,status,seo_title,seo_description,translation_group,published_at,event_starts_at,updated_at';
+ // Query the body for non-whitespace without returning full text to archive/sitemap readers.
+ const editorialBody={body:'match.[^[:space:]]'};
  const t='id,slug,locale,name,role_title,bio,status,sort_order';
  return {
   projects:()=>all('projects',p,{},publicProject),
@@ -45,10 +47,10 @@ export function createPublicSeoSource({url,key,fetcher=fetch}){
    const ids=[...new Set(projects.map(p=>p.id).filter(id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))];
    const result=[];for(let i=0;i<ids.length;i+=40){const batch=ids.slice(i,i+40);const rows=await list('project_translations',pt,{project_id:'in.('+batch.join(',')+')',order:'project_id.asc,locale.asc'},batch.length*3);result.push(...rows.filter(r=>batch.includes(r?.project_id)));}return result;
   },
-  editorial:async(kind,locale)=>(await list('editorial_entries',e,{kind:'eq.'+kind,locale:'eq.'+locale,order:'published_at.desc,slug.asc'},1000)).filter(r=>publicEditorial(r)&&r.kind===kind&&r.locale===locale),
-  article:async(kind,locale,slug)=>(await list('editorial_entries',e+',body',{kind:'eq.'+kind,locale:'eq.'+locale,slug:'eq.'+slug},1)).find(r=>publicEditorial(r)&&r.kind===kind&&r.locale===locale&&r.slug===slug&&text(r.body))??null,
-  translations:async(kind,group)=>group&&/^[0-9a-f-]{36}$/i.test(group)?(await list('editorial_entries',e,{kind:'eq.'+kind,translation_group:'eq.'+group},20)).filter(r=>publicEditorial(r)&&r.kind===kind&&r.translation_group===group):[],
-  editorialAll:()=>all('editorial_entries','id,kind,locale,slug,title,summary,status,published_at,event_starts_at',{},publicEditorial),
+  editorial:async(kind,locale)=>(await list('editorial_entries',e,{...editorialBody,kind:'eq.'+kind,locale:'eq.'+locale,order:'published_at.desc,slug.asc'},1000)).filter(r=>publicEditorial(r)&&r.kind===kind&&r.locale===locale),
+  article:async(kind,locale,slug)=>(await list('editorial_entries',e+',body',{...editorialBody,kind:'eq.'+kind,locale:'eq.'+locale,slug:'eq.'+slug},1)).find(r=>publicEditorial(r)&&r.kind===kind&&r.locale===locale&&r.slug===slug&&text(r.body))??null,
+  translations:async(kind,group)=>group&&/^[0-9a-f-]{36}$/i.test(group)?(await list('editorial_entries',e,{...editorialBody,kind:'eq.'+kind,translation_group:'eq.'+group},20)).filter(r=>publicEditorial(r)&&r.kind===kind&&r.translation_group===group):[],
+  editorialAll:()=>all('editorial_entries','id,kind,locale,slug,title,summary,status,published_at,event_starts_at',editorialBody,publicEditorial),
   team:async locale=>(await list('team_members',t,{locale:'eq.'+locale,order:'sort_order.asc,name.asc,slug.asc'},1000)).filter(r=>publicTeam(r)&&r.locale===locale),
   teamAll:()=>all('team_members','id,locale,name,role_title,status',{},publicTeam)
  };

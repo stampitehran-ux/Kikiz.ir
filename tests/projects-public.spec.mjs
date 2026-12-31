@@ -64,7 +64,7 @@ test('a 14th project follows actual dashboard draft, publish, unpublish and dele
   await expect(page.locator('.projects-index-row')).toHaveCount(0);
   await page.goto('/projects/qa-fourteenth-project');
   await expect(page.getByRole('heading',{name:'این پرونده پیدا نشد.'})).toBeVisible();
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   await page.goto('/admin/projects');
   await page.locator('.admin-project-item').filter({hasText:'QA project fourteen'}).click();
   await page.getByRole('button',{name:'انتشار',exact:true}).click();
@@ -77,7 +77,7 @@ test('a 14th project follows actual dashboard draft, publish, unpublish and dele
   await page.locator('.projects-index-row').click();
   await expect(page.locator('.project-detail-title-wrap h1')).toContainText('QA project fourteen');
   await expect(page.locator('.project-detail-story')).toContainText('Synthetic fixture for QA.');
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://kikiz.ir/projects/qa-fourteenth-project');
   await page.screenshot({path:testInfo.outputPath('real-project-detail.png'),fullPage:true});
   await page.goto('/');await expect(page.locator('.v8-project-card')).toHaveCount(1);
@@ -121,7 +121,7 @@ test('public project archive error is distinct from empty and review placeholder
   await page.goto('/projects');
   await expect(page.getByRole('alert')).toContainText('در حال حاضر پروژه‌ها در دسترس نیستند');
   await expect(page.locator('.projects-index-row')).toHaveCount(0);
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   await page.goto('/projects/huqqa-lounge');
   await expect(page.getByRole('heading',{name:'در حال حاضر دریافت پرونده ممکن نیست.'})).toBeVisible();
   await expect(page.locator('.project-detail-content')).toHaveCount(0);
