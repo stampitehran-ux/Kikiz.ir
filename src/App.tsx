@@ -195,22 +195,47 @@ function About() {
   return (
     <section id="about" className="about-section section-pad">
       <SectionLabel number="01" label="THE WAY WE SEE IT" fa="نگاه کیکیز" />
-      <div className="about-layout">
-        <div className="about-aside">
-          <span className="scribble-star">✳</span>
-          <p>THE WORK<br />IS NEVER JUST<br />THE WORK.</p>
-          <svg viewBox="0 0 170 40" aria-hidden="true"><path d="M4 23 C45 3 98 7 164 18" /></svg>
-        </div>
-        <div className="about-main">
-          <Reveal>
-            <h2 className="statement-title" dir="ltr">WE CARE <em>BEYOND</em><br />THE BRAND.</h2>
-          </Reveal>
-          <Reveal delay={0.12}>
+      <div className="about-editorial">
+        <aside className="about-editorial-margin" aria-label="یادداشت کیکیز">
+          <span className="about-margin-index">FIELD NOTE / 01</span>
+          <span className="about-margin-star">✳</span>
+          <p>THE SMALL<br />THINGS ARE<br />THE BIG THING.</p>
+          <svg viewBox="0 0 170 44" aria-hidden="true">
+            <path d="M5 25 C37 7 78 7 112 18 S151 29 166 14" />
+            <path d="M155 8 L167 14 L158 25" />
+          </svg>
+          <small>OBSERVED, NOT ASSUMED.</small>
+        </aside>
+
+        <div className="about-editorial-main">
+          <div className="about-editorial-heading">
+            <span className="about-editorial-kicker">A RESTAURANT IS NEVER JUST ONE THING.</span>
+            <h2 dir="rtl">از بیرون، یک برند.<br /><em>از نزدیک، هزار جزئیات.</em></h2>
+          </div>
+          <div className="about-editorial-lower">
             <p className="statement-copy" dir="rtl">برای ما، برند از لوگو و رنگ شروع نمی‌شود و به یک افتتاحیه هم ختم نمی‌شود. به آدم‌ها، تصمیم‌ها، عددها، تجربه‌ی مشتری و جزئیاتی فکر می‌کنیم که هر روز یک کسب‌وکار را سرپا نگه می‌دارند.</p>
-          </Reveal>
-          <div className="about-footnote">
-            <span>GOOD DESIGN SHOULD<br />MAKE GOOD BUSINESS.</span>
-            <span className="footnote-arrow">↙</span>
+            <div className="about-system-sketch" aria-label="ارتباط میان محصول، آدم‌ها، تجربه و عملکرد" role="img">
+              <svg viewBox="0 0 440 210" aria-hidden="true">
+                <path className="system-thread" d="M75 82 C125 24 181 27 221 82 S319 138 367 74" />
+                <path className="system-thread system-thread-two" d="M75 82 C112 143 164 160 221 112 S319 33 367 74" />
+                <path className="system-node" d="M48 77 C54 53 89 49 103 72 C117 96 91 119 68 108 C50 101 43 90 48 77Z" />
+                <path className="system-node" d="M190 78 C201 55 232 56 246 77 C258 99 235 123 213 114 C192 108 181 95 190 78Z" />
+                <path className="system-node" d="M337 69 C350 46 384 50 397 72 C407 91 390 112 366 108 C345 104 329 89 337 69Z" />
+                <circle className="system-dot" cx="76" cy="82" r="4" />
+                <circle className="system-dot" cx="220" cy="87" r="4" />
+                <circle className="system-dot" cx="368" cy="78" r="4" />
+                <path className="system-note-line" d="M78 127 C107 143 132 147 158 142 M281 45 C300 35 319 34 335 39" />
+                <text x="43" y="158">PRODUCT</text>
+                <text x="190" y="145">PEOPLE</text>
+                <text x="341" y="137">GUEST</text>
+                <text x="282" y="23">NUMBERS / FLOW / FEELING</text>
+              </svg>
+              <span className="about-sketch-caption">THE PARTS TALK TO EACH OTHER.</span>
+            </div>
+          </div>
+          <div className="about-editorial-foot">
+            <span>GOOD DESIGN SHOULD MAKE GOOD BUSINESS.</span>
+            <span className="about-footnote-arrow">↙</span>
           </div>
         </div>
       </div>
@@ -218,27 +243,99 @@ function About() {
   )
 }
 
+function ServiceSketch({ index }: { index: number }) {
+  const drawings = [
+    <><path d="M18 72 C39 35 61 34 82 48 C101 61 117 54 136 24" /><path d="M127 25 L138 22 L135 35" /><path d="M48 49 C51 35 68 32 77 44 C86 55 77 68 63 67 C51 66 44 59 48 49Z" /><path d="M94 61 L107 75 L121 61" /></>,
+    <><path d="M26 29 C60 17 111 22 133 37 C113 51 59 56 27 42 C39 32 62 29 87 32" /><path d="M46 81 C69 63 102 66 119 81 M61 94 C77 85 94 87 106 94" /><circle cx="119" cy="28" r="4" /></>,
+    <><path d="M24 28 L119 24 L125 102 L30 107 Z" /><path d="M36 42 C60 36 83 39 108 35 M37 55 C60 50 84 54 107 49 M38 72 C58 66 81 70 104 65" /><path d="M90 87 C103 80 114 83 120 93" /></>,
+    <><path d="M20 75 C42 27 67 22 86 47 S120 88 140 38" /><path d="M129 38 L142 31 L143 46" /><circle cx="27" cy="68" r="5" /><circle cx="85" cy="47" r="5" /><circle cx="137" cy="43" r="5" /><path d="M27 89 C58 108 98 108 129 88" /></>,
+    <><path d="M22 35 C47 17 62 57 82 40 S113 18 138 42" /><path d="M22 76 C48 58 67 91 88 72 S117 54 138 76" /><path d="M28 103 L28 88 M77 103 L77 88 M129 103 L129 88" /></>,
+    <><path d="M24 96 L24 55 L52 64 L78 36 L103 48 L137 20" /><path d="M128 19 L139 17 L137 29" /><path d="M22 107 L142 107" /><circle cx="52" cy="64" r="4" /><circle cx="78" cy="36" r="4" /><circle cx="103" cy="48" r="4" /></>,
+  ]
+  return (
+    <svg className="service-sketch" viewBox="0 0 160 125" aria-hidden="true">
+      <g>{drawings[index % drawings.length]}</g>
+    </svg>
+  )
+}
+
 function Services() {
   return (
     <section id="services" className="services-section section-pad">
       <SectionLabel number="02" label="WHAT WE DO" fa="حوزه‌های کار" />
-      <div className="services-intro">
-        <h2 dir="ltr">THOUGHTFUL<br /><span>BY DESIGN.</span></h2>
-        <p dir="rtl">مسئله‌ها همیشه از یک نقطه شروع نمی‌شوند. ما از همان‌جایی وارد می‌شویم که کسب‌وکار واقعاً به ما نیاز دارد.</p>
+      <div className="services-intro services-intro-human">
+        <div>
+          <span className="services-intro-note">NO TWO BUSINESSES NEED THE SAME START.</span>
+          <h2 dir="rtl">از همان‌جایی شروع می‌شویم<br /><em>که مسئله هست.</em></h2>
+        </div>
+        <p dir="rtl">همه‌ی این تخصص‌ها برای یک هدف کنار هم قرار می‌گیرند: پیدا کردن مسئله‌ی واقعی و ساختن راه‌حلی که در کار روزمره‌ی مجموعه جواب بدهد.</p>
       </div>
-      <div className="services-list">
+      <div className="services-list services-list-human">
         {services.map((service, index) => (
-          <Reveal key={service.n} delay={index * 0.035}>
-            <article className="service-row">
+          <Reveal key={service.n} delay={index * 0.025}>
+            <article className={'service-row service-row-' + service.n}>
               <span className="service-number">{service.n}</span>
-              <h3 dir="ltr">{service.title}</h3>
-              <p dir="rtl">{service.fa}</p>
-              <span className="service-arrow"><ArrowUpLeft size={19} /></span>
+              <div className="service-row-art"><ServiceSketch index={index} /></div>
+              <div className="service-row-copy">
+                <h3 dir="ltr">{service.title}</h3>
+                <p dir="rtl">{service.fa}</p>
+              </div>
+              <span className="service-row-note" dir="ltr">{['FIND THE RIGHT START', 'MAKE IT MEAN SOMETHING', 'MAKE THE PRODUCT WORK', 'STAY CLOSE TO THE GUEST', 'CARE FOR THE DAILY DETAILS', 'KEEP THE NUMBERS HONEST'][index]}</span>
+              <span className="service-arrow" aria-hidden="true"><ArrowUpLeft size={18} /></span>
             </article>
           </Reveal>
         ))}
       </div>
-      <a className="services-view-all" href="/services" dir="rtl">همه‌ی حوزه‌های همکاری را ببینید <ArrowUpLeft size={17} /></a>
+      <a className="services-view-all" href="/services" dir="rtl">جزئیات حوزه‌های همکاری را ببینید <ArrowUpLeft size={17} /></a>
+      <div className="services-margin-note">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
+    </section>
+  )
+}
+
+function Services({ index }: { index: number }) {
+  const drawings = [
+    <><path d="M18 72 C39 35 61 34 82 48 C101 61 117 54 136 24" /><path d="M127 25 L138 22 L135 35" /><path d="M48 49 C51 35 68 32 77 44 C86 55 77 68 63 67 C51 66 44 59 48 49Z" /><path d="M94 61 L107 75 L121 61" /></>,
+    <><path d="M26 29 C60 17 111 22 133 37 C113 51 59 56 27 42 C39 32 62 29 87 32" /><path d="M46 81 C69 63 102 66 119 81 M61 94 C77 85 94 87 106 94" /><circle cx="119" cy="28" r="4" /></>,
+    <><path d="M24 28 L119 24 L125 102 L30 107 Z" /><path d="M36 42 C60 36 83 39 108 35 M37 55 C60 50 84 54 107 49 M38 72 C58 66 81 70 104 65" /><path d="M90 87 C103 80 114 83 120 93" /></>,
+    <><path d="M20 75 C42 27 67 22 86 47 S120 88 140 38" /><path d="M129 38 L142 31 L143 46" /><circle cx="27" cy="68" r="5" /><circle cx="85" cy="47" r="5" /><circle cx="137" cy="43" r="5" /><path d="M27 89 C58 108 98 108 129 88" /></>,
+    <><path d="M22 35 C47 17 62 57 82 40 S113 18 138 42" /><path d="M22 76 C48 58 67 91 88 72 S117 54 138 76" /><path d="M28 103 L28 88 M77 103 L77 88 M129 103 L129 88" /></>,
+    <><path d="M24 96 L24 55 L52 64 L78 36 L103 48 L137 20" /><path d="M128 19 L139 17 L137 29" /><path d="M22 107 L142 107" /><circle cx="52" cy="64" r="4" /><circle cx="78" cy="36" r="4" /><circle cx="103" cy="48" r="4" /></>,
+  ]
+  return (
+    <svg className="service-sketch" viewBox="0 0 160 125" aria-hidden="true">
+      <g>{drawings[index % drawings.length]}</g>
+    </svg>
+  )
+}
+
+function Services() {
+  return (
+    <section id="services" className="services-section section-pad">
+      <SectionLabel number="02" label="WHAT WE DO" fa="حوزه‌های کار" />
+      <div className="services-intro services-intro-human">
+        <div>
+          <span className="services-intro-note">NO TWO BUSINESSES NEED THE SAME START.</span>
+          <h2 dir="rtl">از همان‌جایی شروع می‌شویم<br /><em>که مسئله هست.</em></h2>
+        </div>
+        <p dir="rtl">همه‌ی این تخصص‌ها برای یک هدف کنار هم قرار می‌گیرند: پیدا کردن مسئله‌ی واقعی و ساختن راه‌حلی که در کار روزمره‌ی مجموعه جواب بدهد.</p>
+      </div>
+      <div className="services-list services-list-human">
+        {services.map((service, index) => (
+          <Reveal key={service.n} delay={index * 0.025}>
+            <article className={'service-row service-row-' + service.n}>
+              <span className="service-number">{service.n}</span>
+              <div className="service-row-art"><ServiceSketch index={index} /></div>
+              <div className="service-row-copy">
+                <h3 dir="ltr">{service.title}</h3>
+                <p dir="rtl">{service.fa}</p>
+              </div>
+              <span className="service-row-note" dir="ltr">{['FIND THE RIGHT START', 'MAKE IT MEAN SOMETHING', 'MAKE THE PRODUCT WORK', 'STAY CLOSE TO THE GUEST', 'CARE FOR THE DAILY DETAILS', 'KEEP THE NUMBERS HONEST'][index]}</span>
+              <span className="service-arrow" aria-hidden="true"><ArrowUpLeft size={18} /></span>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <a className="services-view-all" href="/services" dir="rtl">جزئیات حوزه‌های همکاری را ببینید <ArrowUpLeft size={17} /></a>
       <div className="services-margin-note">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
     </section>
   )
@@ -248,24 +345,38 @@ function Projects() {
   return (
     <section id="projects" className="projects-section section-pad">
       <SectionLabel number="03" label="SELECTED WORK" fa="پروژه‌های منتخب" />
-      <div className="projects-heading">
-        <h2 dir="ltr">A FEW<br /><span>GOOD STORIES.</span></h2>
-        <p dir="rtl">هر پروژه مسئله‌ی خودش را دارد. روایت و جزئیات هرکدام را با اطلاعات و تصاویر تأییدشده منتشر می‌کنیم.</p>
+      <div className="projects-intro-human">
+        <div>
+          <span className="projects-note">WORK NOTES / A FEW OPEN FILES</span>
+          <h2 dir="rtl">هر پروژه،<br /><em>یک مسئله‌ی متفاوت.</em></h2>
+        </div>
+        <p dir="rtl">به‌جای وعده‌دادن با چند تصویر زیبا، درباره‌ی مسئله، تصمیم‌ها و نتیجه‌ی هر همکاری با جزئیات و اطلاعات تأییدشده حرف می‌زنیم.</p>
       </div>
-      <div className="project-list">
-        {projects.map((project, index) => (
-          <Reveal key={project.n} delay={index * 0.07}>
-            <article className="project-row">
-              <span className="project-number">{project.n}</span>
-              <div className="project-name-wrap">
-                <h3 dir="ltr">{project.name}</h3>
-                <span>{project.tag}</span>
-              </div>
-              <span className="project-status">CASE NOTES<br />IN PREPARATION</span>
-              <span className="project-arrow"><MoveUpRight size={20} /></span>
+      <div className="projects-board">
+        <article className="project-feature">
+          <div className="project-feature-top"><span>01 / CASE FILE</span><span>HOSPITALITY</span></div>
+          <div className="project-feature-main">
+            <div>
+              <h3 dir="ltr">Huqqa Lounge</h3>
+              <p dir="rtl">یک پروژه‌ی مهمان‌نوازی؛ روایت کامل خدمات، جزئیات اجرا و تصاویر پس از تأیید نهایی اینجا قرار می‌گیرد.</p>
+            </div>
+            <div className="project-feature-sketch" aria-hidden="true">
+              <svg viewBox="0 0 240 160"><path d="M25 35 C61 16 108 25 139 20 C177 14 210 31 216 55 L211 121 C174 140 72 133 29 119Z" /><path d="M44 50 C76 40 112 48 142 42 S187 50 195 62 M44 81 C85 74 120 82 153 77 S184 80 197 91 M47 108 C82 103 125 108 164 101" /><path d="M15 145 C55 151 82 141 104 132 M184 16 L212 7 L208 31" /><circle cx="49" cy="49" r="3" /><circle cx="192" cy="61" r="3" /></svg>
+              <span>SPACE / SERVICE / PEOPLE</span>
+            </div>
+          </div>
+          <div className="project-feature-bottom"><span>CASE NOTES IN PREPARATION</span><span>TEHRAN / IR</span></div>
+        </article>
+        <div className="project-small-list">
+          {projects.slice(1).map(project => (
+            <article className="project-small" key={project.n}>
+              <span className="project-small-number">{project.n} / {project.tag.toUpperCase()}</span>
+              <h3 dir="ltr">{project.name}</h3>
+              <span className="project-small-status">NOTES & VERIFIED IMAGES TO FOLLOW</span>
+              <svg viewBox="0 0 120 42" aria-hidden="true"><path d="M4 28 C31 4 55 37 82 17 S106 11 116 5" /><path d="M104 6 L117 4 L114 17" /></svg>
             </article>
-          </Reveal>
-        ))}
+          ))}
+        </div>
       </div>
       <p className="project-disclaimer" dir="rtl">تصاویر و شرح تفصیلی پروژه‌ها پس از انتخاب و تأیید نهایی اضافه خواهند شد.</p>
     </section>
@@ -276,7 +387,7 @@ function Process() {
   const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.78', 'end 0.3'] })
-  const line = useSpring(useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 65, damping: 22 })
+  const line = useSpring(useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 65, damping: 30 })
   const steps = [
     { n: '01', title: 'THINK', fa: 'اول گوش می‌دهیم، سؤال می‌پرسیم و مسئله‌ی واقعی را پیدا می‌کنیم.' },
     { n: '02', title: 'BUILD', fa: 'فکر را به تصمیم، طراحی، تجربه و سیستم قابل اجرا تبدیل می‌کنیم.' },
@@ -285,28 +396,39 @@ function Process() {
   return (
     <section ref={ref} className="process-section section-pad">
       <SectionLabel number="04" label="HOW WE MOVE" fa="روش کار" />
-      <div className="process-head">
-        <h2 dir="ltr">THINK.<br />BUILD.<br /><span>GROW.</span></h2>
-        <p dir="rtl">یک مسیر خطی و از پیش‌تعیین‌شده نداریم. اما هر همکاری باید از فهم درست شروع شود و به نتیجه‌ای قابل لمس برسد.</p>
+      <div className="process-editorial">
+        <div className="process-opening">
+          <span className="process-pencil-note">NO TWO BRIEFS START IN THE SAME PLACE.</span>
+          <h2 dir="rtl">اول خوب می‌فهمیم.<br /><em>بعد دست به کار می‌شویم.</em></h2>
+          <p dir="rtl">یک مسیر از پیش‌تعیین‌شده نداریم. اول گوش می‌دهیم، بعد تصمیم می‌گیریم کدام بخش باید تغییر کند و با چه ترتیبی.</p>
+        </div>
+        <div className="process-working-note">
+          <span>THE WORKING RULE</span>
+          <p>LISTEN FIRST.<br /><em>CHANGE WHAT MATTERS.</em></p>
+          <svg viewBox="0 0 170 62" aria-hidden="true"><path d="M5 43 C46 7 93 9 166 27" /><path d="M153 18 L167 27 L151 34" /></svg>
+        </div>
       </div>
       <div className="process-track" aria-hidden="true">
         <svg viewBox="0 0 1000 130" preserveAspectRatio="none">
           <path className="process-track-base" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" />
           <motion.path className="process-track-draw" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" style={{ pathLength: line }} />
+          <circle className="process-track-pin" cx="20" cy="88" r="5" />
+          <circle className="process-track-pin" cx="388" cy="71" r="5" />
+          <circle className="process-track-pin" cx="980" cy="34" r="5" />
         </svg>
       </div>
-      <div className="process-steps">
+      <div className="process-steps process-steps-human">
         {steps.map((step, index) => (
-          <Reveal key={step.n} delay={index * 0.12}>
-            <article className="process-step">
+          <Reveal key={step.n} delay={index * 0.08}>
+            <article className="process-step process-step-human">
               <span className="step-number">{step.n}</span>
               <h3 dir="ltr">{step.title}</h3>
               <p dir="rtl">{step.fa}</p>
+              <span className="step-margin-note">{['ASK / OBSERVE', 'MAKE / TEST', 'MEASURE / REFINE'][index]}</span>
             </article>
           </Reveal>
         ))}
       </div>
-      <span className="process-margin-note">A LITTLE LESS GUESSWORK.<br />A LOT MORE INTENTION.</span>
     </section>
   )
 }
@@ -315,17 +437,22 @@ function Thinks() {
   return (
     <section id="thinks" className="thinks-section section-pad">
       <SectionLabel number="05" label="KIKIZ THINKS" fa="فکرهایی فراتر از پروژه" />
-      <div className="thinks-layout">
-        <div>
-          <p className="thinks-kicker">AN OPEN NOTEBOOK FOR THE FOOD BUSINESS.</p>
-          <h2 dir="ltr">THINKING<br />IS PART OF<br /><em>THE WORK.</em></h2>
+      <div className="thinks-editorial">
+        <div className="thinks-editorial-opening">
+          <span className="thinks-kicker">NOTES FROM THE FOOD BUSINESS</span>
+          <h2 dir="rtl">چیزهایی که<br /><em>در کار واقعی</em><br />یاد می‌گیریم.</h2>
+          <p dir="rtl">همه‌چیز به یک پروژه ختم نمی‌شود. بعضی تجربه‌ها ارزش دارند نوشته شوند، بررسی شوند و دوباره به کار گرفته شوند.</p>
+          <span className="thinks-hand-note">READ. QUESTION. USE.</span>
         </div>
-        <div className="thinks-copy">
-          <p dir="rtl">اینجا درباره چرایی تصمیم‌ها، تغییرات بازار، تجربه‌ی مهمان و چیزهایی می‌نویسیم که آینده‌ی کسب‌وکارهای غذایی را شکل می‌دهند.</p>
-          <div className="thinking-pills">
-            {thinkingPillars.map((pillar, i) => <span key={pillar}><b>0{i + 1}</b>{pillar}</span>)}
-          </div>
-          <span className="coming-note">EDITORIAL SERIES / COMING INTO FOCUS</span>
+        <div className="thinks-editorial-index">
+          {thinkingPillars.map((pillar, i) => (
+            <article className={'thinks-topic thinks-topic-' + (i + 1)} key={pillar}>
+              <span>0{i + 1}</span>
+              <div><h3 dir="ltr">{pillar}</h3><p dir="rtl">{['زاویه‌ی دید کیکیز درباره‌ی تصمیم‌های مهم کسب‌وکار غذایی.', 'پشت‌صحنه‌ی چرایی انتخاب‌ها و راه‌حل‌ها.', 'ردیابی تغییرات بازار و رفتار مهمان.', 'ایده‌ها و ابزارهایی برای فکرکردن و تصمیم‌گرفتن.'][i]}</p></div>
+              <i aria-hidden="true">↗</i>
+            </article>
+          ))}
+          <span className="thinks-index-stamp">AN OPEN NOTEBOOK / 001</span>
         </div>
       </div>
       <div className="thinks-bottom-rule"><span>KIKIZ THINKS</span><span>IDEAS ARE MEANT TO BE USED.</span></div>
@@ -334,18 +461,22 @@ function Thinks() {
 }
 
 function Talent() {
+  const roles = ['Kitchen & Culinary', 'Service & FOH', 'Beverage & Bar', 'Management & Operations', 'Marketing & Creative', 'HR / Finance / Support']
   return (
-    <section id="talent" className="talent-section">
-      <div className="talent-scribble" aria-hidden="true">
-        <svg viewBox="0 0 420 240"><path d="M14 144 C53 67 141 24 231 42 C322 58 392 122 382 176 C372 231 268 230 177 209 C86 188 3 203 14 144Z" /></svg>
-        <span>PEOPLE MAKE<br />THE PLACE.</span>
-      </div>
-      <div className="talent-content">
+    <section id="talent" className="talent-section talent-section-human">
+      <div className="talent-human-intro">
         <span className="talent-eyebrow">KIKIZ TALENT NETWORK / 06</span>
-        <h2 dir="ltr">GOOD PEOPLE.<br /><em>GOOD HOSPITALITY.</em></h2>
-        <p dir="rtl">فرصت‌ها با آدم‌های درست ساخته می‌شوند. شبکه‌ی استعداد کیکیز برای معرفی و ارتباط حرفه‌ای با نیروهای حوزه‌ی رستوران و مهمان‌نوازی شکل گرفته است.</p>
+        <h2 dir="rtl">مهمان‌نوازی،<br /><em>با آدم‌ها معنا پیدا می‌کند.</em></h2>
+        <p dir="rtl">پشت هر تجربه‌ی خوب، آدم‌هایی هستند که کارشان را بلدند و به جزئیات اهمیت می‌دهند. شبکه‌ی استعداد کیکیز برای ارتباط حرفه‌ای با نیروهای حوزه‌ی رستوران و مهمان‌نوازی شکل گرفته است.</p>
         <a href="#contact" className="talent-link">آشنایی با شبکه استعداد <ArrowUpLeft size={17} /></a>
+      </div>
+      <div className="talent-roles-note">
+        <span className="talent-roles-heading">THE PEOPLE & DISCIPLINES WE CONNECT</span>
+        <div className="talent-role-list">
+          {roles.map((role, index) => <span key={role}><b>0{index + 1}</b>{role}</span>)}
+        </div>
         <small>برای متخصصان و جویندگان فرصت شغلی؛ ثبت‌نام به‌معنای تضمین استخدام نیست.</small>
+        <span className="talent-pencil-note" dir="rtl">آدم درست، می‌تواند حال‌وهوای یک مجموعه را عوض کند.</span>
       </div>
     </section>
   )
@@ -355,27 +486,45 @@ function Team() {
   return (
     <section id="team" className="team-section section-pad">
       <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
-      <div className="team-head">
-        <h2 dir="ltr">BUILT BY<br /><em>PEOPLE.</em></h2>
+      <div className="team-editorial-heading">
+        <span className="team-margin-note">A SMALL TEAM.<br />A CLOSE EYE.</span>
+        <h2 dir="rtl">کار را <em>آدم‌ها</em> می‌سازند.</h2>
         <p dir="rtl">کیکیـز حاصل همکاری آدم‌هایی است که به جزئیات اهمیت می‌دهند و کسب‌وکار را از نزدیک می‌شناسند.</p>
       </div>
-      <div className="founders-list">
-        <div className="founder-row"><span>01</span><strong>Ardalan Azimian</strong><small>FOUNDER</small><span className="founder-mark">↗</span></div>
-        <div className="founder-row"><span>02</span><strong>Erfan Momenzadeh</strong><small>CO-FOUNDER</small><span className="founder-mark">↗</span></div>
+      <div className="founders-list founders-list-human">
+        <div className="founder-row">
+          <span className="founder-index">01</span>
+          <div className="founder-name"><strong>Ardalan Azimian</strong><small>FOUNDER</small></div>
+          <span className="founder-hand">strategy / direction</span>
+          <span className="founder-mark">↗</span>
+        </div>
+        <div className="founder-row">
+          <span className="founder-index">02</span>
+          <div className="founder-name"><strong>Erfan Momenzadeh</strong><small>CO-FOUNDER</small></div>
+          <span className="founder-hand">building / execution</span>
+          <span className="founder-mark">↗</span>
+        </div>
       </div>
+      <p className="team-note" dir="rtl">معرفی کامل‌تر تیم و سوابق حرفه‌ای پس از تأیید متن و تصاویر هر فرد منتشر می‌شود.</p>
     </section>
   )
 }
 
 function Contact() {
   return (
-    <section id="contact" className="contact-section">
-      <div className="contact-topline"><span>08 / THE NEXT GOOD THING</span><span>LET'S MAKE IT MATTER.</span></div>
-      <div className="contact-main">
-        <p dir="rtl">یک ایده، یک چالش یا یک کسب‌وکار در حال رشد دارید؟</p>
-        <h2 dir="ltr">LET'S MAKE<br /><em>IT WORK.</em></h2>
-        <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">شروع گفتگو در اینستاگرام <ArrowUpLeft size={18} /></a>
-        <span className="contact-side-note">NO BIG PROMISES.<br />JUST GOOD WORK.</span>
+    <section id="contact" className="contact-section contact-section-human">
+      <div className="contact-topline"><span>08 / THE NEXT GOOD THING</span><span>A GOOD CONVERSATION IS A GOOD START.</span></div>
+      <div className="contact-conversation">
+        <div className="contact-conversation-main">
+          <p dir="rtl">لازم نیست از قبل جواب همه‌چیز را بدانید.</p>
+          <h2 dir="rtl">از یک گفت‌وگوی خوب<br /><em>شروع کنیم.</em></h2>
+          <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">شروع گفتگو در اینستاگرام <ArrowUpLeft size={18} /></a>
+        </div>
+        <aside className="contact-hand-note">
+          <span>NO FORMULA.<br />NO BIG PROMISES.</span>
+          <svg viewBox="0 0 220 100" aria-hidden="true"><path d="M8 57 C53 17 119 18 208 38" /><path d="M190 26 L210 38 L190 49" /><path d="M30 80 C76 90 127 89 169 79" /></svg>
+          <p dir="rtl">فقط یک مسئله‌ی واقعی<br />و فرصتی برای فکرکردن به آن.</p>
+        </aside>
       </div>
       <footer className="site-footer" dir="rtl">
         <a className="footer-brand" href="#home"><BrandSymbol /> KIKIZ</a>
