@@ -64,6 +64,18 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   expect(pageErrors).toEqual([]);
 });
 
+test('editorial section markers draw in as they enter the viewport', async ({ page }) => {
+  await page.goto('/');
+  const marker = page.locator('#services .section-label .label-rule');
+  await expect(marker).toBeAttached();
+  await marker.scrollIntoViewIfNeeded();
+  await expect.poll(async () => marker.evaluate(node => {
+    const transform = getComputedStyle(node).transform;
+    if (transform === 'none') return 1;
+    return new DOMMatrix(transform).a;
+  })).toBeGreaterThan(0.98);
+});
+
 test('Persian and English font families are loaded and applied', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
