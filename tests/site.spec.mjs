@@ -427,6 +427,12 @@ test('KIKIZ project dashboard exposes the editor and local-preview boundary', as
   await expect(page.getByText('پیش‌نویس در همین مرورگر ذخیره شد')).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('معرفی کوتاه')).toHaveValue('متن آزمایشی پرونده');
+  await page.getByRole('button', { name: 'افزودن پروژه' }).click();
+  await expect(page.locator('.admin-project-item')).toHaveCount(14);
+  await expect(page.locator('.admin-form-top h2')).toContainText('پروژه جدید');
+  await page.getByRole('button', { name: 'ذخیره پیش‌نویس' }).first().click();
+  await page.reload();
+  await expect(page.locator('.admin-project-item')).toHaveCount(14);
   await page.screenshot({ path: testInfo.outputPath('admin-projects-dashboard.png'), fullPage: true });
 });
 
