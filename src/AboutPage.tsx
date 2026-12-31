@@ -161,7 +161,7 @@ function CapabilitySketch({ kind }: { kind: string }) {
         whileHover={reduceMotion ? undefined : { rotate: kind === 'brand' ? 1.5 : -1.5, scale: 1.035 }}
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
       >
-        <g className="cap-sketch-pencil" style={{ opacity: reveal }}>
+        <g className="cap-sketch-pencil">
           {kind === 'concept' && <>
             <motion.path d="M22 88 C30 56 48 30 77 25 C107 19 139 40 143 69 C147 99 118 116 87 108 C55 100 39 80 49 57 C59 35 91 33 108 51 C120 64 115 79 103 85" style={pathStyle} />
             <motion.path d="M86 14 C111 4 141 11 158 29 M145 14 L160 30 L139 34" style={pathStyle} />
@@ -207,7 +207,7 @@ function CapabilitySketch({ kind }: { kind: string }) {
             <path d="M13 73 L18 69 M151 51 L160 48 M76 121 L82 124" className="cap-sketch-ticks" />
           </>}
         </g>
-        <g className="cap-sketch-margin" style={{ opacity: reveal }}>
+        <g className="cap-sketch-margin">
           <path d="M8 10 C12 8 15 8 19 9 M163 119 C168 118 171 116 174 112" />
           <circle cx="10" cy="119" r="1.7" />
           <circle cx="169" cy="12" r="1.7" />
