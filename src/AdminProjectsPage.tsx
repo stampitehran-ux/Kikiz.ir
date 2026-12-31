@@ -48,7 +48,7 @@ export default function AdminProjectsPage() {
       const saved = window.localStorage.getItem(storageKey)
       if (!saved) return initial
       const parsed = JSON.parse(saved) as ProjectRecord[]
-      return initial.map(item => parsed.find(record => record.slug === item.slug) ?? item)
+      return [...initial.map(item => parsed.find(record => record.slug === item.slug) ?? item), ...parsed.filter(record => !initial.some(item => item.slug === record.slug))]
     } catch { return initial }
   })
   const [activeSlug, setActiveSlug] = useState(directory[0][0])
@@ -67,6 +67,16 @@ export default function AdminProjectsPage() {
 
   function update<K extends keyof ProjectRecord>(key: K, value: ProjectRecord[K]) {
     setRecords(current => current.map(record => record.slug === activeSlug ? { ...record, [key]: value } : record))
+    setSaved(false)
+  }
+
+  function addProject() {
+    let index = 1
+    while (records.some(record => record.slug === 'new-project-' + index)) index += 1
+    const record = emptyRecord('new-project-' + index, 'پروژه جدید ' + index, 'دسته‌بندی نشده')
+    setRecords(current => [...current, record])
+    setActiveSlug(record.slug)
+    setQuery('')
     setSaved(false)
   }
 
@@ -110,7 +120,7 @@ export default function AdminProjectsPage() {
 
         <div className="admin-editor-layout">
           <aside className="admin-project-list">
-            <div className="admin-list-heading"><div><h2>فهرست پروژه‌ها</h2><span>{filtered.length} پرونده</span></div><button type="button" aria-label="افزودن پروژه" title="افزودن پروژه" onClick={() => { const next = records.find(record => !record.name.trim()); if (next) setActiveSlug(next.slug) }}><FilePlus2 size={16} /></button></div>
+            <div className="admin-list-heading"><div><h2>فهرست پروژه‌ها</h2><span>{filtered.length} پرونده</span></div><button type="button" aria-label="افزودن پروژه" title="افزودن پروژه" onClick={addProject}><FilePlus2 size={16} /></button></div>
             <label className="admin-search"><Search size={15} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="جست‌وجوی پروژه..." /></label>
             <div className="admin-list-items">
               {filtered.map((record, index) => <button type="button" key={record.slug} className={'admin-project-item ' + (activeSlug === record.slug ? 'selected' : '')} onClick={() => { setActiveSlug(record.slug); setSaved(false) }}>
