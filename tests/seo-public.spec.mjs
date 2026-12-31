@@ -41,3 +41,14 @@ test('localized About and Services publish self-canonical reciprocal alternative
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://kikiz.ir'+path);await expect(page.locator('link[hreflang]')).toHaveCount(5);await expect(page.locator('link[hreflang=fa]')).toHaveAttribute('href','https://kikiz.ir/'+kind);
  }
 });
+
+test('localized project UI original content remains explicit, canonical FA and noindex until genuine translation',async({page})=>{
+ const row={id:'qa-proj',slug:'en',name:'QA project',category:'Hospitality',status:'published',intro:'متن اصلی آزمایشی',challenge:'',approach:'',services:[],outcomes:[],sort_order:0,hero_media_path:null,gallery:[],quote:null,seo_title:'',seo_description:''};
+ await page.route('**/rest/v1/projects?*',r=>reply(r,new URL(r.request().url()).searchParams.get('slug')==='eq.not-found'?[]:[row]));
+ await page.goto('/en/projects');await expect(page.locator('html')).toHaveAttribute('lang','en');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://kikiz.ir/projects');
+ await expect(page.locator('.projects-index-row').first()).toHaveAttribute('href','/en/projects/en');
+ await page.locator('.projects-index-row').first().click();await expect(page.locator('.project-original-disclosure')).toContainText('Original case content');await expect(page.locator('.project-detail-story p')).toContainText(row.intro);
+ await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://kikiz.ir/projects/en');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');await expect(page.locator('link[hreflang]')).toHaveCount(0);
+ await page.goto('/projects/en');await expect(page.locator('html')).toHaveAttribute('lang','fa');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');
+ await page.goto('/zh/projects/not-found');await expect(page.getByRole('heading',{name:'未找到该案例档案。'})).toBeVisible();await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+});

@@ -122,6 +122,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/secure_submissions.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/traffic_aggregates.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/project_translations.sql
       - name: Verify concurrent submission rate reservations in disposable PostgreSQL
         run: |
           set -euo pipefail
@@ -142,3 +143,5 @@ jobs:
         run: node supabase/tests/submission-db-integration.mjs
       - name: Verify traffic handler with disposable PostgreSQL
         run: node supabase/tests/traffic-db-integration.mjs
+      - name: Verify translation revision invalidation across actual database transactions
+        run: node supabase/tests/project-translation-revision.mjs

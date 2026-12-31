@@ -18,7 +18,7 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 13 | Analytics and admin dashboard | Partial | Staged operational and opt-in aggregate events; search and valid conversion measurement, retention schedule and real activation pending |
 | 14 | AI insights with supported hypotheses | Not complete | No paid service changes without approval |
 | 15 | Technical/content SEO and discoverability | Partial | Staged canonical metadata, HTML-first adapter and published-only sitemap; actual host, Search Console, full locale/content/crawl QA pending |
-| 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Home, About, Services and editorial/people/forms localized; Projects UI and locale-specific CMS content remain |
+| 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Four-locale public UI incl Projects; locale-specific project model staged, manager workflow/public translated content and actual QA remain |
 | 17 | Light/Dark/System | Not complete | All routes deliberately art-directed |
 | 18 | Performance optimization | Partial | Build checked; budgets and measured Core Web Vitals still needed |
 | 19 | Security and accessibility QA | Partial | Per-stage RLS/keyboard checks; full audit/cross-device remain |
@@ -43,3 +43,5 @@ CI 205: [Commit 0768913](https://github.com/stampitehran-ux/Kikiz.ir/commit/0768
 CI 206: [Commit 6d0a7e2](https://github.com/stampitehran-ux/Kikiz.ir/commit/6d0a7e26759dd0882fa6faf0f322d16f5d27a5a7), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52969327795) green; 162 browser checks passed, six skips, 17 Node/actual candidate HTML checks, four builds and disposable DB regression. Staged SEO adapter, no actual hosting/search validation. Progress 50%.
 
 CI 207: [Commit f78e115](https://github.com/stampitehran-ux/Kikiz.ir/commit/f78e11581cb98d7e89516a7afa1ed002af013cd7), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52970811277) green; 168 browser passes, six skips, 17 Node/candidate HTML checks, four builds, disposable DB and Deno. Home localization implemented; core pages and project language model remain. Progress 50%.
+
+CI 209: [Corrective commit f17857f](https://github.com/stampitehran-ux/Kikiz.ir/commit/f17857f89bc6bf3bfe44cf96eed80521c8438d56), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52973745590) green; 174 browser passes, six skips, 17 server/candidate HTML checks, four builds, disposable database and Deno. CI 208 had one timing failure in a lazy-loaded About layout check; fixed readiness before the same assertions, no weakening. About and Services now CI-verified in four locales; progress 50%.

@@ -12,7 +12,7 @@ export default function TrafficConsent(){
  const cfg=trafficConfig(),section=trafficSection(window.location.pathname),blocked=trafficPrivacySignal()
  const [choice,setChoice]=useState(()=>cfg?trafficChoice(cfg.version):null)
  const [open,setOpen]=useState(false),sent=useRef(false)
- const segments=window.location.pathname.split('/'),raw=section==='home'||((section==='about'||section==='services')&&['fa','en','ar','zh'].includes(segments[1]))?segments[1]:segments[2],locale=(['fa','en','ar','zh'].includes(raw)&&section!=='project_detail'?raw:'fa') as Locale,t=copy[locale]
+ const segments=window.location.pathname.split('/'),raw=section==='home'||((section==='about'||section==='services'||section==='projects'||section==='project_detail')&&['fa','en','ar','zh'].includes(segments[1]))?segments[1]:segments[2],locale=(['fa','en','ar','zh'].includes(raw)&&(section!=='project_detail'||segments[2]==='projects')?raw:'fa') as Locale,t=copy[locale]
  useEffect(()=>{
   if(!cfg||!section||blocked||choice!=='yes')return
   // StrictMode remount effects should not double-count a single route load.

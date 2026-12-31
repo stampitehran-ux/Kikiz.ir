@@ -28,13 +28,13 @@ test('About and Services preserve original content/design in all four languages 
   }
  }
 });
-test('locale switching and home navigation resolve real localized core pages; projects fallback remains marked',async({page})=>{
+test('locale switching and home navigation resolve real localized core pages; projects navigation remains localized',async({page})=>{
  await page.route('**/rest/v1/**',r=>reply(r,[]));await page.goto('/en');
  await expect(page.locator('.services-view-all')).toHaveAttribute('href','/en/services');
  await page.locator('.services-view-all').click();await expect(page).toHaveURL(/\/en\/services$/);
  await page.locator('.home-language-rail a[lang=ar]').click();await expect(page).toHaveURL(/\/ar\/services$/);
  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'فتح القائمة'}).click();await expect(page.locator('#services-mobile-navigation a[href="/ar/about"]')).toBeVisible();
  await page.locator('#services-mobile-navigation a[href="/ar/about"]').click();await expect(page).toHaveURL(/\/ar\/about$/);
- await page.getByRole('button',{name:'فتح القائمة'}).click();await expect(page.locator('#about-mobile-navigation a[href="/projects"] .home-fa-badge')).toHaveText('FA');
+ await page.getByRole('button',{name:'فتح القائمة'}).click();await expect(page.locator('#about-mobile-navigation a[href="/ar/projects"]')).toBeVisible();
  await page.locator('.about-header .brand-lockup').click();await expect(page).toHaveURL(/\/ar$/);
 });

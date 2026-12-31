@@ -6,6 +6,7 @@ import { isProjectReviewPreview,usePublishedProjects } from './lib/project-publi
 import './v8-project-sequence.css'
 import {useHomeLocale} from './lib/HomeLocale'
 import type {HomeKey} from './lib/home-copy'
+import {projectPath} from './lib/locales'
 
 const cases = [
   {
@@ -113,13 +114,13 @@ function ProjectStackCard({ project, index,total,preview }: { project: typeof ca
             <span className="v8-project-kicker">PROJECT FILE / {project.number}</span>
             <h3 dir={preview?'ltr':'auto'}>{project.name}<i>.</i></h3>
             {!preview&&locale!=='fa'&&<small className="home-original-note">{t('originalContent')}</small>}<p dir={preview?dir:'auto'} lang={preview?locale:'und'}>{preview?t(('previewProject'+index) as HomeKey):project.note}</p>
-            <a href={'/projects/' + project.slug} hrefLang="fa" dir={dir}>{preview?t('projectPreviewLink'):t('projectRead')}{locale!=='fa'&&<small className="home-fa-badge" title={t('persianOnly')}>FA</small>} <ArrowUpLeft size={16} /></a>
+            <a href={projectPath(locale,project.slug)} hrefLang={locale} dir={dir}>{preview?t('projectPreviewLink'):t('projectRead')} <ArrowUpLeft size={16} /></a>
           </div>
           {preview?<div className="v8-project-drawing">
             <ProjectDrawing type={project.diagram} />
             <span>{project.caption}</span>
             <small>ILLUSTRATIVE STUDY / NOT A PROJECT PHOTOGRAPH</small>
-          </div>:<div className="v8-project-real-media">{project.photo?<ProjectMediaImage path={project.photo} alt={project.name}/>:<span>{t('noImage')}</span>}</div>}
+          </div>:<div className="v8-project-real-media">{project.photo?<ProjectMediaImage path={project.photo} alt={project.name} locale={locale}/>:<span>{t('noImage')}</span>}</div>}
         </div>
         <div className="v8-project-card-foot">
           <span>WE CARE ABOUT YOUR BUSINESS.</span>

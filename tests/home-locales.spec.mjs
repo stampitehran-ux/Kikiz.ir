@@ -14,7 +14,7 @@ test('all four home locales use correct content, direction, locale-specific link
   await expect(page.locator('.home-language-rail a[aria-current=page]')).toHaveAttribute('href',c.path);
   await expect(page.locator('.talent-link')).toHaveAttribute('href',c.talent);await expect(page.locator('.thinks-home-cta')).toHaveAttribute('href',c.thinks);await expect(page.locator('a.team-directory-link').first()).toHaveAttribute('href',c.team);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
-  if(c.locale!=='fa')await expect(page.locator('.projects-view-all .home-fa-badge')).toHaveText('FA');
+  await expect(page.locator('.projects-view-all')).toHaveAttribute('href',c.locale==='fa'?'/projects':'/'+c.locale+'/projects');
   if(c.locale==='en'||c.locale==='zh'){const text=await page.locator('.site-shell').innerText();expect(text).not.toMatch(/[\u0600-\u06ff]/)}
   for(const width of [320,390,768,1024,1440]){
    await page.setViewportSize({width,height:900});const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(size.s,c.locale+' '+width).toBeLessThanOrEqual(size.w);

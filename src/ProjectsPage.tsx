@@ -1,9 +1,13 @@
 import { ProjectMediaImage } from './lib/ProjectMedia'
 import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpLeft } from 'lucide-react'
-import { isProjectReviewPreview,usePublishedProjects,setProjectMeta } from './lib/project-public'
+import { isProjectReviewPreview,usePublishedProjects } from './lib/project-public'
 import { type PublicProjectSummary } from './lib/supabase'
 import './projects.css'
+import './project-locales.css'
+import {CoreHeader} from './lib/CoreLocale'
+import {useProjectLocale} from './lib/ProjectLocale'
+import {setSeo} from './lib/seo'
 
 const projects = [
   { n: '01', slug: 'huqqa-lounge', name: 'Huqqa Lounge', tag: 'HOSPITALITY', featured: true },
@@ -29,46 +33,21 @@ function BrandSymbol() {
   </svg>
 }
 
-function ProjectsHeader() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const links = [
-    ['خانه', '/'],
-    ['درباره ما', '/about'],
-    ['خدمات', '/services'],
-    ['KIKIZ THINKS', '/thinks'],
-    ['شبکه استعداد', '/talent'],
-    ['تماس', '/#contact'],
-  ]
-  return <header className="site-header projects-header" dir="rtl">
-    <a className="brand-lockup" href="/" aria-label="KIKIZ home" onClick={() => setMenuOpen(false)}><BrandSymbol /><span className="brand-name">KIKIZ</span></a>
-    <nav className="main-nav" aria-label="ناوبری اصلی">
-      <a className="is-current" href="/projects" aria-current="page">پروژه‌ها</a>
-      {links.slice(1).map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-    </nav>
-    <a className="header-contact" href="/#contact"><span>شروع گفتگو</span><ArrowUpLeft size={15} strokeWidth={1.7} /></a>
-    <div className="mobile-header-actions">
-      <a className="mobile-contact" href="/#contact" aria-label="شروع گفتگو"><ArrowUpLeft size={19} /></a>
-      <button className={menuOpen ? 'mobile-menu-button is-open' : 'mobile-menu-button'} type="button" aria-label={menuOpen ? 'بستن منو' : 'باز کردن منو'} aria-expanded={menuOpen} aria-controls="projects-mobile-navigation" onClick={() => setMenuOpen(value => !value)}><span /><span /></button>
-    </div>
-    {menuOpen && <nav id="projects-mobile-navigation" className="mobile-nav" aria-label="ناوبری موبایل">
-      <a href="/projects" aria-current="page" onClick={() => setMenuOpen(false)}><span>01</span>پروژه‌ها<ArrowUpLeft size={15} /></a>
-      {links.map(([label, href], index) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><span>0{index + 2}</span>{label}<ArrowUpLeft size={15} /></a>)}
-    </nav>}
-  </header>
-}
+function ProjectsHeader(){return <CoreHeader page="projects" brand={<BrandSymbol/>}/>}
 
 function ProjectsHero({count}:{count:number}) {
+  const {locale,dir,home,tr,path}=useProjectLocale()
   return <section className="projects-page-hero">
     <div className="projects-page-meta"><span><i /> SELECTED WORK / FIELD ARCHIVE</span><span dir="ltr">THE WORK, IN CONTEXT — 003</span></div>
     <div className="projects-page-hero-grid">
       <div className="projects-page-copy">
-        <p className="projects-page-kicker" dir="rtl">پروژه‌ها / پرونده‌هایی از کار واقعی</p>
+        <p className="projects-page-kicker" dir={dir}>{tr("پروژه‌ها / پرونده‌هایی از کار واقعی")}</p>
         <h1 dir="ltr"><span>WORK,</span><span className="projects-title-second">IN CONTEXT<span>.</span></span></h1>
-        <h2 dir="rtl">کار، در بستر واقعی خودش.</h2>
-        <p className="projects-page-description" dir="rtl">هر کسب‌وکار، مسئله و شرایط خودش را دارد. اینجا به‌جای نمایش چند تصویر بی‌توضیح، پرونده‌ی همکاری‌ها را با زمینه، تصمیم‌ها، دامنه‌ی کار و اطلاعات تأییدشده روایت می‌کنیم.</p>
-        <a href="#project-index" className="projects-page-scroll" dir="rtl">رفتن به فهرست پروژه‌ها <ArrowDownLeft size={16} /></a>
+        <h2 dir={dir}>{tr("کار، در بستر واقعی خودش.")}</h2>
+        <p className="projects-page-description" dir={dir}>{tr("هر کسب‌وکار، مسئله و شرایط خودش را دارد. اینجا به‌جای نمایش چند تصویر بی‌توضیح، پرونده‌ی همکاری‌ها را با زمینه، تصمیم‌ها، دامنه‌ی کار و اطلاعات تأییدشده روایت می‌کنیم.")}</p>
+        <a href="#project-index" className="projects-page-scroll" dir={dir}>{tr("رفتن به فهرست پروژه‌ها")} <ArrowDownLeft size={16} /></a>
       </div>
-      <div className="projects-page-study" role="img" aria-label="طرح دست‌کشیده‌ی یک پرونده‌ی پروژه و ارتباط بخش‌های آن">
+      <div className="projects-page-study" role="img" aria-label={tr("طرح دست‌کشیده‌ی یک پرونده‌ی پروژه و ارتباط بخش‌های آن")}>
         <span className="projects-study-index">WORK STUDY / K—04</span>
         <svg viewBox="0 0 520 430" fill="none" aria-hidden="true">
           <path className="project-study-paper" d="M58 54 C119 38 192 48 252 43 C332 39 402 50 456 72 L449 348 C386 368 324 357 256 367 C183 374 112 362 58 342Z" />
@@ -92,16 +71,17 @@ function ProjectsHero({count}:{count:number}) {
 }
 
 function FeaturedCase() {
+  const {locale,dir,home,tr,path}=useProjectLocale()
   return <section className="projects-featured-section">
-    <div className="projects-page-marker"><span>01 /</span><span>FEATURED CASE FILE</span><span dir="rtl">پرونده‌ی منتخب</span><i /></div>
+    <div className="projects-page-marker"><span>01 /</span><span>FEATURED CASE FILE</span><span dir={dir}>{tr("پرونده‌ی منتخب")}</span><i /></div>
     <div className="projects-featured-layout">
       <div className="projects-featured-heading">
         <span className="projects-featured-kicker">PROJECT FILE / 001</span>
         <h2 dir="ltr">Huqqa<br /><em>Lounge.</em></h2>
-        <p dir="rtl">قالب پرونده‌ی این پروژه آماده است. روایت، تصاویر و جزئیات همکاری بعداً از داشبورد وارد و منتشر می‌شوند.</p>
-        <span className="projects-file-status" dir="rtl"><i /> منتظر ثبت محتوا از داشبورد</span>
+        <p dir={dir}>{tr("قالب پرونده‌ی این پروژه آماده است. روایت، تصاویر و جزئیات همکاری بعداً از داشبورد وارد و منتشر می‌شوند.")}</p>
+        <span className="projects-file-status" dir={dir}><i /> {tr("منتظر ثبت محتوا از داشبورد")}</span>
       </div>
-      <div className="projects-featured-drawing" role="img" aria-label="نقشه‌ی شماتیک فضای مهمان‌نوازی و مسیر تجربه‌ی مهمان">
+      <div className="projects-featured-drawing" role="img" aria-label={tr("نقشه‌ی شماتیک فضای مهمان‌نوازی و مسیر تجربه‌ی مهمان")}>
         <svg viewBox="0 0 620 420" fill="none" aria-hidden="true">
           <path d="M66 54 C140 34 219 49 297 43 C390 36 482 55 548 82 L539 335 C464 359 389 348 305 360 C214 367 129 354 65 329Z" />
           <path d="M96 84 L514 90 L505 305 C425 328 373 317 302 330 C215 335 149 322 97 302Z" />
@@ -123,59 +103,65 @@ function FeaturedCase() {
 }
 
 function ProjectIndex({records,state,refresh}:{records:PublicProjectSummary[];state:'loading'|'ready'|'error';refresh:()=>void}) {
+  const {locale,dir,home,tr,path}=useProjectLocale()
   const actual=records.map((p,index)=>({n:String(index+1).padStart(2,'0'),slug:p.slug,name:p.name,tag:p.category,featured:index===0,published:true}))
   const preview=isProjectReviewPreview?projects.filter(p=>!records.some(r=>r.slug===p.slug)).map((p,index)=>({...p,n:String(actual.length+index+1).padStart(2,'0'),published:false})):[]
   const rows=[...actual,...preview]
   return <section id="project-index" className="projects-index-section">
-    <div className="projects-page-marker"><span>02 /</span><span>THE PROJECT INDEX</span><span dir="rtl">فهرست پروژه‌ها</span><i /></div>
+    <div className="projects-page-marker"><span>02 /</span><span>THE PROJECT INDEX</span><span dir={dir}>{tr("فهرست پروژه‌ها")}</span><i /></div>
     <div className="projects-index-intro">
-      <h2 dir="rtl">هر اسم،<br /><em>یک مسیر مستقل.</em></h2>
-      <p dir="rtl">این فهرست، نقطه‌ی شروع مرور تجربه‌هاست. پرونده‌ی هر پروژه با اطلاعات، تصاویر و جزئیاتی تکمیل می‌شود که برای انتشار بررسی و تأیید شده باشند.</p>
+      <h2 dir={dir}>{tr("هر اسم،")}<br /><em>{tr("یک مسیر مستقل.")}</em></h2>
+      <p dir={dir}>{tr("این فهرست، نقطه‌ی شروع مرور تجربه‌هاست. پرونده‌ی هر پروژه با اطلاعات، تصاویر و جزئیاتی تکمیل می‌شود که برای انتشار بررسی و تأیید شده باشند.")}</p>
     </div>
-    {!isProjectReviewPreview&&state!=='ready'&&<div className="projects-public-state" role={state==='error'?'alert':'status'}>{state==='loading'?'در حال دریافت پروژه‌ها…':<>در حال حاضر پروژه‌ها در دسترس نیستند. <button type="button" onClick={refresh}>تلاش دوباره</button></>}</div>}
-    {!isProjectReviewPreview&&state==='ready'&&rows.length===0&&<div className="projects-public-state" role="status">هنوز پرونده‌ای برای نمایش عمومی منتشر نشده است.</div>}
+    {!isProjectReviewPreview&&state!=='ready'&&<div className="projects-public-state" role={state==='error'?'alert':'status'}>{state==='loading'?tr('در حال دریافت پروژه‌ها…'):<>{tr("در حال حاضر پروژه‌ها در دسترس نیستند.")} <button type="button" onClick={refresh}>{tr("تلاش دوباره")}</button></>}</div>}
+    {!isProjectReviewPreview&&state==='ready'&&rows.length===0&&<div className="projects-public-state" role="status">{tr("هنوز پرونده‌ای برای نمایش عمومی منتشر نشده است.")}</div>}
     <div className="projects-index-list">
-      {rows.map(project => <a className={project.featured ? 'projects-index-row is-featured' : 'projects-index-row'} key={project.slug} href={`/projects/${project.slug}`} aria-label={`مشاهده ${project.published?'پرونده':'قالب پرونده'} ${project.name}`}>
+      {rows.map(project => <a className={project.featured ? 'projects-index-row is-featured' : 'projects-index-row'} key={project.slug} href={path(project.slug)} aria-label={tr(project.published?'مشاهده پرونده':'مشاهده قالب پرونده')+' '+project.name}>
         <span className="projects-index-number">{project.n}</span>
         <h3 dir="auto">{project.name}</h3>
         <span className="projects-index-tag">{project.tag}</span>
-        <span className="projects-index-status" dir="rtl">{project.published?'پرونده منتشرشده':'قالب پرونده آماده است'}</span>
+        <span className="projects-index-status" dir={dir}>{project.published?tr('پرونده منتشرشده'):tr('قالب پرونده آماده است')}{project.published&&locale!=='fa'&&<small className="home-original-note">{tr('متن اصلی CMS')}</small>}</span>
         <span className="projects-index-mark" aria-hidden="true">↗</span>
       </a>)}
     </div>
-    <p className="projects-index-footnote" dir="rtl">{isProjectReviewPreview?'این فهرست، همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد؛ قالب‌های پیش‌نمایش فقط برای بازبینی طراحی هستند.':'ترتیب و محتوای پرونده‌ها بر اساس انتشار در داشبورد کیکیز است.'}</p>
+    <p className="projects-index-footnote" dir={dir}>{isProjectReviewPreview?tr('این فهرست، همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد؛ قالب‌های پیش‌نمایش فقط برای بازبینی طراحی هستند.'):tr('ترتیب و محتوای پرونده‌ها بر اساس انتشار در داشبورد کیکیز است.')}</p>
   </section>
 }
 function PublishedFeaturedCase({project}:{project:PublicProjectSummary}){
+  const {locale,dir,home,tr,path}=useProjectLocale()
   return <section className="projects-featured-section">
-    <div className="projects-page-marker"><span>01 /</span><span>FEATURED CASE FILE</span><span dir="rtl">پرونده‌ی منتخب</span><i /></div>
+    <div className="projects-page-marker"><span>01 /</span><span>FEATURED CASE FILE</span><span dir={dir}>{tr("پرونده‌ی منتخب")}</span><i /></div>
     <div className="projects-featured-layout">
       <div className="projects-featured-heading"><span className="projects-featured-kicker">PROJECT FILE / 001</span>
-        <h2 dir="auto">{project.name}</h2><p dir="auto">{project.intro}</p>
-        <a className="projects-featured-link" href={'/projects/'+project.slug}>خواندن پرونده <ArrowUpLeft size={16}/></a>
+        <h2 dir="auto">{project.name}</h2>{locale!=='fa'&&<small className="home-original-note">{tr("متن اصلی CMS")}</small>}<p dir="auto" lang="und">{project.intro}</p>
+        <a className="projects-featured-link" href={path(project.slug)}>{tr("خواندن پرونده")} <ArrowUpLeft size={16}/></a>
       </div>
-      {project.hero_media_path?<div className="projects-featured-picture"><ProjectMediaImage path={project.hero_media_path} alt={project.name}/></div>:<div className="projects-public-state">تصویری برای این پرونده ثبت نشده است.</div>}
+      {project.hero_media_path?<div className="projects-featured-picture"><ProjectMediaImage path={project.hero_media_path} alt={project.name} locale={locale}/></div>:<div className="projects-public-state">{tr("تصویری برای این پرونده ثبت نشده است.")}</div>}
     </div>
   </section>
 }
 function ProjectsCTA() {
+  const {locale,dir,home,tr,path}=useProjectLocale()
   return <section className="projects-page-cta">
-    <div className="projects-page-marker"><span>03 /</span><span>YOUR PROJECT, NEXT</span><span dir="rtl">گفت‌وگو را شروع کنیم</span><i /></div>
+    <div className="projects-page-marker"><span>03 /</span><span>YOUR PROJECT, NEXT</span><span dir={dir}>{tr("گفت‌وگو را شروع کنیم")}</span><i /></div>
     <div className="projects-cta-layout">
-      <div><span className="projects-cta-note">EVERY GOOD PROJECT STARTS WITH A CONVERSATION.</span><h2 dir="rtl">پرونده‌ی بعدی،<br /><em>شاید برای شما باشد.</em></h2></div>
-      <div className="projects-cta-copy"><p dir="rtl">اگر در حال ساختن، بازتعریف یا رشد یک کسب‌وکار غذایی هستید، از مسئله‌ی واقعی شروع کنیم.</p><a href="/#contact" dir="rtl">شروع یک گفت‌وگوی تازه <ArrowUpLeft size={17} /></a></div>
+      <div><span className="projects-cta-note">EVERY GOOD PROJECT STARTS WITH A CONVERSATION.</span><h2 dir={dir}>{tr("پرونده‌ی بعدی،")}<br /><em>{tr("شاید برای شما باشد.")}</em></h2></div>
+      <div className="projects-cta-copy"><p dir={dir}>{tr("اگر در حال ساختن، بازتعریف یا رشد یک کسب‌وکار غذایی هستید، از مسئله‌ی واقعی شروع کنیم.")}</p><a href={home+'#contact'} dir={dir}>{tr("شروع یک گفت‌وگوی تازه")} <ArrowUpLeft size={17} /></a></div>
     </div>
-    <div className="projects-page-bottom"><a href="/" dir="ltr">KIKIZ ↗</a><span>WE CARE ABOUT YOUR BUSINESS.</span><a href="/#contact" dir="rtl">تماس با کیکیز</a></div>
+    <div className="projects-page-bottom"><a href={home} dir="ltr">KIKIZ ↗</a><span>WE CARE ABOUT YOUR BUSINESS.</span><a href={home+'#contact'} dir={dir}>{tr("تماس با کیکیز")}</a></div>
   </section>
 }
 
 export default function ProjectsPage() {
+  const {locale,dir,home,tr,path}=useProjectLocale()
   const {records,state,reload}=usePublishedProjects()
   const count=isProjectReviewPreview?records.length+projects.filter(p=>!records.some(r=>r.slug===p.slug)).length:records.length
   useEffect(()=>{
-    setProjectMeta('پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری','مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.','/projects',!isProjectReviewPreview&&state==='ready'&&records.length>0)
-  },[state,records.length])
-  return <main id="top" className="projects-page">
+    const title={fa:'پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری',en:'KIKIZ Projects | Case files',ar:'مشاريع كيكيز | ملفات التعاون',zh:'KIKIZ 项目 | 合作案例'}[locale]
+    const description={fa:'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.',en:'Explore KIKIZ case files. Original CMS content is explicitly marked until approved translations are available.',ar:'تصفّح ملفات مشاريع كيكيز. يُشار إلى المحتوى الأصلي حتى تتوفر الترجمات المعتمدة.',zh:'浏览 KIKIZ 项目档案。审核译文发布前，后台原始内容会明确标注。'}[locale]
+    setSeo({locale,title,description,path:'/projects',indexable:locale==='fa'&&!isProjectReviewPreview&&state==='ready'&&records.length>0})
+  },[locale,state,records.length])
+  return <main id="top" className="projects-page project-localized" lang={locale} dir={dir} data-locale={locale}>
     <ProjectsHeader />
     <ProjectsHero count={count}/>
     {records[0]?<PublishedFeaturedCase project={records[0]}/>:isProjectReviewPreview?<FeaturedCase/>:null}

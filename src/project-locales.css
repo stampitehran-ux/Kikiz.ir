@@ -1,0 +1,12 @@
+.project-localized[data-locale=en]{--persian:'Lato','Estedad Variable',sans-serif}
+.project-localized[data-locale=zh]{--persian:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+.project-localized[data-locale=ar]{--persian:'Estedad Variable',Tahoma,sans-serif}
+.project-localized[dir=ltr] :is(.projects-page-copy h2,.projects-page-description,.projects-index-intro h2,.projects-cta-layout h2,.projects-index-footnote,.project-detail-story p,.project-detail-empty-copy h2){text-align:left}
+.project-localized[dir=ltr] .projects-page-description{margin-inline:0 auto}
+.project-localized:not([data-locale=fa]) :is(.projects-page-copy h2,.projects-index-intro h2,.projects-cta-layout h2,.project-detail-empty-copy h2){font-size:clamp(29px,4vw,58px);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.project-localized:not([data-locale=fa]) :is(.projects-index-status,.projects-page-marker span){white-space:normal}
+.project-localized:not([data-locale=fa]) .main-nav{gap:clamp(7px,1.3vw,20px)}
+.project-localized[dir=ltr] .mobile-nav a svg{margin-left:auto;margin-right:0}
+.project-localized[dir=ltr] :is(.header-contact,.mobile-contact,.mobile-nav,.project-detail-back,.projects-featured-link,.project-detail-footer) .lucide-arrow-up-left{transform:scaleX(-1)}
+.project-original-disclosure{font:500 13px/1.8 var(--persian);color:var(--ink-soft);border-inline-start:2px solid var(--blue);padding:8px 12px;margin:12px 0 20px}
+@media(max-width:720px){.project-localized:not([data-locale=fa]) :is(.projects-page-copy h2,.projects-index-intro h2,.projects-cta-layout h2,.project-detail-empty-copy h2){font-size:clamp(27px,7vw,41px)}}
