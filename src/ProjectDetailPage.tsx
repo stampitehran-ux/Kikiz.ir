@@ -2,7 +2,19 @@ import { useEffect, useMemo } from 'react'
 import { ArrowUpLeft } from 'lucide-react'
 import './project-detail.css'
 
-type ProjectCaseStudy = {\n  eyebrow?: string\n  intro?: string\n  challenge?: string\n  approach?: string\n  services?: string[]\n  outcomes?: string[]\n  heroImage?: { src: string; alt: string }\n  gallery?: { src: string; alt: string; caption?: string }[]\n  quote?: { text: string; attribution: string; role?: string }\n}\n\nconst projectDirectory = [
+type ProjectCaseStudy = {
+  eyebrow?: string
+  intro?: string
+  challenge?: string
+  approach?: string
+  services?: string[]
+  outcomes?: string[]
+  heroImage?: { src: string; alt: string }
+  gallery?: { src: string; alt: string; caption?: string }[]
+  quote?: { text: string; attribution: string; role?: string }
+}
+
+const projectDirectory = [
   { slug: 'huqqa-lounge', name: 'Huqqa Lounge' },
   { slug: 'clap-farmanieh', name: 'Clap Farmanieh' },
   { slug: 'azulik', name: 'Azulik' },
@@ -20,7 +32,10 @@ type ProjectCaseStudy = {\n  eyebrow?: string\n  intro?: string\n  challenge?: s
 
 export default function ProjectDetailPage() {
   const slug = window.location.pathname.replace(/\/+$/, '').split('/').pop() || ''
-  const project = useMemo(() => projectDirectory.find(item => item.slug === slug), [slug])\n  // Deliberately empty until the dashboard-backed CMS is connected.\n  const caseStudy: ProjectCaseStudy = {}\n  const hasCaseStudyContent = Boolean(caseStudy.eyebrow || caseStudy.intro || caseStudy.challenge || caseStudy.approach || caseStudy.services?.length || caseStudy.outcomes?.length || caseStudy.heroImage || caseStudy.gallery?.length || caseStudy.quote)
+  const project = useMemo(() => projectDirectory.find(item => item.slug === slug), [slug])
+  // Deliberately empty until the dashboard-backed CMS is connected.
+  const caseStudy: ProjectCaseStudy = {}
+  const hasCaseStudyContent = Boolean(caseStudy.eyebrow || caseStudy.intro || caseStudy.challenge || caseStudy.approach || caseStudy.services?.length || caseStudy.outcomes?.length || caseStudy.heroImage || caseStudy.gallery?.length || caseStudy.quote)
 
   useEffect(() => {
     document.documentElement.lang = 'fa'
