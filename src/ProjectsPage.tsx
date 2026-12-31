@@ -3,19 +3,19 @@ import { ArrowDownLeft, ArrowUpLeft } from 'lucide-react'
 import './projects.css'
 
 const projects = [
-  { n: '01', name: 'Huqqa Lounge', tag: 'HOSPITALITY', featured: true },
-  { n: '02', name: 'Clap Farmanieh', tag: 'ASIAN RESTAURANT' },
-  { n: '03', name: 'Azulik', tag: 'MEXICAN RESTAURANT' },
-  { n: '04', name: 'Interney', tag: 'MEDITERRANEAN' },
-  { n: '05', name: 'Mayfair Niyavaran', tag: 'RESTAURANT' },
-  { n: '06', name: 'Tissa', tag: 'FOOD & HOSPITALITY' },
-  { n: '07', name: 'Tomo', tag: 'FOOD & HOSPITALITY' },
-  { n: '08', name: 'Neptune', tag: 'FOOD & HOSPITALITY' },
-  { n: '09', name: 'Violab', tag: 'FOOD & HOSPITALITY' },
-  { n: '10', name: 'Zouzou', tag: 'FOOD & HOSPITALITY' },
-  { n: '11', name: 'Indochine', tag: 'FOOD & HOSPITALITY' },
-  { n: '12', name: 'Munchi', tag: 'FOOD BRAND' },
-  { n: '13', name: 'Puffy Patty', tag: 'FOOD BRAND' },
+  { n: '01', slug: 'huqqa-lounge', name: 'Huqqa Lounge', tag: 'HOSPITALITY', featured: true },
+  { n: '02', slug: 'clap-farmanieh', name: 'Clap Farmanieh', tag: 'ASIAN RESTAURANT' },
+  { n: '03', slug: 'azulik', name: 'Azulik', tag: 'MEXICAN RESTAURANT' },
+  { n: '04', slug: 'interney', name: 'Interney', tag: 'MEDITERRANEAN' },
+  { n: '05', slug: 'mayfair-niyavaran', name: 'Mayfair Niyavaran', tag: 'RESTAURANT' },
+  { n: '06', slug: 'tissa', name: 'Tissa', tag: 'FOOD & HOSPITALITY' },
+  { n: '07', slug: 'tomo', name: 'Tomo', tag: 'FOOD & HOSPITALITY' },
+  { n: '08', slug: 'neptune', name: 'Neptune', tag: 'FOOD & HOSPITALITY' },
+  { n: '09', slug: 'violab', name: 'Violab', tag: 'FOOD & HOSPITALITY' },
+  { n: '10', slug: 'zouzou', name: 'Zouzou', tag: 'FOOD & HOSPITALITY' },
+  { n: '11', slug: 'indochine', name: 'Indochine', tag: 'FOOD & HOSPITALITY' },
+  { n: '12', slug: 'munchi', name: 'Munchi', tag: 'FOOD BRAND' },
+  { n: '13', slug: 'puffy-patty', name: 'Puffy Patty', tag: 'FOOD BRAND' },
 ]
 
 function BrandSymbol() {
@@ -133,13 +133,13 @@ function ProjectIndex() {
       <p dir="rtl">این فهرست، نقطه‌ی شروع مرور تجربه‌هاست. پرونده‌ی هر پروژه با اطلاعات، تصاویر و جزئیاتی تکمیل می‌شود که برای انتشار بررسی و تأیید شده باشند.</p>
     </div>
     <div className="projects-index-list">
-      {projects.map(project => <article className={project.featured ? 'projects-index-row is-featured' : 'projects-index-row'} key={project.n}>
+      {projects.map(project => <a className={project.featured ? 'projects-index-row is-featured' : 'projects-index-row'} key={project.n} href={`/projects/${project.slug}`} aria-label={`مشاهده قالب پرونده ${project.name}`}>
         <span className="projects-index-number">{project.n}</span>
         <h3 dir="ltr">{project.name}</h3>
         <span className="projects-index-tag">{project.tag}</span>
-        <span className="projects-index-status" dir="rtl">پرونده در حال آماده‌سازی</span>
+        <span className="projects-index-status" dir="rtl">قالب پرونده آماده است</span>
         <span className="projects-index-mark" aria-hidden="true">↗</span>
-      </article>)}
+      </a>)}
     </div>
     <p className="projects-index-footnote" dir="rtl">این فهرست، همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد؛ فقط نام‌هایی را نمایش می‌دهد که برای این مرحله انتخاب شده‌اند.</p>
   </section>
