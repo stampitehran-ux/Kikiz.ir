@@ -101,7 +101,7 @@ test('media cap is visible and the project editor fits phone-sized viewports',as
     const dim=await page.evaluate(()=>({view:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     expect(dim.scroll,width+' horizontal overflow').toBeLessThanOrEqual(dim.view);
   }
-  await expect(page.locator('.admin-media-warning')).toContainText('فایل‌ها فعلاً در مخزن عمومی هستند');
+  await expect(page.locator('.admin-media-warning')).toContainText('تا تأیید عملی دسترسی فایل در محیط مورد استفاده، تصاویر محرمانه اضافه نکنید');
   await expect(page.locator('.admin-media-count')).toContainText('0 از 3');
 });
 
