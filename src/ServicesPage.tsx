@@ -156,53 +156,114 @@ function ServicesHero() {
 }
 
 function ConnectedThinking() {
-  return <section className="services-connect services-pad">
-    <Marker n="01" en="A CONNECTED PRACTICE" fa="نگاه یکپارچه" />
-    <div className="services-connect-grid">
-      <aside className="services-connect-note"><span>✳</span><p>ONE GOOD DECISION<br />CAN CHANGE THE FLOW.</p><svg viewBox="0 0 170 38" aria-hidden="true"><path d="M4 23 C45 4 105 8 165 17" /></svg></aside>
-      <div className="services-connect-main">
-        <h2 dir="ltr">ONE DECISION<br /><em>NEVER</em> STAYS<br />IN ONE PLACE.</h2>
-        <p dir="rtl">قیمت یک آیتم منو فقط یک عدد نیست؛ بر انتخاب مهمان، حاشیه‌ی سود، خرید مواد و جریان کار آشپزخانه اثر می‌گذارد. آموزش تیم هم فقط یک جلسه نیست؛ روی سرعت، کیفیت سرویس و تجربه‌ی مشتری دیده می‌شود.</p>
-        <p dir="rtl">برای همین، خدمات کیکیز را جزیره‌های جدا از هم نمی‌بینیم. هر پروژه به ترکیب متفاوتی از تخصص‌ها نیاز دارد و دامنه‌ی کار را با توجه به مسئله‌ی واقعی همان مجموعه تعریف می‌کنیم.</p>
-        <div className="services-connect-foot"><span>THINK IN SYSTEMS. WORK IN DETAILS.</span><b>↙</b></div>
+  return (
+    <section className="services-connect services-pad">
+      <Marker n="01" en="A CONNECTED PRACTICE" fa="نگاه یکپارچه" />
+      <div className="services-connect-story">
+        <div className="services-connect-lead">
+          <span className="services-connect-kicker">A SMALL FIELD NOTE / 01</span>
+          <h2 dir="rtl">یک تغییر در منو،<br /><em>فقط به منو محدود نمی‌ماند.</em></h2>
+          <p dir="rtl">فرض کنید قیمت یک آیتم تغییر می‌کند. این تصمیم فقط روی عدد منو اثر نمی‌گذارد؛ روی انتخاب مهمان، خرید مواد، برنامه‌ی آشپزخانه و در نهایت حاشیه‌ی سود هم اثر می‌گذارد.</p>
+          <span className="services-connect-hand">FOLLOW THE RIPPLE. ↗</span>
+        </div>
+        <div className="services-impact-paper" aria-label="نمونه‌ی ارتباط یک تصمیم منو با دیگر بخش‌های کسب‌وکار" role="img">
+          <span className="impact-paper-label">ONE MENU DECISION / MANY CONSEQUENCES</span>
+          <div className="impact-root"><small>THE START</small><strong>قیمت یک آیتم</strong><span>MENU</span></div>
+          <svg viewBox="0 0 520 260" aria-hidden="true">
+            <path d="M115 112 C145 78 175 66 212 66 C260 66 278 111 315 111 S370 70 410 62" />
+            <path d="M115 112 C160 142 172 193 225 193 S276 151 315 151 S372 193 410 199" />
+            <path d="M410 62 L423 57 L418 72 M410 199 L424 203 L416 188" />
+            <path d="M208 65 C215 38 248 27 271 40 M225 193 C231 221 261 229 283 215" />
+            <circle cx="115" cy="112" r="5" /><circle cx="315" cy="111" r="5" /><circle cx="315" cy="151" r="5" />
+          </svg>
+          <div className="impact-branches">
+            <span>انتخاب مهمان<small>GUEST CHOICE</small></span>
+            <span>خرید و تأمین<small>PROCUREMENT</small></span>
+            <span>جریان آشپزخانه<small>KITCHEN FLOW</small></span>
+            <span>حاشیه‌ی سود<small>MARGIN</small></span>
+          </div>
+          <span className="impact-pencil-note" dir="rtl">هیچ تصمیمی تنها نمی‌ماند.</span>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )
+}
+
+function ServiceIllustration({ id }: { id: string }) {
+  const drawings: Record<string, React.ReactNode> = {
+    concept: <g><path d="M22 104 C44 67 72 35 108 42 S158 69 190 22" /><path d="M177 22 L193 18 L189 34" /><path d="M50 72 C55 53 80 50 91 65 C102 80 89 96 70 94 C54 92 45 84 50 72Z" /><path d="M107 42 C114 28 136 29 142 44 C148 59 135 69 121 63" /></g>,
+    brand: <g><path d="M30 37 C53 17 102 20 133 36 C105 52 63 55 31 44" /><path d="M40 89 C63 70 112 71 143 88 M52 103 C82 91 116 93 132 102" /><circle cx="170" cy="33" r="9" /><circle cx="170" cy="63" r="5" /><path d="M162 93 L178 91" /></g>,
+    menu: <g><path d="M34 22 C77 16 127 21 171 18 L178 124 C137 131 83 126 36 132Z" /><path d="M50 43 C83 36 125 40 158 35 M49 64 C82 58 122 61 158 57 M49 87 C72 82 110 86 149 79" /><path d="M135 100 C146 91 160 94 166 106" /><circle cx="56" cy="108" r="3" /></g>,
+    marketing: <g><path d="M19 93 C52 19 77 25 99 62 S151 107 190 29" /><path d="M178 30 L193 23 L191 40" /><circle cx="28" cy="81" r="5" /><circle cx="100" cy="62" r="5" /><circle cx="183" cy="39" r="5" /><path d="M36 116 C84 138 141 129 179 100" /></g>,
+    operations: <g><path d="M27 29 C56 10 69 61 99 39 S148 16 185 40" /><path d="M27 78 C57 59 69 110 99 88 S148 65 185 89" /><path d="M37 118 L37 100 M103 118 L103 100 M173 118 L173 100" /><path d="M20 20 L12 30 L24 33" /></g>,
+    performance: <g><path d="M26 112 L26 75 L62 85 L95 43 L131 58 L183 18" /><path d="M169 18 L187 15 L183 32" /><path d="M23 127 L188 127" /><circle cx="62" cy="85" r="5" /><circle cx="95" cy="43" r="5" /><circle cx="131" cy="58" r="5" /></g>,
+  }
+  return <svg className="services-field-drawing" viewBox="0 0 210 145" aria-hidden="true"><g>{drawings[id] || drawings.concept}</g></svg>
 }
 
 function ServiceIndex() {
-  return <section id="service-map" className="services-index services-pad">
-    <Marker n="02" en="WHERE WE GET INVOLVED" fa="حوزه‌های همکاری" />
-    <div className="services-index-heading">
-      <h2 dir="ltr">SIX PRACTICES.<br /><em>ONE POINT OF VIEW.</em></h2>
-      <p dir="rtl">هر حوزه یک تخصص مستقل است؛ اما ارزش واقعی زمانی شکل می‌گیرد که ارتباط آن با بقیه‌ی بخش‌های کسب‌وکار درست فهمیده شود.</p>
-    </div>
-    <nav className="services-quick-index" aria-label="فهرست حوزه‌های خدمات">
-      {services.map(item => <a key={item.id} href={'#' + item.id}><span>{item.n}</span>{item.en}<ArrowDownLeft size={14} /></a>)}
-    </nav>
-    <div className="services-detail-list">
-      {services.map(item => <article id={item.id} className="services-detail" key={item.id}>
-        <div className="services-detail-top"><span>{item.n} / KIKIZ PRACTICE</span><span>{item.note}</span></div>
-        <div className="services-detail-body">
-          <h3 dir="ltr">{item.en}</h3>
-          <div className="services-detail-copy"><p dir="rtl">{item.fa}</p><span>WHAT WE WORK ON</span><ul>{item.work.map(work => <li key={work} dir="rtl">{work}</li>)}</ul></div>
+  return (
+    <section id="service-map" className="services-index services-pad">
+      <Marker n="02" en="WHERE WE GET INVOLVED" fa="حوزه‌های همکاری" />
+      <div className="services-index-heading services-index-heading-human">
+        <div>
+          <span className="services-index-kicker">SIX PRACTICES / ONE CONNECTED VIEW</span>
+          <h2 dir="rtl">شش حوزه‌ی تخصصی.<br /><em>یک نگاه یکپارچه.</em></h2>
         </div>
-        <a className="services-detail-back" href="#service-map">بازگشت به فهرست <ArrowUpLeft size={13} /></a>
-      </article>)}
-    </div>
-    <p className="services-index-note" dir="rtl">این فهرست، نقشه‌ی توانمندی‌های ماست؛ نه یک پکیج ثابت. دامنه‌ی هر همکاری پس از شناخت مسئله و توافق دوطرفه مشخص می‌شود.</p>
-  </section>
+        <p dir="rtl">ممکن است از منو شروع کنیم، از هویت برند یا از یک مسئله‌ی عملیاتی. مهم این است که بدانیم هر تصمیم چه اثری بر بقیه‌ی مجموعه می‌گذارد.</p>
+      </div>
+      <nav className="services-quick-index services-quick-index-human" aria-label="فهرست حوزه‌های خدمات">
+        {services.map(item => <a key={item.id} href={'#' + item.id}><span>{item.n}</span>{item.en}<ArrowDownLeft size={13} /></a>)}
+      </nav>
+      <div className="services-detail-list services-detail-list-human">
+        {services.map(item => (
+          <article id={item.id} className="services-detail" key={item.id}>
+            <div className="services-detail-top"><span>{item.n} / KIKIZ PRACTICE</span><span>{item.note}</span></div>
+            <div className="services-detail-body">
+              <div className="services-detail-head">
+                <span className="services-detail-index">{item.n}</span>
+                <h3 dir="ltr">{item.en}</h3>
+              </div>
+              <div className="services-detail-copy">
+                <p dir="rtl">{item.fa}</p>
+                <span>WHAT WE WORK ON</span>
+                <ul>{item.work.map(work => <li key={work} dir="rtl">{work}</li>)}</ul>
+              </div>
+              <div className="services-detail-sketch">
+                <ServiceIllustration id={item.id} />
+                <span>{['FIND THE RIGHT QUESTION', 'GIVE THE BRAND A POINT OF VIEW', 'MAKE TASTE MEET THE NUMBERS', 'STAY CLOSE TO REAL PEOPLE', 'MAKE THE DAILY WORK FLOW', 'SEE WHAT THE NUMBERS SAY'][Number(item.n) - 1]}</span>
+              </div>
+            </div>
+            <a className="services-detail-back" href="#service-map">بازگشت به فهرست <ArrowUpLeft size={13} /></a>
+          </article>
+        ))}
+      </div>
+      <p className="services-index-note" dir="rtl">این فهرست، نقشه‌ی توانمندی‌های ماست؛ نه یک پکیج ثابت. دامنه‌ی هر همکاری پس از شناخت مسئله و توافق دوطرفه مشخص می‌شود.</p>
+    </section>
+  )
 }
 
 function BusinessStages() {
-  return <section className="services-stages services-pad">
-    <Marker n="03" en="WHEN TO BRING US IN" fa="در چه مرحله‌ای کنار شما هستیم" />
-    <div className="services-stages-heading"><h2 dir="ltr">RIGHT HELP.<br /><em>RIGHT MOMENT.</em></h2><p dir="rtl">لازم نیست از روز اول همه‌چیز آماده باشد. می‌توانیم از مرحله‌ای وارد شویم که بیشترین نیاز به شفافیت، تخصص یا همراهی اجرایی وجود دارد.</p></div>
-    <div className="services-stage-path" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M18 56 C137 18 204 80 324 53 S521 20 640 55 S836 78 982 35" /></svg></div>
-    <div className="services-stage-list">{stages.map(stage => <article key={stage.n}>
-      <span>{stage.n}</span><h3 dir="ltr">{stage.en}</h3><p dir="rtl">{stage.fa}</p>
-    </article>)}</div>
-  </section>
+  return (
+    <section className="services-stages services-pad">
+      <Marker n="03" en="WHEN TO BRING US IN" fa="در چه مرحله‌ای کنار شما هستیم" />
+      <div className="services-stages-heading services-stages-heading-human">
+        <h2 dir="rtl">هر مرحله،<br /><em>سؤال خودش را دارد.</em></h2>
+        <p dir="rtl">لازم نیست از روز اول همه‌چیز آماده باشد. می‌توانیم از مرحله‌ای وارد شویم که بیشترین نیاز به شفافیت، تخصص یا همراهی اجرایی وجود دارد.</p>
+      </div>
+      <div className="services-stage-map">
+        <svg viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M18 77 C135 17 207 104 335 67 S530 21 643 70 S839 103 982 36" />
+          <path d="M18 77 L29 69 M972 28 L984 36 L970 45" />
+        </svg>
+        <div className="services-stage-list services-stage-list-human">
+          {stages.map((stage, index) => <article key={stage.n}>
+            <span>{stage.n}</span><h3 dir="ltr">{stage.en}</h3><p dir="rtl">{stage.fa}</p>
+          </article>)}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 function WorkingMethod() {
@@ -210,17 +271,24 @@ function WorkingMethod() {
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.25'] })
   const route = useSpring(useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0, 1]), { stiffness: 62, damping: 22 })
-  return <section ref={ref} className="services-method services-pad">
-    <Marker n="04" en="HOW WE WORK" fa="روش همکاری" />
-    <div className="services-method-heading"><h2 dir="ltr">LESS GUESSWORK.<br /><em>MORE INTENTION.</em></h2><p dir="rtl">یک نسخه‌ی یکسان برای همه نداریم. اما هر همکاری باید با فهم دقیق مسئله آغاز شود و به کاری برسد که بتوان آن را در دنیای واقعی اجرا و ارزیابی کرد.</p></div>
-    <div className="services-method-drawing" aria-hidden="true"><svg viewBox="0 0 1000 110" preserveAspectRatio="none">
-      <path className="services-method-track" d="M17 76 C155 13 259 100 387 58 S630 15 756 66 S905 83 983 27" />
-      <motion.path className="services-method-draw" d="M17 76 C155 13 259 100 387 58 S630 15 756 66 S905 83 983 27" style={{ pathLength: route }} />
-    </svg></div>
-    <div className="services-method-list">{method.map(item => <article key={item.n}>
-      <span>{item.n}</span><h3 dir="ltr">{item.title}</h3><p dir="rtl">{item.fa}</p>
-    </article>)}</div>
-  </section>
+  return (
+    <section ref={ref} className="services-method services-pad">
+      <Marker n="04" en="HOW WE WORK" fa="روش همکاری" />
+      <div className="services-method-heading services-method-heading-human">
+        <div><span className="services-method-kicker">A PRACTICAL WAY FORWARD / NOT A FORMULA</span><h2 dir="rtl">کار را با نسخه‌ی آماده<br /><em>شروع نمی‌کنیم.</em></h2></div>
+        <p dir="rtl">هر همکاری با شناخت مسئله آغاز می‌شود. بعد اولویت‌ها را مشخص می‌کنیم، در کنار تیم راه‌حل را می‌سازیم و از اجرا یاد می‌گیریم.</p>
+      </div>
+      <div className="services-method-drawing" aria-hidden="true"><svg viewBox="0 0 1000 110" preserveAspectRatio="none">
+        <path className="services-method-track" d="M17 76 C155 13 259 100 387 58 S630 15 756 66 S905 83 983 27" />
+        <motion.path className="services-method-draw" d="M17 76 C155 13 259 100 387 58 S630 15 756 66 S905 83 983 27" style={{ pathLength: route }} />
+        <circle cx="17" cy="76" r="5" /><circle cx="387" cy="58" r="5" /><circle cx="756" cy="66" r="5" /><circle cx="983" cy="27" r="5" />
+      </svg></div>
+      <div className="services-method-list services-method-list-human">{method.map((item, index) => <article key={item.n}>
+        <span>{item.n}</span><h3 dir="ltr">{item.title}</h3><p dir="rtl">{item.fa}</p>
+        <small>{['LISTEN / OBSERVE', 'CHOOSE / PRIORITISE', 'MAKE / TEST', 'MEASURE / REFINE'][index]}</small>
+      </article>)}</div>
+    </section>
+  )
 }
 
 function ServicesContact() {
