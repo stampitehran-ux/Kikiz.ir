@@ -19,6 +19,11 @@ The public frontend provides the reusable case-study template and slug routes.
 - `/admin/projects` contains the first Persian RTL project-management interface.
 - The 13 current project records are seeded as empty drafts; editors can add further draft records in the preview UI.
 - Fields cover project name/category, intro, challenge, approach, services, outcomes, hero media URL, gallery URLs, and SEO title/description.
-- The preview supports search, record selection, editing, and local draft persistence in the current browser only.
-- This is a frontend interaction prototype, not a production CMS. It has no authentication, server persistence, shared user access, media upload pipeline, publish/unpublish endpoint, or public-site synchronization.
-- Before production use, replace browser-local persistence with authenticated API + PostgreSQL/Supabase repositories, server-side validation, media storage, roles, revisions, publication workflow, and audit logs. Public project pages must read only published server records.
+- `/admin/projects` now uses Supabase email/password authentication and requires the trusted JWT `app_metadata.role = kikiz_admin` claim.
+- Project drafts and publication state persist in `public.projects`; public case-study routes read only published records.
+- Project media uploads to the `project-media` Storage bucket with MIME and 10 MiB limits.
+- RLS protects project records and media writes; project edits are captured in `public.project_audit_log`.
+- Browser code uses only the Supabase publishable key. Never expose a service-role key.
+- First-admin creation and role assignment remain a manual trusted Supabase Dashboard bootstrap because the connected toolset does not expose Auth Admin invitations or app_metadata mutation. Disable public sign-ups after creating the first admin.
+- Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from `.env.example` in local/deployment environments.
+- Supabase project setup and admin bootstrap instructions: `docs/19_SUPABASE_CMS_SETUP.md`.
