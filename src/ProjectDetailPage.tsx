@@ -19,7 +19,7 @@ type ProjectCaseStudy = {\n  eyebrow?: string\n  intro?: string\n  challenge?: s
 ]
 
 export default function ProjectDetailPage() {
-  const slug = window.location.pathname.replace(/\\/+$/, '').split('/').pop() || ''
+  const slug = window.location.pathname.replace(/\/+$/, '').split('/').pop() || ''
   const project = useMemo(() => projectDirectory.find(item => item.slug === slug), [slug])\n  // Deliberately empty until the dashboard-backed CMS is connected.\n  const caseStudy: ProjectCaseStudy = {}\n  const hasCaseStudyContent = Boolean(caseStudy.eyebrow || caseStudy.intro || caseStudy.challenge || caseStudy.approach || caseStudy.services?.length || caseStudy.outcomes?.length || caseStudy.heroImage || caseStudy.gallery?.length || caseStudy.quote)
 
   useEffect(() => {
