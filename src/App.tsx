@@ -22,7 +22,7 @@ const projects = [
 const thinkingPillars = ['KIKIZ Perspective', 'The Why Behind', 'Trend Radar', 'Interactive Insights']
 
 export default function App() {
-  const currentPath = window.location.pathname.replace(/\\/+$/, '') || '/'
+  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
   const isAboutRoute = currentPath === '/about'
   const isServicesRoute = currentPath === '/services'
   const { scrollYProgress } = useScroll()
