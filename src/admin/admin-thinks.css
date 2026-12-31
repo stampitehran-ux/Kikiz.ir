@@ -1,0 +1,66 @@
+.admin-thinks{--editorial-ink:#1e2938;--editorial-blue:#1554a5;--editorial-rule:#e5e3dd}
+.thinks-admin-heading h1{font:700 clamp(29px,4vw,47px)/1.05 var(--english);text-align:right;letter-spacing:-.05em}
+.thinks-admin-heading h1 span{color:var(--editorial-blue)}
+.thinks-admin-heading p{font-size:13px;line-height:1.9}
+.thinks-admin-pillar-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--editorial-rule);margin-block:24px;padding:8px 0;gap:6px}
+.thinks-admin-pillar-strip button{display:grid;align-content:center;justify-items:start;gap:6px;padding:12px;min-height:96px;text-align:right;border:0;border-inline-end:1px solid var(--editorial-rule);background:none;color:#465367;font:500 13px var(--persian);cursor:pointer}
+.thinks-admin-pillar-strip button:last-child{border-inline-end:0}
+.thinks-admin-pillar-strip button:hover,.thinks-admin-pillar-strip button[aria-pressed=true]{background:#e8eef5;color:var(--editorial-blue)}
+.thinks-admin-pillar-strip button[aria-pressed=true]{box-shadow:inset 0 -2px var(--editorial-blue)}
+.thinks-admin-pillar-strip button b{font:600 13px/1.35 var(--english);text-align:left}
+.thinks-admin-pillar-strip button small{font-size:11px;line-height:1.8}
+.thinks-admin-pillar-strip button>span{font:500 10px var(--mono);color:#546d8e}
+.thinks-admin-pillar-strip button .thinks-pillar-number{color:var(--editorial-blue)}
+.thinks-admin .admin-heading-actions button,.thinks-admin .admin-form-actions button{min-height:44px;font-size:12px;height:auto;padding-block:10px}
+.thinks-editor-layout{grid-template-columns:minmax(205px,.38fr) minmax(0,1fr)}
+.thinks-filter-label{display:grid;gap:6px;padding:8px 12px;color:#465367;font-size:12px}
+.thinks-filter-label select,.thinks-editor-panel select{width:100%;min-height:44px;padding:10px;background:#fdfdfb;border:1px solid #d5d9de;color:var(--editorial-ink);font:400 13px var(--persian);border-radius:3px}
+.thinks-admin-list{max-height:520px;overflow:auto}
+.thinks-admin-item{min-height:64px}
+.thinks-admin-item .admin-project-name b{font:600 13px/1.6 var(--persian);text-align:right;overflow-wrap:anywhere}
+.thinks-admin-item .admin-project-name small{font-size:11px;color:#536273}
+.thinks-admin-item>i{flex:0 0 7px}
+.thinks-admin-item>i.archived{background:#8993a2}
+.thinks-admin-empty-list{font-size:12px;line-height:1.8;padding:12px;color:#536273}
+.thinks-editor-top h2{font:600 clamp(17px,2.4vw,23px)/1.6 var(--persian);text-align:right;overflow-wrap:anywhere}
+.thinks-editor-top{padding-block:14px}
+.thinks-editor-top .admin-draft-label{flex-shrink:0;font-size:12px;color:#82601b}
+.thinks-editor-top .admin-draft-label.is-published{color:#26714c}
+.thinks-editor-top .admin-draft-label.is-archived{color:#536273}
+.thinks-editor-top .admin-draft-label.is-archived i{background:#8993a2}
+.thinks-fields{min-width:0;padding:0;border:0;margin:0}
+.thinks-fields .admin-fields-grid label{font-size:12px;color:#465367}
+.thinks-fields .admin-fields-grid input,.thinks-fields .admin-fields-grid textarea{border-color:#d5d9de;font-size:14px;min-height:44px;line-height:1.9}
+.thinks-fields .admin-fields-grid input[dir=ltr],.thinks-fields .admin-fields-grid textarea[dir=ltr]{font:400 14px/1.7 var(--english)}
+.thinks-fields .admin-section-heading h3{font-size:15px}
+.thinks-fields .admin-section-heading p,.thinks-editor-top p{font-size:12px;color:#536273;line-height:1.8}
+.thinks-fields input:disabled,.thinks-fields select:disabled{background:#f0f0ec;color:#536273}
+.thinks-fields :is(input,textarea,select):focus-visible,.thinks-admin-pillar-strip button:focus-visible,.thinks-admin-item:focus-visible,.thinks-filter-label select:focus-visible{outline:2px solid var(--editorial-blue);outline-offset:2px}
+.thinks-translation-button{margin-top:15px;min-height:44px;font-size:12px}
+.thinks-translation-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#536273}
+.thinks-translation-links button{border:1px solid #d4ddea;background:#edf2f8;padding:8px 10px;min-height:44px;color:#1554a5;border-radius:4px;cursor:pointer}
+.thinks-translation-links button:disabled{color:#465367;background:#eeefeb;cursor:default}
+.thinks-editor-actions{flex-wrap:wrap;padding-block:14px}
+.thinks-editor-actions>span{font-size:12px;color:#536273}
+.thinks-editor-empty{padding:55px 20px;min-height:355px;display:grid;justify-items:center;align-content:center;text-align:center;gap:13px;color:var(--editorial-blue)}
+.thinks-editor-empty h2{margin:0;color:var(--editorial-ink);font-size:22px}
+.thinks-editor-empty p{margin:0;color:#536273;font-size:13px;line-height:1.9}
+.thinks-editor-empty button{margin-top:10px;height:44px;font-size:12px}
+.thinks-admin-footer{font-size:12px;line-height:1.9;color:#536273;border-block-start:1px solid var(--editorial-rule);padding-top:16px;margin-top:24px}
+.thinks-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1050px){
+  .thinks-admin-pillar-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .thinks-admin-pillar-strip button:last-child{border-inline-end:1px solid var(--editorial-rule)}
+}
+@media(max-width:760px){
+  .thinks-admin .thinks-admin-heading h1{font-size:38px}
+  .thinks-editor-layout{grid-template-columns:1fr}
+  .thinks-admin-pillar-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .thinks-admin-pillar-strip button{min-height:80px;padding:8px}
+  .thinks-admin-list{display:block;max-height:250px}
+  .thinks-editor-actions>div{grid-template-columns:1fr 1fr}
+  .thinks-editor-actions>div button{font-size:11px;padding-inline:5px}
+}
+@media(max-width:760px){
+  .thinks-admin-pillar-strip button:first-child{grid-column:1/-1;min-height:44px;display:flex;justify-content:space-between;align-items:center;border-inline-end:0}
+}

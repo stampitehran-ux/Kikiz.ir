@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, FilePlus2, ImagePlus, LayoutDashboard, LockKeyhole, LogOut, Save, Search, Settings2, Trash2, UploadCloud } from 'lucide-react'
-import { getProjects, ProjectRecord, readSession, removeProject, saveProject, signIn, signOut, uploadProjectImage, publicMediaUrl } from './lib/supabase'
-import './admin-projects.css'
+import { Check, FilePlus2, ImagePlus, Search, Settings2, Trash2, UploadCloud } from 'lucide-react'
+import { getProjects, ProjectRecord, removeProject, saveProject, uploadProjectImage, publicMediaUrl } from './lib/supabase'
+import { AdminLogin, AdminWorkspace, useAdminAccess } from './admin/AdminWorkspace'
 
 const emptyRecord = (sort_order: number): ProjectRecord => ({
   slug: '', name: '', category: '', status: 'draft', intro: '', challenge: '', approach: '',
@@ -11,13 +11,11 @@ const emptyRecord = (sort_order: number): ProjectRecord => ({
 const splitLines = (value: string) => value.split('\n').map(item => item.trim()).filter(Boolean)
 
 export default function AdminProjectsPage() {
-  const [user, setUser] = useState(readSession()?.user ?? null)
+  const { user, setUser, logout } = useAdminAccess('مدیریت پروژه‌ها')
   const [records, setRecords] = useState<ProjectRecord[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [activeNew, setActiveNew] = useState(false)
   const [query, setQuery] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -26,12 +24,6 @@ export default function AdminProjectsPage() {
   const active = activeNew ? records.find(item => item.id === '__new__') ?? emptyRecord(records.length * 10 + 10) : records.find(item => item.id === activeId) ?? records[0]
   const filtered = useMemo(() => records.filter(record => record.name.toLowerCase().includes(query.toLowerCase())), [records, query])
   const filledCount = records.filter(record => [record.intro, record.challenge, record.approach, record.hero_media_path, ...record.services, ...record.outcomes].some(Boolean)).length
-
-  useEffect(() => {
-    document.documentElement.lang = 'fa'
-    document.documentElement.dir = 'rtl'
-    document.title = 'مدیریت پروژه‌ها | KIKIZ Studio'
-  }, [])
 
   async function load() {
     setBusy(true); setError('')
@@ -97,35 +89,9 @@ export default function AdminProjectsPage() {
     finally { setBusy(false) }
   }
 
-  if (!user) return <main className="admin-projects admin-login-shell" dir="rtl">
-    <section className="admin-login-card">
-      <a className="admin-brand" href="/" dir="ltr"><span className="admin-brand-mark">K</span><span>KIKIZ <small>STUDIO</small></span></a>
-      <span className="admin-kicker">PRIVATE WORKSPACE / AUTHENTICATED ACCESS</span>
-      <h1>ورود به مدیریت کیکیز</h1>
-      <p>این بخش فقط برای اعضای مجاز تیم مدیریت در دسترس است.</p>
-      <form onSubmit={async event => { event.preventDefault(); setBusy(true); setError(''); try { const account = await signIn(email, password); setUser(account) } catch (e) { setError(e instanceof Error ? e.message : 'ورود ناموفق بود.') } finally { setBusy(false) } }}>
-        <label>ایمیل کاری<input type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} /></label>
-        <label>رمز عبور<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-        {error && <p className="admin-error">{error}</p>}
-        <button className="admin-primary-button" disabled={busy}>{busy ? 'در حال بررسی…' : 'ورود امن'} <ArrowRight size={15} /></button>
-      </form>
-      <span className="admin-login-foot"><LockKeyhole size={14} /> ثبت‌نام عمومی غیرفعال است؛ حساب مدیر باید از پنل امن Supabase ساخته و نقش مدیریتی دریافت کند.</span>
-    </section>
-  </main>
+  if (!user) return <AdminLogin onLogin={setUser} />
 
-  return <main className="admin-projects" dir="rtl">
-    <aside className="admin-sidebar">
-      <a className="admin-brand" href="/" dir="ltr"><span className="admin-brand-mark">K</span><span>KIKIZ <small>STUDIO</small></span></a>
-      <div className="admin-workspace"><span className="admin-workspace-dot" /> فضای مدیریت کیکیز <ChevronDown size={14} /></div>
-      <span className="admin-nav-label">مدیریت محتوا</span>
-      <span className="admin-nav-item is-muted"><LayoutDashboard size={17} /> نمای کلی</span>
-      <a className="admin-nav-item active" href="/admin/projects"><FilePlus2 size={17} /> پروژه‌ها <span>{records.length}</span></a>
-      <span className="admin-nav-item is-muted"><ImagePlus size={17} /> کتابخانه رسانه</span>
-      <a className="admin-nav-item" href="#settings" onClick={event => { event.preventDefault(); setShowSettings(value => !value) }}><Settings2 size={17} /> تنظیمات محتوا</a>
-      <div className="admin-sidebar-bottom"><LockKeyhole size={15} /><span>{user.email}<br /><b>دسترسی احراز هویت‌شده</b></span></div>
-    </aside>
-    <section className="admin-main">
-      <header className="admin-topbar"><div><span className="admin-breadcrumb">محتوا /</span> پروژه‌ها</div><div className="admin-topbar-right"><span className="admin-mode"><i /> اتصال زنده</span><a href="/projects">مشاهده سایت <ArrowRight size={14} /></a><button type="button" className="admin-signout" onClick={() => { signOut(); setUser(null) }}><LogOut size={14} /> خروج</button></div></header>
+  return <AdminWorkspace section="projects" user={user} onLogout={logout} count={records.length} onSettings={() => setShowSettings(value => !value)}>
       <div className="admin-content">
         <div className="admin-heading"><div><span className="admin-kicker">CONTENT WORKSPACE / 01</span><h1>پروژه‌ها</h1><p>پرونده‌ها مستقیماً در دیتابیس ذخیره می‌شوند و فقط با انتشار مدیر در سایت نمایش داده می‌شوند.</p></div><div className="admin-heading-actions"><button className="admin-secondary-button" type="button" onClick={() => setShowSettings(value => !value)}><Settings2 size={15} /> تنظیمات</button><button className="admin-primary-button" type="button" onClick={newProject}><FilePlus2 size={15} /> پروژه جدید</button></div></div>
         <div className="admin-notice"><span className="admin-notice-mark">i</span><p><b>اتصال زنده به Supabase فعال است.</b> ذخیره‌سازی، وضعیت انتشار و آپلود رسانه با سطح دسترسی مدیر انجام می‌شود.</p><span className="admin-notice-code" dir="ltr">LIVE DATABASE</span></div>
@@ -147,6 +113,5 @@ export default function AdminProjectsPage() {
         </div>
         {showSettings&&<div className="admin-settings-panel"><b>تنظیمات انتشار و دسترسی</b><p>دسترسی مدیر از طریق نقش امن Supabase کنترل می‌شود. ثبت‌نام عمومی در رابط مدیریت وجود ندارد.</p></div>}
       </div>
-    </section>
-  </main>
+  </AdminWorkspace>
 }

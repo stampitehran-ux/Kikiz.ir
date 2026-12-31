@@ -12,3 +12,4 @@ Each milestone: inspect, implement, test, commit, verify CI, document blockers. 
 - Phase 1 audit complete; public project-access regression fixed in a staged migration (not applied to hosted Supabase). Role tests added.
 - Phase 2 started: editorial schema and RLS/audit contract staged; next increment is central admin navigation + THINKS editor and public reader, followed by media and news/event workflows.
 - Production remains untouched. CI and live integration are distinct gates; green browser mocks are not proof of actual publish behaviour.
+- Central admin shell and THINKS editor implemented on the review branch; public editorial routes, media and live safe integration remain open. See PROJECT_HANDOVER.md for actual validation evidence.

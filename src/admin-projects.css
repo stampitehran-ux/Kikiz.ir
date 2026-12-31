@@ -62,3 +62,17 @@
 .admin-form-actions>div button{white-space:nowrap}
 .admin-empty{padding:50px 20px;text-align:center;color:#8b9399;font-size:11px}
 @media(max-width:760px){.admin-login-card{padding:26px 20px}.admin-media-upload{grid-template-columns:1fr}.admin-form-actions>div{width:100%;display:grid;grid-template-columns:1fr 1fr}.admin-form-actions>div button{width:100%}.admin-topbar-right{gap:10px}.admin-signout{font-size:9px}}
+
+/* Shared CMS navigation is visible on mobile, without a hidden side menu. */
+.admin-module-nav{display:grid;gap:4px;}
+.admin-module-nav .admin-nav-item{font-size:12px;min-height:44px}
+.admin-nav-button{width:100%;border:0;background:transparent;text-align:right;font-family:inherit;cursor:pointer}
+.admin-module-nav a:focus-visible,.admin-primary-button:focus-visible,.admin-secondary-button:focus-visible,.admin-signout:focus-visible{outline:2px solid #1554a5;outline-offset:3px}
+.admin-primary-button:disabled,.admin-secondary-button:disabled{opacity:.55;cursor:not-allowed}
+.admin-topbar-right{flex-shrink:0}
+@media(max-width:760px){
+  .admin-module-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .admin-sidebar .admin-module-nav .admin-nav-item{display:flex;flex:1;justify-content:center;min-height:44px}
+  .admin-topbar{gap:8px;font-size:10px}
+  .admin-topbar-right{gap:10px}
+}

@@ -12,3 +12,10 @@ The existing React/Vite frontend and Supabase project are retained. The staged m
 
 ## Next implementation
 Reuse existing session validation for central navigation and admin THINKS editor; do not make a parallel auth store. Add clear loading/error/empty states, explicit publication controls, keyboard/mobile design and regression tests including real data access safeguards. After approval of a safe test target, apply staged migrations and test actual APIs before release. 
+
+## Initial editor
+- /admin/thinks uses AdminWorkspace and AdminLogin; /admin aliases /admin/projects. The same browser session supports both modules. Navigation is visible on mobile.
+- Search/filter by pillar and status, create a draft, add a linked locale variant without copying untranslated text, edit/explicit publish, unpublish to draft, archive, and confirmed deletion.
+- Editor sends only content fields to REST and leaves timestamps to database triggers. Updates/deletes include the last saved updated_at; empty return is a conflict/error, not success.
+- Role tests on isolated PostgreSQL passed at CI run 189. New browser coverage uses mocked API responses; hosted migration/real sign-in are still separate release gates.
+- Public page readers, rich interactive content, media and News & Events UI are the next milestones.

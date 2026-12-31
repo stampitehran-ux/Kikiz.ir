@@ -1,3 +1,5 @@
+import type { EditorialEntry, EditorialKind, EditorialLocale } from './editorial'
+
 export type ProjectStatus = 'draft' | 'published' | 'archived'
 
 export type ProjectRecord = {
@@ -22,7 +24,7 @@ export type ProjectRecord = {
   published_at?: string | null
 }
 
-type AuthUser = { id: string; email?: string; app_metadata?: Record<string, unknown> }
+export type AuthUser = { id: string; email?: string; app_metadata?: Record<string, unknown> }
 type AuthSession = { access_token: string; refresh_token: string; expires_at: number; user: AuthUser }
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
@@ -35,7 +37,11 @@ function config() {
 export function readSession(): AuthSession | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
-    return raw ? JSON.parse(raw) as AuthSession : null
+    if (!raw) return null
+    const session = JSON.parse(raw) as AuthSession
+    return session?.user?.app_metadata?.role === 'kikiz_admin' &&
+      typeof session.access_token === 'string' && typeof session.refresh_token === 'string' &&
+      Number.isFinite(session.expires_at) ? session : null
   } catch { return null }
 }
 function storeSession(session: AuthSession | null) {
@@ -57,6 +63,7 @@ async function currentAccessToken() {
   if (session.expires_at > Math.floor(Date.now() / 1000) + 60) return session.access_token
   try {
     const data = await authFetch('token?grant_type=refresh_token', { refresh_token: session.refresh_token })
+    if (data.user?.app_metadata?.role !== 'kikiz_admin') { storeSession(null); return null }
     storeSession({ ...data, expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600) })
     return data.access_token as string
   } catch {
@@ -135,4 +142,47 @@ export function publicMediaUrl(path: string | null) {
   if (!path) return ''
   const { url } = config()
   return url + '/storage/v1/object/public/project-media/' + path.split('/').map(encodeURIComponent).join('/')
+}
+
+
+// All editorial writes use the same verified admin session and explicit fields.
+// The database, not the browser, sets lifecycle timestamps and enforces RLS.
+export async function listAdminEditorial(kind: EditorialKind): Promise<EditorialEntry[]> {
+  const query = new URLSearchParams({select:'*',kind:'eq.'+kind,order:'updated_at.desc'})
+  return request('/rest/v1/editorial_entries?'+query.toString(),{},true) as Promise<EditorialEntry[]>
+}
+export async function saveEditorialEntry(entry: EditorialEntry): Promise<EditorialEntry> {
+  const { id, translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at, updated_at } = entry
+  const payload = { translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at }
+  const filters = new URLSearchParams({kind:'eq.'+kind})
+  if (id) {
+    filters.set('id','eq.'+id)
+    if (updated_at) filters.set('updated_at','eq.'+updated_at)
+  }
+  const rows = await request('/rest/v1/editorial_entries'+(id?'?'+filters.toString():''), {
+    method:id?'PATCH':'POST',
+    headers:{Prefer:'return=representation'},
+    body:JSON.stringify(payload),
+  },true) as EditorialEntry[]
+  if (!rows?.[0]) throw new Error('محتوا ذخیره نشد. شاید نسخه جدیدتری وجود دارد؛ فهرست را دوباره بارگیری کنید.')
+  return rows[0]
+}
+export async function deleteEditorialEntry(entry: EditorialEntry): Promise<void> {
+  if (!entry.id) throw new Error('این نوشته هنوز ذخیره نشده است.')
+  const filters = new URLSearchParams({id:'eq.'+entry.id,kind:'eq.'+entry.kind})
+  if (entry.updated_at) filters.set('updated_at','eq.'+entry.updated_at)
+  const rows = await request('/rest/v1/editorial_entries?'+filters.toString(),{
+    method:'DELETE',headers:{Prefer:'return=representation'}
+  },true) as EditorialEntry[]
+  if (!rows?.[0]) throw new Error('نوشته حذف نشد. فهرست را دوباره بارگیری کنید.')
+}
+export async function listPublishedEditorial(kind: EditorialKind, locale: EditorialLocale): Promise<EditorialEntry[]> {
+  const params = new URLSearchParams({select:'*',kind:'eq.'+kind,locale:'eq.'+locale,status:'eq.published',order:'published_at.desc'})
+  return request('/rest/v1/editorial_entries?'+params.toString()) as Promise<EditorialEntry[]>
+}
+export async function getPublishedEditorial(kind: EditorialKind, locale: EditorialLocale, slug: string): Promise<EditorialEntry | null> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null
+  const params = new URLSearchParams({select:'*',kind:'eq.'+kind,locale:'eq.'+locale,slug:'eq.'+slug,status:'eq.published',limit:'1'})
+  const rows = await request('/rest/v1/editorial_entries?'+params.toString()) as EditorialEntry[]
+  return rows[0] ?? null
 }

@@ -6,6 +6,7 @@ import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
 import AdminProjectsPage from './AdminProjectsPage'
+import AdminThinksPage from './admin/AdminThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
 import './styles.css'
 
@@ -32,7 +33,8 @@ export default function App() {
   const isServicesRoute = currentPath === '/services'
   const isProjectsRoute = currentPath === '/projects'
   const isProjectDetailRoute = currentPath.startsWith('/projects/') && currentPath.split('/').filter(Boolean).length === 2
-  const isAdminProjectsRoute = currentPath === '/admin/projects'
+  const isAdminProjectsRoute = currentPath === '/admin/projects' || currentPath === '/admin'
+  const isAdminThinksRoute = currentPath === '/admin/thinks'
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
@@ -41,6 +43,7 @@ export default function App() {
   if (isProjectsRoute) return <ProjectsPage />
   if (isProjectDetailRoute) return <ProjectDetailPage />
   if (isAdminProjectsRoute) return <AdminProjectsPage />
+  if (isAdminThinksRoute) return <AdminThinksPage />
 
   return (
     <main className="site-shell">

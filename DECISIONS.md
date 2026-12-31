@@ -10,3 +10,4 @@
 - Persian RTL first; EN/AR/ZH and three theme modes required.
 - Existing Supabase admin role uses app_metadata, not user-editable metadata. Verify RLS and migration state before changes.
 - Editorial CMS uses one normalized lifecycle model with separate kind and THINKS pillar; locale variants have their own publication status. Use plain text body until a safe rich/interactive block model is implemented. No fake content. Public read policies must not call authenticated-only helpers for anonymous traffic. Test database roles with disposable fixtures rather than touching hosted records.
+- Central admin pages share the existing Supabase session and navigation; no parallel auth store. THINKS entries are plain-text, locale-specific, linked by translation_group; no fabricated content or automatic publication. Slug and locale are immutable in the initial editor after first save, with optimistic concurrency on subsequent changes.
