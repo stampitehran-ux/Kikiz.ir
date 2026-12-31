@@ -55,9 +55,9 @@ export default function ProjectDetailPage() {
         {project?.intro && <section className="project-detail-story"><h2>پروژه در یک نگاه</h2><p>{project.intro}</p></section>}
         {project?.challenge && <section className="project-detail-story"><h2>مسئله و زمینه</h2><p>{project.challenge}</p></section>}
         {project?.approach && <section className="project-detail-story"><h2>رویکرد کیکیز</h2><p>{project.approach}</p></section>}
-        {project?.services.length>0 && <section className="project-detail-services"><h2>حوزه‌های همکاری</h2><ul>{project.services.map(item=><li key={item}>{item}</li>)}</ul></section>}
-        {project?.outcomes.length>0 && <section className="project-detail-outcomes"><h2>نتایج و دستاوردها</h2><ul>{project.outcomes.map(item=><li key={item}>{item}</li>)}</ul></section>}
-        {project?.gallery.length>0 && <section className="project-detail-gallery"><h2>تصاویر پروژه</h2><div>{project.gallery.map(item=><figure key={item.path}><img src={publicMediaUrl(item.path)} alt={item.alt || project.name}/>{item.caption&&<figcaption>{item.caption}</figcaption>}</figure>)}</div></section>}
+        {project && project.services.length > 0 && <section className="project-detail-services"><h2>حوزه‌های همکاری</h2><ul>{project.services.map(item=><li key={item}>{item}</li>)}</ul></section>}
+        {project && project.outcomes.length > 0 && <section className="project-detail-outcomes"><h2>نتایج و دستاوردها</h2><ul>{project.outcomes.map(item=><li key={item}>{item}</li>)}</ul></section>}
+        {project && project.gallery.length > 0 && <section className="project-detail-gallery"><h2>تصاویر پروژه</h2><div>{project.gallery.map(item=><figure key={item.path}><img src={publicMediaUrl(item.path)} alt={item.alt || project.name}/>{item.caption&&<figcaption>{item.caption}</figcaption>}</figure>)}</div></section>}
         {project?.quote && <blockquote className="project-detail-quote"><p>{project.quote.text}</p><cite>{project.quote.attribution}{project.quote.role?' — '+project.quote.role:''}</cite></blockquote>}
       </div>}
       <div className="project-detail-bottomline"><span>NO PLACEHOLDERS. NO ASSUMPTIONS.</span><span>CONTENT CONTROLLED BY KIKIZ</span></div>
