@@ -408,35 +408,19 @@ test('About capability rows keep usable text columns on mobile', async ({ page }
 });
 
 
-test('KIKIZ project dashboard exposes the editor and local-preview boundary', async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+test('KIKIZ admin route requires authenticated admin login and has no public signup', async ({ page }) => {
   await page.goto('/admin/projects');
   await expect(page).toHaveTitle(/مدیریت پروژه‌ها/i);
-  await expect(page.locator('.admin-project-item')).toHaveCount(13);
-  await expect(page.locator('.admin-project-item').first()).toContainText('Huqqa Lounge');
-  await expect(page.locator('.admin-form-top h2')).toContainText('Huqqa Lounge');
-  await expect(page.locator('.admin-notice')).toContainText('فقط در همین مرورگر');
-  await expect(page.getByRole('heading', { name: 'روایت پروژه' })).toBeVisible();
-  await expect(page.getByLabel('معرفی کوتاه')).toBeVisible();
-  await expect(page.getByLabel('مسئله و زمینه')).toBeVisible();
-  await expect(page.getByLabel('رویکرد کیکیز')).toBeVisible();
-  await expect(page.getByLabel('آدرس تصویر اصلی')).toBeVisible();
-  await expect(page.getByLabel('SEO title')).toBeVisible();
-  await page.getByLabel('معرفی کوتاه').fill('متن آزمایشی پرونده');
-  await page.getByRole('button', { name: 'ذخیره پیش‌نویس' }).first().click();
-  await expect(page.getByText('پیش‌نویس در همین مرورگر ذخیره شد')).toBeVisible();
-  await page.reload();
-  await expect(page.getByLabel('معرفی کوتاه')).toHaveValue('متن آزمایشی پرونده');
-  await page.getByRole('button', { name: 'افزودن پروژه' }).click();
-  await expect(page.locator('.admin-project-item')).toHaveCount(14);
-  await expect(page.locator('.admin-form-top h2')).toContainText('پروژه جدید');
-  await page.getByRole('button', { name: 'ذخیره پیش‌نویس' }).first().click();
-  await page.reload();
-  await expect(page.locator('.admin-project-item')).toHaveCount(14);
-  await page.screenshot({ path: testInfo.outputPath('admin-projects-dashboard.png'), fullPage: true });
+  await expect(page.getByRole('heading', { name: 'ورود به مدیریت کیکیز' })).toBeVisible();
+  await expect(page.getByLabel('ایمیل کاری')).toBeVisible();
+  await expect(page.getByLabel('رمز عبور')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ورود امن' })).toBeVisible();
+  await expect(page.getByText(/ثبت‌نام عمومی غیرفعال است/)).toBeVisible();
+  await expect(page.locator('.admin-project-item')).toHaveCount(0);
 });
 
-test('project dashboard remains responsive without horizontal overflow', async ({ page }) => {
+test('KIKIZ admin login is responsive without horizontal overflow', async ({ page }) => {
   await page.goto('/admin/projects');
   for (const width of [320, 360, 390, 720, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -444,6 +428,58 @@ test('project dashboard remains responsive without horizontal overflow', async (
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }));
-    expect(dimensions.content, 'Dashboard horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport);
+    expect(dimensions.content, 'Admin login horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport);
   }
+});
+
+test('authenticated project dashboard creates a server-backed draft', async ({ page }) => {
+  const rows = [{
+    id: 'project-huqqa', slug: 'huqqa-lounge', name: 'Huqqa Lounge', category: 'Hospitality',
+    status: 'draft', intro: '', challenge: '', approach: '', services: [], outcomes: [],
+    hero_media_path: null, gallery: [], quote: null, seo_title: '', seo_description: '',
+    sort_order: 10, created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  }];
+  await page.route('**/auth/v1/token?grant_type=password', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ access_token: 'mock-access-token', refresh_token: 'mock-refresh-token', expires_in: 3600,
+      user: { id: 'admin-user', email: 'admin@kikiz.ir', app_metadata: { role: 'kikiz_admin' } } }),
+  }));
+  await page.route('**/rest/v1/projects**', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
+    if (route.request().method() === 'POST') {
+      const body = route.request().postDataJSON();
+      const row = { ...body, id: 'project-new', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+      rows.push(row);
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify([row]) });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
+  });
+  await page.goto('/admin/projects');
+  await page.getByLabel('ایمیل کاری').fill('admin@kikiz.ir');
+  await page.getByLabel('رمز عبور').fill('not-a-real-password');
+  await page.getByRole('button', { name: 'ورود امن' }).click();
+  await expect(page.locator('.admin-project-item')).toHaveCount(1);
+  await page.getByRole('button', { name: 'پروژه جدید' }).click();
+  await page.getByLabel('نام پروژه').fill('Test project');
+  await page.getByLabel('معرفی کوتاه').fill('A verified test introduction.');
+  await page.getByRole('button', { name: 'ذخیره پیش‌نویس' }).click();
+  await expect(page.getByText('تغییرات در دیتابیس ذخیره شد.')).toBeVisible();
+  expect(rows).toHaveLength(2);
+  expect(rows[1].name).toBe('Test project');
+  expect(rows[1].status).toBe('draft');
+});
+
+test('public project detail reads published content only', async ({ page }) => {
+  await page.route('**/rest/v1/projects?*', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([{
+      id: 'project-huqqa', slug: 'huqqa-lounge', name: 'Huqqa Lounge', category: 'Hospitality',
+      status: 'published', intro: 'Public case study content.', challenge: '', approach: '',
+      services: [], outcomes: [], hero_media_path: null, gallery: [], quote: null,
+      seo_title: 'Huqqa case study', seo_description: 'Published description.', sort_order: 10,
+    }]),
+  }));
+  await page.goto('/projects/huqqa-lounge');
+  await expect(page.locator('.project-detail-title-wrap h1')).toContainText('Huqqa Lounge');
+  await expect(page.locator('.project-detail-story')).toContainText('Public case study content.');
 });
