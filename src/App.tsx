@@ -11,6 +11,7 @@ const services = [
   { n: '03', title: 'Menu intelligence', fa: 'طراحی و مهندسی منو، قیمت‌گذاری و تصمیم‌گیری بر پایه عدد.' },
   { n: '04', title: 'Marketing & growth', fa: 'محتوا، ارتباط با مشتری، کمپین و رشد قابل‌اندازه‌گیری.' },
   { n: '05', title: 'People & operations', fa: 'استانداردها، آموزش، جذب نیرو و ساختن سیستم اجرایی.' },
+  { n: '06', title: 'Cost & performance control', fa: 'کنترل بهای تمام‌شده، هزینه‌ها، موجودی و شاخص‌های عملکرد.' },
 ]
 
 const projects = [
@@ -237,6 +238,7 @@ function Services() {
           </Reveal>
         ))}
       </div>
+      <a className="services-view-all" href="/services" dir="rtl">همه‌ی حوزه‌های همکاری را ببینید <ArrowUpLeft size={17} /></a>
       <div className="services-margin-note">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
     </section>
   )
