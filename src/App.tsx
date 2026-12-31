@@ -292,55 +292,6 @@ function Services() {
   )
 }
 
-function Services({ index }: { index: number }) {
-  const drawings = [
-    <><path d="M18 72 C39 35 61 34 82 48 C101 61 117 54 136 24" /><path d="M127 25 L138 22 L135 35" /><path d="M48 49 C51 35 68 32 77 44 C86 55 77 68 63 67 C51 66 44 59 48 49Z" /><path d="M94 61 L107 75 L121 61" /></>,
-    <><path d="M26 29 C60 17 111 22 133 37 C113 51 59 56 27 42 C39 32 62 29 87 32" /><path d="M46 81 C69 63 102 66 119 81 M61 94 C77 85 94 87 106 94" /><circle cx="119" cy="28" r="4" /></>,
-    <><path d="M24 28 L119 24 L125 102 L30 107 Z" /><path d="M36 42 C60 36 83 39 108 35 M37 55 C60 50 84 54 107 49 M38 72 C58 66 81 70 104 65" /><path d="M90 87 C103 80 114 83 120 93" /></>,
-    <><path d="M20 75 C42 27 67 22 86 47 S120 88 140 38" /><path d="M129 38 L142 31 L143 46" /><circle cx="27" cy="68" r="5" /><circle cx="85" cy="47" r="5" /><circle cx="137" cy="43" r="5" /><path d="M27 89 C58 108 98 108 129 88" /></>,
-    <><path d="M22 35 C47 17 62 57 82 40 S113 18 138 42" /><path d="M22 76 C48 58 67 91 88 72 S117 54 138 76" /><path d="M28 103 L28 88 M77 103 L77 88 M129 103 L129 88" /></>,
-    <><path d="M24 96 L24 55 L52 64 L78 36 L103 48 L137 20" /><path d="M128 19 L139 17 L137 29" /><path d="M22 107 L142 107" /><circle cx="52" cy="64" r="4" /><circle cx="78" cy="36" r="4" /><circle cx="103" cy="48" r="4" /></>,
-  ]
-  return (
-    <svg className="service-sketch" viewBox="0 0 160 125" aria-hidden="true">
-      <g>{drawings[index % drawings.length]}</g>
-    </svg>
-  )
-}
-
-function Services() {
-  return (
-    <section id="services" className="services-section section-pad">
-      <SectionLabel number="02" label="WHAT WE DO" fa="حوزه‌های کار" />
-      <div className="services-intro services-intro-human">
-        <div>
-          <span className="services-intro-note">NO TWO BUSINESSES NEED THE SAME START.</span>
-          <h2 dir="rtl">از همان‌جایی شروع می‌شویم<br /><em>که مسئله هست.</em></h2>
-        </div>
-        <p dir="rtl">همه‌ی این تخصص‌ها برای یک هدف کنار هم قرار می‌گیرند: پیدا کردن مسئله‌ی واقعی و ساختن راه‌حلی که در کار روزمره‌ی مجموعه جواب بدهد.</p>
-      </div>
-      <div className="services-list services-list-human">
-        {services.map((service, index) => (
-          <Reveal key={service.n} delay={index * 0.025}>
-            <article className={'service-row service-row-' + service.n}>
-              <span className="service-number">{service.n}</span>
-              <div className="service-row-art"><ServiceSketch index={index} /></div>
-              <div className="service-row-copy">
-                <h3 dir="ltr">{service.title}</h3>
-                <p dir="rtl">{service.fa}</p>
-              </div>
-              <span className="service-row-note" dir="ltr">{['FIND THE RIGHT START', 'MAKE IT MEAN SOMETHING', 'MAKE THE PRODUCT WORK', 'STAY CLOSE TO THE GUEST', 'CARE FOR THE DAILY DETAILS', 'KEEP THE NUMBERS HONEST'][index]}</span>
-              <span className="service-arrow" aria-hidden="true"><ArrowUpLeft size={18} /></span>
-            </article>
-          </Reveal>
-        ))}
-      </div>
-      <a className="services-view-all" href="/services" dir="rtl">جزئیات حوزه‌های همکاری را ببینید <ArrowUpLeft size={17} /></a>
-      <div className="services-margin-note">NO ONE-SIZE-FITS-ALL<br />SOLUTIONS HERE.</div>
-    </section>
-  )
-}
-
 function Projects() {
   return (
     <section id="projects" className="projects-section section-pad">
