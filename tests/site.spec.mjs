@@ -23,6 +23,7 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await expect(page.locator('.talent-role-list span')).toHaveCount(6);
   await expect(page.locator('.contact-hand-note')).toBeAttached();
   await expect(page.locator('.services-view-all')).toHaveAttribute('href', '/services');
+  await expect(page.locator('.projects-view-all')).toHaveAttribute('href', '/projects');
   await expect(page.locator('#projects')).toBeAttached();
   await expect(page.locator('#thinks')).toBeAttached();
   await expect(page.locator('#talent')).toBeAttached();
@@ -105,13 +106,16 @@ test('primary navigation links resolve to homepage sections or the independent A
   );
   expect(links).toContain('/about');
   expect(links).toContain('/services');
+  expect(links).toContain('/projects');
   for (const href of links.filter(value => value.startsWith('#'))) {
     await expect(page.locator(href)).toBeAttached();
   }
   const aboutResponse = await page.request.get('/about');
   const servicesResponse = await page.request.get('/services');
+  const projectsResponse = await page.request.get('/projects');
   expect(aboutResponse.ok()).toBeTruthy();
   expect(servicesResponse.ok()).toBeTruthy();
+  expect(projectsResponse.ok()).toBeTruthy();
 });
 
 
@@ -210,6 +214,52 @@ test('About page respects reduced-motion preference', async ({ page }) => {
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBeTruthy();
 });
 
+
+
+test('the independent Projects archive presents verified project notes in Persian RTL', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects');
+  await expect(page).toHaveTitle(/پروژه‌های کیکیز/i);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('WORK');
+  await expect(page.locator('.projects-featured-heading h2')).toContainText('Huqqa');
+  await expect(page.locator('.projects-index-row')).toHaveCount(13);
+  await expect(page.locator('.projects-featured-workstreams span')).toHaveCount(4);
+  await expect(page.locator('.projects-index-row h3').nth(1)).toContainText('Clap Farmanieh');
+  await expect(page.locator('.projects-index-row h3').nth(12)).toContainText('Puffy Patty');
+  await expect(page.locator('.projects-page .main-nav a[aria-current="page"]')).toHaveAttribute('href', '/projects');
+  await expect(page.locator('.projects-file-status')).toContainText('در حال آماده‌سازی');
+  await expect(page.locator('.projects-index-footnote')).toContainText('همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد');
+  await page.screenshot({ path: testInfo.outputPath('projects-page.png'), fullPage: true });
+  await page.locator('.projects-page-hero').screenshot({ path: testInfo.outputPath('projects-hero.png') });
+  await page.locator('.projects-featured-section').screenshot({ path: testInfo.outputPath('projects-featured-case.png') });
+  await page.locator('.projects-index-section').screenshot({ path: testInfo.outputPath('projects-index.png') });
+});
+
+test('Projects archive remains within 320–1440px widths', async ({ page }) => {
+  await page.goto('/projects');
+  for (const width of [320, 360, 390, 720, 721, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, 'Projects page horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
+
+test('Projects page mobile navigation opens and closes', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chromium', 'Mobile-only interaction');
+  await page.goto('/projects');
+  await page.getByRole('button', { name: 'باز کردن منو' }).click();
+  const nav = page.locator('#projects-mobile-navigation');
+  await expect(nav).toBeVisible();
+  await nav.getByRole('link', { name: /درباره ما/ }).click();
+  await expect(page).toHaveURL(url => new URL(url).pathname === '/about');
+  await expect(page.locator('#projects-mobile-navigation')).toHaveCount(0);
+});
 
 test('the independent Services page presents six complete service practices in Persian RTL', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
