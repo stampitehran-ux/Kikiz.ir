@@ -290,3 +290,24 @@ test('Services categories are not laid out as identical repeated rows on desktop
   expect(new Set(areas).size).toBeGreaterThan(1);
   await expect(page.locator('.services-detail-sketch')).toHaveCount(6);
 });
+
+
+test('About capability rows keep usable text columns on mobile', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chromium', 'Mobile layout check');
+  await page.goto('/about');
+  const widths = await page.locator('.about-capability-row').evaluateAll(rows =>
+    rows.map(row => ({
+      title: row.querySelector('h3')?.getBoundingClientRect().width ?? 0,
+      copy: row.querySelector('p')?.getBoundingClientRect().width ?? 0,
+      row: row.getBoundingClientRect().width,
+    })),
+  );
+  expect(widths).toHaveLength(5);
+  for (const item of widths) {
+    expect(item.title, 'Capability title has a narrow column').toBeGreaterThan(180);
+    expect(item.copy, 'Capability description has a narrow column').toBeGreaterThan(180);
+    expect(item.title).toBeLessThanOrEqual(item.row);
+    expect(item.copy).toBeLessThanOrEqual(item.row);
+  }
+  await page.locator('.about-capabilities').screenshot({ path: testInfo.outputPath('about-capabilities-mobile-layout.png') });
+});
