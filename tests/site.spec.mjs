@@ -15,6 +15,7 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await expect(page.locator('.sketch-route')).toBeAttached();
   await expect(page.locator('#about')).toBeAttached();
   await expect(page.locator('#services')).toBeAttached();
+  await expect(page.locator('.services-view-all')).toHaveAttribute('href', '/services');
   await expect(page.locator('#projects')).toBeAttached();
   await expect(page.locator('#thinks')).toBeAttached();
   await expect(page.locator('#talent')).toBeAttached();
