@@ -32,7 +32,7 @@ jobs:
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify submission handler validation and fail-closed behavior
-        run: node --test supabase/tests/submission-handler.test.mjs supabase/tests/traffic-handler.test.mjs server/tests/seo-handler.test.mjs
+        run: node --experimental-strip-types --test supabase/tests/submission-handler.test.mjs supabase/tests/traffic-handler.test.mjs server/tests/seo-handler.test.mjs tests/insights-rules.test.mjs
       - name: Set up Deno for Edge Runtime validation
         uses: denoland/setup-deno@v2
         with:

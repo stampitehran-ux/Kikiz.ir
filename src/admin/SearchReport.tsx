@@ -4,19 +4,19 @@ import {parseSearchCsv,type SearchDay,type SearchSummary} from '../lib/search-co
 import type {AnalyticsPeriod} from '../lib/analytics'
 const n=(v:number)=>new Intl.NumberFormat('fa-IR').format(v)
 const pct=(v:number)=>new Intl.NumberFormat('fa-IR',{style:'percent',maximumFractionDigits:2}).format(v)
-export default function SearchReport({period,revision}:{period:AnalyticsPeriod;revision:number}){
+export default function SearchReport({period,revision,onReport}:{period:AnalyticsPeriod;revision:number;onReport:(value:SearchSummary|null)=>void}){
  const [report,setReport]=useState<SearchSummary|null>(null),[error,setError]=useState(false),[loading,setLoading]=useState(true),[reload,setReload]=useState(0)
  const [rows,setRows]=useState<SearchDay[]>([]),[confirmed,setConfirmed]=useState(false),[fileError,setFileError]=useState(false),[saving,setSaving]=useState(false),[notice,setNotice]=useState(''),[saveError,setSaveError]=useState(false)
  const write=useRef<AbortController|null>(null),readSequence=useRef(0)
  useEffect(()=>()=>{write.current?.abort();readSequence.current++},[])
  useEffect(()=>{
-  const controller=new AbortController();setReport(null);setError(false);setLoading(true)
+  const controller=new AbortController();setReport(null);onReport(null);setError(false);setLoading(true)
   const timeout=window.setTimeout(()=>{controller.abort();setError(true);setLoading(false)},15000)
-  getAdminSearch(period,controller.signal).then(result=>{if(!controller.signal.aborted)setReport(result)})
+  getAdminSearch(period,controller.signal).then(result=>{if(!controller.signal.aborted){setReport(result);onReport(result)}})
   .catch(()=>{if(!controller.signal.aborted)setError(true)})
   .finally(()=>{if(!controller.signal.aborted){window.clearTimeout(timeout);setLoading(false)}})
   return ()=>{window.clearTimeout(timeout);controller.abort()}
- },[period,revision,reload])
+ },[period,revision,reload,onReport])
  const data=report?.days===period?report:null
  const clicks=data?.records.reduce((a,r)=>a+r.clicks,0)??0,impressions=data?.records.reduce((a,r)=>a+r.impressions,0)??0
  async function pick(file:File|null){
@@ -29,8 +29,8 @@ export default function SearchReport({period,revision}:{period:AnalyticsPeriod;r
   if(!confirmed||!rows.length||saving||write.current)return
   const controller=new AbortController();write.current=controller;setSaving(true);setSaveError(false);setNotice('')
   const timeout=window.setTimeout(()=>controller.abort(),15000)
-  try{const imported=await importAdminSearch(rows,controller.signal);if(!controller.signal.aborted){setNotice(n(imported)+' روز با موفقیت ذخیره شد.');setRows([]);setConfirmed(false);setReload(v=>v+1)}}
-  catch{if(write.current===controller){setSaveError(true);setReload(v=>v+1)}}
+  try{const imported=await importAdminSearch(rows,controller.signal);if(!controller.signal.aborted){setNotice(n(imported)+' روز با موفقیت ذخیره شد.');setRows([]);setConfirmed(false);onReport(null);setReload(v=>v+1)}}
+  catch{if(write.current===controller){setSaveError(true);onReport(null);setReload(v=>v+1)}}
   finally{window.clearTimeout(timeout);if(write.current===controller){write.current=null;setSaving(false)}}
  }
  return <section className="analytics-panel" aria-label="عملکرد جست‌وجو">

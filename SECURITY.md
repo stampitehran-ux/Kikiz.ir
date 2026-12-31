@@ -32,3 +32,5 @@ Branch portable-adapter audit: deny-by-default CSP with exact static theme-scrip
 Follow-up analytics stays manager-only SECURITY INVOKER + explicit grants + RLS, returns bounded aggregate only. New independent retention maintenance function is private and database-owner-only; anon/authenticated/service-role execution denied. No cron installed, no new personal tracking or PII retention changes. Hosted scheduling and first-run verification are separate approved gates.
 
 Search performance import: private RLS table, manager-only invoker RPC, bounded daily aggregate-only batch, no query/URL/files/identifiers, source confirmation before write, no actual provider connection or hosted changes. No manager deletion grant; keep unapproved retention separate.
+
+Deterministic insights reuse validated manager aggregate data in memory, no new RPC, network, local storage or applicant details. Future ranking contract rejects unseen IDs, duplicates, partial ordering, added fields/prose; server/provider approval/rate/cost/privacy controls and real execution remain explicit gates.

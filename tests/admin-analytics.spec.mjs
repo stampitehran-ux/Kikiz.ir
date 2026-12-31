@@ -113,3 +113,24 @@ test('Search Console import accepts only daily totals after explicit confirmatio
  recognize=true;await save.click();await expect(panel.getByText('۲ روز با موفقیت ذخیره شد.')).toBeVisible();await expect(panel.getByText('آمار ناقص است',{exact:false})).toBeVisible();await expect(panel.getByText('۱۰٪',{exact:true})).toBeVisible();expect(writes).toBe(2);
  const widths=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(widths.s).toBeLessThanOrEqual(widths.w);
 });
+
+test('evidence notes use actual response counts, distinguish hypotheses from AI and clear stale signals',async({page},testInfo)=>{
+ await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:owner}));
+ await page.route('**/rest/v1/rpc/kikiz_admin_analytics',r=>{
+  const days=r.request().postDataJSON().p_days,s=summary(days,true);
+  if(days===30){s.content[0].published=5;s.content[0].missing_seo=2;s.submissions[0].total=10;s.submissions[0].previous_total=20;s.submissions[0].new=10;s.daily[0].collaboration=10}
+  return reply(r,s)
+ });
+ await page.route('**/rest/v1/rpc/kikiz_admin_followup',r=>{const days=r.request().postDataJSON().p_days;return reply(r,{days,start_day:new Date(Date.UTC(2026,0,24-days)).toISOString().slice(0,10),end_exclusive:'2026-01-24',observation_days:7,records:[{kind:'collaboration',received:days===30?10:0,contacted_within_7d:days===30?6:0},{kind:'recruitment',received:0,contacted_within_7d:0}]})});
+ await page.route('**/rest/v1/rpc/kikiz_admin_search',r=>{const days=r.request().postDataJSON().p_days;return reply(r,{days,start_day:new Date(Date.UTC(2026,0,24-days)).toISOString().slice(0,10),end_exclusive:'2026-01-24',source:'manager_import',timezone:'America/Los_Angeles',records:days===30?Array.from({length:14},(_,i)=>({day:new Date(Date.UTC(2026,0,10+i)).toISOString().slice(0,10),clicks:i<7?5:1,impressions:20})):[],imported_at:days===30?'2026-01-24T05:00:00Z':null})});
+ await page.route('**/rest/v1/rpc/kikiz_admin_traffic',r=>{const days=r.request().postDataJSON().p_days;return reply(r,{days,start_day:summary(days).start_day,end_exclusive:'2026-01-31',recorded_days:0,records:[]})});
+ await page.goto('/admin/analytics');await page.getByLabel('ایمیل کاری').fill('qa@example.test');await page.getByLabel('رمز عبور').fill('qa');await page.getByRole('button',{name:'ورود امن'}).click();
+ const panel=page.getByRole('region',{name:'بینش مبتنی بر داده'});
+ await expect(panel.locator('.insight-card')).toHaveCount(4);await expect(panel.getByText('نه هوش مصنوعی فعال',{exact:false})).toBeVisible();
+ await expect(panel.getByRole('heading',{name:'متادیتای ناقص: پروژه‌ها'})).toBeVisible();await expect(panel.getByRole('heading',{name:'کاهش درخواست همکاری'})).toBeVisible();
+ await expect(panel.getByText('۶ از ۱۰',{exact:true})).toBeVisible();await expect(panel.getByRole('heading',{name:'افت نرخ کلیک جست‌وجو در دو هفته مقایسه‌شده'})).toBeVisible();
+ await expect(panel.getByText('سرویس مدل فعال نشده است',{exact:false})).toBeVisible();
+ await panel.screenshot({path:testInfo.outputPath('insights-evidence.png')});
+ await page.getByLabel('بازه دریافت درخواست').selectOption('7');await expect(panel.locator('.insight-card')).toHaveCount(0);await expect(panel.getByText('این به معنی عملکرد بدون مشکل نیست',{exact:false})).toBeVisible();
+ const widths=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(widths.s).toBeLessThanOrEqual(widths.w);
+});

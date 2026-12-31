@@ -5,16 +5,16 @@ const fmt=new Intl.NumberFormat('fa-IR')
 const pct=new Intl.NumberFormat('fa-IR',{style:'percent',maximumFractionDigits:1})
 const date=(v:string)=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeZone:'Asia/Tehran'}).format(new Date(v+'T12:00:00Z'))
 const labels={collaboration:'همکاری',recruitment:'استخدام'}
-export default function FollowupReport({period,revision}:{period:AnalyticsPeriod;revision:number}){
+export default function FollowupReport({period,revision,onReport}:{period:AnalyticsPeriod;revision:number;onReport:(value:FollowupSummary|null)=>void}){
  const [report,setReport]=useState<FollowupSummary|null>(null),[error,setError]=useState(false),[loading,setLoading]=useState(true)
  useEffect(()=>{
-  const controller=new AbortController();setReport(null);setError(false);setLoading(true)
+  const controller=new AbortController();setReport(null);onReport(null);setError(false);setLoading(true)
   const timeout=window.setTimeout(()=>{controller.abort();setError(true);setLoading(false)},15000)
-  getAdminFollowup(period,controller.signal).then(result=>{if(!controller.signal.aborted)setReport(result)})
+  getAdminFollowup(period,controller.signal).then(result=>{if(!controller.signal.aborted){setReport(result);onReport(result)}})
   .catch(()=>{if(!controller.signal.aborted)setError(true)})
   .finally(()=>{if(!controller.signal.aborted){window.clearTimeout(timeout);setLoading(false)}})
   return ()=>{window.clearTimeout(timeout);controller.abort()}
- },[period,revision])
+ },[period,revision,onReport])
  const data=report?.days===period?report:null
  return <section className="analytics-panel" aria-label="پیگیری درخواست‌ها">
   <h2>از دریافت تا ثبت تماس</h2>

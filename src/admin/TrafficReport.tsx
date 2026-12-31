@@ -4,16 +4,16 @@ import {trafficSections,type TrafficSummary} from '../lib/traffic'
 import type {AnalyticsPeriod} from '../lib/analytics'
 const labels={home:'صفحه اصلی',about:'درباره ما',services:'خدمات',projects:'پروژه‌ها',project_detail:'جزئیات پروژه',thinks:'KIKIZ THINKS',articles:'مقالات',news:'اخبار',events:'رویدادها',team:'معرفی تیم',talent:'Talent Network',apply:'فرم استخدام',collaborate:'فرم همکاری'}
 const num=(n:number)=>new Intl.NumberFormat('fa-IR').format(n)
-export default function TrafficReport({period,revision}:{period:AnalyticsPeriod;revision:number}){
+export default function TrafficReport({period,revision,onReport}:{period:AnalyticsPeriod;revision:number;onReport:(value:TrafficSummary|null)=>void}){
  const [report,setReport]=useState<TrafficSummary|null>(null),[error,setError]=useState(false),[loading,setLoading]=useState(true)
  useEffect(()=>{
-  const controller=new AbortController();setReport(null);setError(false);setLoading(true)
+  const controller=new AbortController();setReport(null);onReport(null);setError(false);setLoading(true)
   const timeout=window.setTimeout(()=>{controller.abort();setError(true);setLoading(false)},15000)
-  getAdminTraffic(period,controller.signal).then(result=>{if(!controller.signal.aborted)setReport(result)})
+  getAdminTraffic(period,controller.signal).then(result=>{if(!controller.signal.aborted){setReport(result);onReport(result)}})
   .catch(()=>{if(!controller.signal.aborted)setError(true)})
   .finally(()=>{if(!controller.signal.aborted){window.clearTimeout(timeout);setLoading(false)}})
   return ()=>{window.clearTimeout(timeout);controller.abort()}
- },[period,revision])
+ },[period,revision,onReport])
  const data=report?.days===period?report:null
  const sum=(action:string)=>data?.records.filter(r=>r.action===action).reduce((a,r)=>a+r.hits,0)??0
  return <section className="analytics-panel" aria-label="بازدید ثبت‌شده">

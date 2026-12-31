@@ -15,3 +15,5 @@ Private non-exposed table with RLS and explicit role grants; SECURITY INVOKER re
 
 ## Local evidence
 Both review and release candidate builds pass. 14 desktop/mobile analytics browser checks (mock RPC) passed, including bad CSV dimension, duplicate date, explicit consent, wrong confirmation, successful aggregate import and missing-coverage display. Two populated analytics axe states with expanded upload: zero detected violations (no manual flags in these two states). All 17 migrations with pgcrypto plus bootstrap and 13 role/regression SQL scripts passed on disposable PGlite; exact PT date boundaries, empty, source/role denial, invalid input and atomic duplicate handling, upsert and deletion denial verified. 12 actual local Node HTTP/HTML/budget/security checks passed. Full CI pending; no actual Google data imported.
+
+CI 218 green https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52988446365: 220 browser passes, six intentional skips, 23 Node, four builds, actual PostgreSQL/Deno, 42 axe states no detected violations. No actual Google import or API.
