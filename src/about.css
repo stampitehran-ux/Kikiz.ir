@@ -298,3 +298,61 @@
   .about-contact-bottom { padding:24px 0 60px; }
   .about-contact-bottom > span { font-size:8px; }
 }
+
+
+/* Mobile override: reset desktop staggered grid placement explicitly. */
+@media (max-width:720px) {
+  .about-capability-row,
+  .about-capability-row:nth-child(even) {
+    display:grid;
+    grid-template-columns:27px minmax(0,1fr) 21px;
+    grid-template-rows:auto auto;
+    grid-template-areas:none;
+    column-gap:10px;
+    row-gap:7px;
+    width:100%;
+    margin-inline:0;
+    padding:16px 0;
+    min-height:0;
+  }
+  .about-capability-row .about-capability-number,
+  .about-capability-row:nth-child(even) .about-capability-number {
+    grid-column:1 !important;
+    grid-row:1 / span 2 !important;
+    justify-self:start;
+    align-self:start;
+    min-width:0;
+  }
+  .about-capability-row h3,
+  .about-capability-row:nth-child(even) h3 {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:normal;
+    word-break:normal;
+    white-space:normal;
+    font-size:clamp(17px,4.7vw,20px);
+    line-height:1.2;
+  }
+  .about-capability-row p,
+  .about-capability-row:nth-child(even) p {
+    grid-column:2 !important;
+    grid-row:2 !important;
+    min-width:0;
+    width:100%;
+    max-width:100%;
+    overflow-wrap:normal;
+    word-break:normal;
+    font-size:11px;
+    line-height:1.9;
+  }
+  .about-capability-row .about-capability-mark,
+  .about-capability-row:nth-child(even) .about-capability-mark {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    justify-self:end;
+    align-self:start;
+    min-width:20px;
+  }
+}
