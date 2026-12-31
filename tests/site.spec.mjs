@@ -163,7 +163,10 @@ test('the independent About page route renders its editorial story in Persian RT
   await expect(page.locator('.about-capability-sketch')).toHaveCount(5);
   await expect(page.locator('.about-capability-note-hand')).toHaveCount(5);
   await expect(page.locator('.about-capability-field-intro')).toContainText('پنج حوزه');
-  await expect(page.locator('.about-principles article')).toHaveCount(3);
+  await expect(page.locator('.about-process-step')).toHaveCount(4);
+  await expect(page.locator('.about-process-marker')).toHaveCount(4);
+  await expect(page.locator('.about-process-step h3').nth(0)).toContainText('اول می‌شنویم');
+  await expect(page.locator('.about-process-step h3').nth(3)).toContainText('می‌سنجیم');
   await expect(page.locator('.about-founder-list strong').nth(0)).toBeVisible();
   await expect(page.locator('.about-founder-list strong').nth(1)).toBeVisible();
   await expect(page.locator('.about-map-route')).toBeAttached();
@@ -203,6 +206,7 @@ test('About page respects reduced-motion preference', async ({ page }) => {
   await page.goto('/about');
   await expect(page.locator('.about-map-route')).toBeAttached();
   await expect(page.locator('.about-process-draw')).toBeAttached();
+  await expect(page.locator('.about-process-marker')).toHaveCount(4);
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBeTruthy();
 });
 
