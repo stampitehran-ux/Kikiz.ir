@@ -81,8 +81,10 @@ export default function AdminProjectsPage() {
     setBusy(true); setError('')
     try {
       const path = await uploadProjectImage(file, active.slug || 'new-project')
-      if (gallery) update('gallery', [...active.gallery, { path, alt: active.name + ' — تصویر پروژه' }])
-      else update('hero_media_path', path)
+      if (gallery) {
+        setRecords(current => current.map(record => record.id === active.id ? { ...record, gallery: [...record.gallery, { path, alt: active.name + ' — تصویر پروژه' }] } : record))
+        setDirty(true)
+      } else update('hero_media_path', path)
       setMessage('تصویر در کتابخانه رسانه ذخیره شد. برای ثبت ارتباط آن با پرونده، تغییرات را ذخیره کنید.')
     } catch (e) { setError(e instanceof Error ? e.message : 'آپلود تصویر ناموفق بود.') }
     finally { setBusy(false) }
