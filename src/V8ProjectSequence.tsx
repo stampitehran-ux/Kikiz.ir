@@ -94,7 +94,7 @@ function ProjectStackCard({ project, index }: { project: typeof cases[number]; i
     <div ref={ref} className="v8-project-stage">
       <motion.article
         className={'v8-project-card v8-project-card-' + project.diagram}
-        style={{ scale, y: lift, top: 'calc(86px + ' + (index * 13) + 'px)' }}
+        style={{ scale, y: lift, top: 'calc(86px + ' + (index * 13) + 'px)', zIndex: index + 1 }}
         aria-label={project.name + ' project preview'}
       >
         <div className="v8-project-card-head">
