@@ -446,13 +446,11 @@ function Team() {
         <div className="founder-row">
           <span className="founder-index">01</span>
           <div className="founder-name"><strong>Ardalan Azimian</strong><small>FOUNDER</small></div>
-          <span className="founder-hand">strategy / direction</span>
           <span className="founder-mark">↗</span>
         </div>
         <div className="founder-row">
           <span className="founder-index">02</span>
           <div className="founder-name"><strong>Erfan Momenzadeh</strong><small>CO-FOUNDER</small></div>
-          <span className="founder-hand">building / execution</span>
           <span className="founder-mark">↗</span>
         </div>
       </div>
