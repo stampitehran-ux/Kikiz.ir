@@ -469,7 +469,7 @@ test('authenticated project dashboard creates a server-backed draft', async ({ p
   await page.getByLabel('نام پروژه').fill('Test project');
   await page.getByLabel('معرفی کوتاه').fill('A verified test introduction.');
   await page.getByRole('button', { name: 'ذخیره پیش‌نویس' }).click();
-  await expect(page.getByText('تغییرات در دیتابیس ذخیره شد.')).toBeVisible();
+  await expect(page.getByText('پیش‌نویس در دیتابیس ذخیره شد.')).toBeVisible();
   expect(rows).toHaveLength(2);
   expect(rows[1].name).toBe('Test project');
   expect(rows[1].status).toBe('draft');
