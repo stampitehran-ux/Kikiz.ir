@@ -92,7 +92,7 @@ function ServicesHero() {
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const drawing = useSpring(useTransform(scrollYProgress, [0, .9], reduced ? [1, 1] : [0, 1]), { stiffness: 68, damping: 23 })
-  return <section ref={ref} className="services-hero">
+  return <section ref={ref} id="page-content" tabIndex={-1} className="services-hero">
     <div className="services-hero-meta"><span><i /> OUR SERVICES / FIELD GUIDE</span><span dir="ltr">THE WORK, CONNECTED — 002</span></div>
     <div className="services-hero-grid">
       <div className="services-hero-copy">

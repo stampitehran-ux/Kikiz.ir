@@ -29,3 +29,12 @@ test('real candidate asset adapter negotiates precompressed JS/CSS safely and pr
   const raw=await call('/','br');assert.equal(raw.headers['content-encoding'],undefined);assert.equal(raw.headers['cache-control'],'no-store');assert.match(raw.headers['x-robots-tag'],/noindex/);
  }finally{await new Promise(r=>server.close(r))}
 });
+
+test('local actual HTML adapter enforces hash-authorized script policy and private security headers',async()=>{
+ const {createNodeSeoServer}=await import('../node-adapter.mjs'),{createHash}=await import('node:crypto'),{request}=await import('node:http');
+ const root=new URL('../../dist/',import.meta.url),html=await readFile(new URL('index.html',root),'utf8'),theme=html.match(/<script data-kikiz-theme-bootstrap>([\s\S]*?)<\/script>/)[1],hash=createHash('sha256').update(theme).digest('base64');
+ const dataOrigin=html.match(/<meta name="kikiz-data-origin" content="([^"<>]*)"/)[1];assert.ok(dataOrigin.startsWith('https://')||dataOrigin==='');
+ const server=createNodeSeoServer({html,source:null,releaseEnabled:false,dist:root.pathname});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const call=path=>new Promise((resolve,reject)=>{const r=request({host:'127.0.0.1',port:server.address().port,path},res=>{let body='';res.on('data',x=>body+=x);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body}))});r.on('error',reject);r.end()});
+ try{for(const path of ['/','/admin/recover']){const r=await call(path),policy=r.headers['content-security-policy'];assert.equal(r.status,200);assert.equal(r.headers['x-frame-options'],'DENY');assert.equal(r.headers['x-content-type-options'],'nosniff');assert.equal(r.headers['referrer-policy'],'no-referrer');assert.equal(r.headers['cache-control'],'no-store');assert.match(r.body,/name="referrer" content="no-referrer"/);assert.match(r.headers['permissions-policy'],/camera=\(\)/);const script=policy.split('; ').find(x=>x.startsWith('script-src '));assert.ok(script.includes("'sha256-"+hash+"'"));assert.doesNotMatch(script,/unsafe-inline|unsafe-eval|\*/);assert.match(policy,/frame-ancestors 'none'/);assert.match(policy,/frame-src 'none'/);assert.match(policy,/object-src 'none'/);if(dataOrigin)assert.ok(policy.split('; ').find(x=>x.startsWith('connect-src ')).includes(dataOrigin));}}finally{await new Promise(r=>server.close(r))}
+});

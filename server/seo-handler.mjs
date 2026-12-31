@@ -143,6 +143,7 @@ export function renderPage(html,o){
  if(o.indexable&&o.schema)head+='<script type="application/ld+json" data-kikiz-seo="true">'+JSON.stringify(o.schema).replace(/</g,'\\u003c')+'</script>';
  const fallback='<main '+attrs(o)+'><h1>'+esc(o.heading)+'</h1><p>'+esc(o.description)+'</p>'+(o.body??'')+'</main>';
  return html.replace(/<html\b[^>]*>/i,'<html '+attrs(o)+'>')
+  .replace(/<meta\b[^>]*name="referrer"[^>]*>/gi,'<meta name="referrer" content="'+(o.private?'no-referrer':'strict-origin-when-cross-origin')+'">')
   .replace(/<title>[^<]*<\/title>/gi,'')
   .replace(/<meta\b[^>]*(?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi,'')
   .replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/gi,'')

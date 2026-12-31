@@ -7,6 +7,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createSeoHandler,origin} from './seo-handler.mjs';
 import {createPublicSeoSource} from './public-seo-data.mjs';
+import {siteSecurityHeaders} from './security-headers.mjs';
 const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.avif':'image/avif'};
 // Negotiate only static, precompressed JS/CSS. Explicit q=0 always excludes
 // an encoding, including when a wildcard is also present. Dynamic HTML remains
@@ -17,7 +18,7 @@ function encodings(header){
  return ['br','gzip','identity'].map(name=>({name,q:quality(name)})).filter(x=>x.q>0).sort((a,b)=>b.q-a.q).map(x=>x.name);
 }
 export function createNodeSeoServer({html,source,releaseEnabled=false,dist}){
- const handler=createSeoHandler({html,source,releaseEnabled}),assets=resolve(dist,'assets');
+ const handler=createSeoHandler({html,source,releaseEnabled}),assets=resolve(dist,'assets'),htmlHeaders=siteSecurityHeaders(html);
  return createServer(async(req,res)=>{
   try{
    if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{'X-Robots-Tag':'noindex, nofollow'});res.end();return}
@@ -41,7 +42,9 @@ export function createNodeSeoServer({html,source,releaseEnabled=false,dist}){
     return
    }
    const response=await handler(new Request(u,{method:req.method}));
-   res.writeHead(response.status,Object.fromEntries(response.headers));
+   const headers=Object.fromEntries(response.headers);
+   if(response.headers.get('content-type')?.startsWith('text/html')){const privatePage=/^\/admin(?:\/|$)/.test(u.pathname)||response.headers.get('x-robots-tag')==='noindex, nofollow';Object.assign(headers,htmlHeaders,{'referrer-policy':privatePage?'no-referrer':'strict-origin-when-cross-origin'});}
+   res.writeHead(response.status,headers);
    res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
   }catch{res.writeHead(503,{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'});res.end()}
  });

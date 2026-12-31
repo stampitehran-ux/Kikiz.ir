@@ -1,3 +1,4 @@
+import {SkipLink} from './SkipLink'
 import {ThemeSwitch} from './ThemeSwitch'
 import {useState,type ReactNode} from 'react'
 import {ArrowUpLeft} from 'lucide-react'
@@ -19,7 +20,7 @@ export function CoreHeader({page,brand}:{page:CorePage;brand:ReactNode}){
  const links=[{label:t('home'),href:homePath(locale)},...([{id:'about',label:t('navAbout'),href:corePath('/about',locale)},{id:'services',label:t('navServices'),href:corePath('/services',locale)},{id:'projects',label:t('navProjects'),href:corePath('/projects',locale)}].filter(x=>x.id!==page)),{label:'KIKIZ THINKS',href:localized('/thinks')},{label:t('navTalent'),href:localized('/talent')},{label:tr('تماس'),href:homePath(locale)+'#contact'}]
  const label=t(page==='about'?'navAbout':page==='services'?'navServices':'navProjects'),menu=page+'-mobile-navigation'
 
- return <><header className={'site-header '+page+'-header'} dir={dir}>
+ return <><SkipLink locale={locale}/><header className={'site-header '+page+'-header'} dir={dir}>
   <a className="brand-lockup" href={homePath(locale)} aria-label={'KIKIZ – '+t('home')} onClick={()=>setMenuOpen(false)}>{brand}<span className="brand-name">KIKIZ</span></a>
   <nav className="main-nav" aria-label={t('navLabel')}><a className="is-current" href={current} aria-current="page">{label}</a>{links.slice(1).map(l=><a key={l.href} href={l.href} hrefLang={locale}>{l.label}</a>)}</nav>
   <a className="header-contact" href={homePath(locale)+'#contact'}><span>{t('contact')}</span><ArrowUpLeft size={15} strokeWidth={1.7}/></a>

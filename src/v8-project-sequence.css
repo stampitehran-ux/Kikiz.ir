@@ -36,7 +36,7 @@
   letter-spacing: .11em;
 }
 .v8-project-index { color:var(--blue); }
-.v8-project-category { color:var(--night-copy,#68717b); }
+.v8-project-category { color:var(--night-copy,#59616b); }
 .v8-project-open { text-align: right; }
 .v8-project-card-body {
   display: grid;

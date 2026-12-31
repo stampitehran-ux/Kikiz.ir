@@ -38,7 +38,7 @@ function ProjectsHeader(){return <CoreHeader page="projects" brand={<BrandSymbol
 
 function ProjectsHero({count}:{count:number}) {
   const {locale,dir,home,tr,path}=useProjectLocale()
-  return <section className="projects-page-hero">
+  return <section id="page-content" tabIndex={-1} className="projects-page-hero">
     <div className="projects-page-meta"><span><i /> SELECTED WORK / FIELD ARCHIVE</span><span dir="ltr">THE WORK, IN CONTEXT — 003</span></div>
     <div className="projects-page-hero-grid">
       <div className="projects-page-copy">

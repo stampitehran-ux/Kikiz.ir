@@ -30,3 +30,5 @@ Actual HTTP candidate and budget Node tests passed (10 including existing SEO ha
 Full local review regression completed: 168 passed, six existing intentional skips, zero failures, including desktop/mobile theme/Auth/CMS/editorial/locale/scroll/media/navigation. Actual final candidate 28 browser passes, 10 Node checks. All measurements above are local with explicit fixtures. Full isolated configured forms/traffic suites and GitHub CI follow.
 
 Final local regression total: 168 review +28 isolated public candidate +6 configured synthetic forms +6 configured synthetic traffic =208 browser passes, six existing intentional skips, zero failures; 10 relevant Node/actual HTTP/HTML/budget checks and four builds. Full CI pending. No new dependencies; no hosted changes.
+
+CI 215 verified: 208 browser passes, six intentional skips, 21 Node/HTTP/HTML/budget tests, all four builds, Deno and actual disposable PostgreSQL. Package 18 branch-only milestone complete; user informed. No actual hosted or field performance claims.

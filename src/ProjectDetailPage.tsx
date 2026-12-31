@@ -1,3 +1,4 @@
+import {SkipLink} from './lib/SkipLink'
 import { ProjectMediaImage } from './lib/ProjectMedia'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpLeft } from 'lucide-react'
@@ -46,13 +47,13 @@ export default function ProjectDetailPage({slug}:{slug:string}) {
     return ()=>controller.abort()
   },[slug,directoryProject,locale])
 
-  if(!loading&&!project&&!directoryProject)return <main className="project-detail-page project-localized" dir={dir} lang={locale} data-locale={locale}><header className="project-detail-header"><a href={path()}>KIKIZ <span> {tr("/ پروژه‌ها")}</span></a></header><ProjectLanguageRail slug={slug}/><section className="project-detail-empty project-detail-not-found"><span className="project-detail-index">PROJECT FILE / {loadError?'UNAVAILABLE':'404'}</span><h1>{loadError||tr('این پرونده پیدا نشد.')}</h1><a href={path()}>{tr("بازگشت به فهرست پروژه‌ها")} <ArrowUpLeft size={16}/></a></section></main>
+  if(!loading&&!project&&!directoryProject)return <main className="project-detail-page project-localized" dir={dir} lang={locale} data-locale={locale}><SkipLink locale={locale}/><header className="project-detail-header"><a href={path()}>KIKIZ <span> {tr("/ پروژه‌ها")}</span></a></header><ProjectLanguageRail slug={slug}/><section id="page-content" tabIndex={-1} className="project-detail-empty project-detail-not-found"><span className="project-detail-index">PROJECT FILE / {loadError?'UNAVAILABLE':'404'}</span><h1>{loadError||tr('این پرونده پیدا نشد.')}</h1><a href={path()}>{tr("بازگشت به فهرست پروژه‌ها")} <ArrowUpLeft size={16}/></a></section></main>
   const contentLang=translation?locale:'und',hero=translationHeroCopy(translation,project?.hero_media_path??null)
   const hasContent = Boolean(project && (project.intro || project.challenge || project.approach || project.services.length || project.outcomes.length || project.hero_media_path || project.gallery.length || project.quote))
   return <main className="project-detail-page project-localized" dir={dir} lang={locale} data-locale={locale}>
-    <header className="project-detail-header"><a href={home} className="project-detail-brand" dir="ltr">KIKIZ<span> / WORK ARCHIVE</span></a><a href={path()} className="project-detail-back">{tr("بازگشت به پروژه‌ها")} <ArrowUpLeft size={15}/></a></header>
+    <SkipLink locale={locale}/><header className="project-detail-header"><a href={home} className="project-detail-brand" dir="ltr">KIKIZ<span> / WORK ARCHIVE</span></a><a href={path()} className="project-detail-back">{tr("بازگشت به پروژه‌ها")} <ArrowUpLeft size={15}/></a></header>
     <ProjectLanguageRail slug={slug}/>
-    <section className="project-detail-hero">
+    <section id="page-content" tabIndex={-1} className="project-detail-hero">
       <div className="project-detail-overline"><span dir="ltr">PROJECT FILE / {directoryProject?String(projectDirectory.indexOf(directoryProject)+1).padStart(3,'0'):'PUBLISHED'}</span><span>{project?'CASE STUDY / PUBLISHED CONTENT':'CASE STUDY / REVIEW'}</span></div>
       <div className="project-detail-title-wrap"><p>{tr("پرونده‌ی پروژه")}</p><h1 dir="auto">{project?.name || directoryProject?.name || tr('پرونده پروژه')}<span>.</span></h1><span className="project-detail-rule" aria-hidden="true"/></div>
       {project&&locale!=='fa'&&!translation&&<p className="project-original-disclosure" role="note">{tr(translationError?'دریافت ترجمه‌ها ممکن نیست؛ متن اصلی نمایش داده می‌شود.':'متن اصلی پرونده؛ ترجمه تأییدشده این زبان هنوز منتشر نشده است.')}</p>}

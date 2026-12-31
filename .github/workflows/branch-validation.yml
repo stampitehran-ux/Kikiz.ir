@@ -55,6 +55,10 @@ jobs:
         run: node --test server/tests/seo-build.test.mjs server/tests/bundle-budget.test.mjs
       - name: Verify published-only project CMS
         run: VITE_KIKIZ_REVIEW_PREVIEW=false npm run test:e2e -- --config=playwright.public-projects.config.mjs
+      - name: Audit accessibility in actual candidate routes (synthetic CMS)
+        run: |
+          mkdir -p test-results/accessibility
+          node scripts/accessibility-audit.mjs --dist dist --assert > test-results/accessibility/axe.json
       - name: Build isolated configured submission UI
         env:
           VITE_KIKIZ_SUBMISSIONS_ENABLED: "true"

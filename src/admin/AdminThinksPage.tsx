@@ -130,7 +130,7 @@ export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
       {error && <p className="admin-error" role="alert">{error}</p>}
       {message && <p className="admin-success" role="status"><Check size={15}/> {message}</p>}
       <div className="admin-editor-layout thinks-editor-layout" aria-busy={busy}>
-        <aside className="admin-project-list">
+        <section className="admin-project-list" aria-label="فهرست نوشته‌ها">
           <div className="admin-list-heading"><div><h2>{isThinks?'نوشته‌ها':module.label}</h2><span>{filtered.length}</span></div><BookOpen size={16}/></div>
           <label className="admin-search"><Search size={15}/><input aria-label="جست‌وجوی نوشته" value={query} onChange={event => setQuery(event.target.value)} placeholder="عنوان یا شناسه..."/></label>
           <label className="thinks-filter-label">وضعیت
@@ -147,7 +147,7 @@ export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
             </button>)}
           </div>
           <div className="admin-list-foot">EDITORIAL DIRECTORY</div>
-        </aside>
+        </section>
 
         <section className="admin-form-panel thinks-editor-panel">
           {draft ? <>

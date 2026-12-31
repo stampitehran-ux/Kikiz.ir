@@ -1,0 +1,1137 @@
+{
+  "date": "2026-12-31",
+  "baseline_commit": "e73130d74dbc36b5d061131fc40a0d485bf02801",
+  "method": "axe 4.10.3, actual local Chromium, synthetic CMS, 40 route/theme/viewport states, occurrence counts not unique defects",
+  "baseline": {
+    "states": 40,
+    "rule_passes": 1420,
+    "violation_node_occurrences": {
+      "color-contrast": 406,
+      "landmark-complementary-is-top-level": 12
+    },
+    "incomplete_node_occurrences": {
+      "aria-prohibited-attr": 8,
+      "color-contrast": 317,
+      "link-in-text-block": 16
+    },
+    "routes": [
+      {
+        "path": "/",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {
+          "color-contrast": 64,
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 23,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 22,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/en",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {
+          "color-contrast": 72,
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 22,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/en",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 19,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/ar",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {
+          "color-contrast": 43,
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 23,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/ar",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 20,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/zh",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {
+          "color-contrast": 72,
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 22,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/zh",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "aria-prohibited-attr": 1,
+          "color-contrast": 19,
+          "link-in-text-block": 2
+        }
+      },
+      {
+        "path": "/about",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {
+          "color-contrast": 34,
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "color-contrast": 20
+        }
+      },
+      {
+        "path": "/about",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "color-contrast": 29
+        }
+      },
+      {
+        "path": "/en/services",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {
+          "color-contrast": 61
+        },
+        "incomplete": {
+          "color-contrast": 19
+        }
+      },
+      {
+        "path": "/en/services",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 18
+        }
+      },
+      {
+        "path": "/ar/projects",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 34,
+        "violations": {
+          "color-contrast": 12
+        },
+        "incomplete": {
+          "color-contrast": 6
+        }
+      },
+      {
+        "path": "/ar/projects",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 34,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 7
+        }
+      },
+      {
+        "path": "/zh/projects/qa-audit",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {
+          "color-contrast": 6
+        },
+        "incomplete": {}
+      },
+      {
+        "path": "/zh/projects/qa-audit",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/thinks/en",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/thinks/en",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/articles/ar/qa-audit",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/articles/ar/qa-audit",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/news/zh",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 9
+        }
+      },
+      {
+        "path": "/news/zh",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 9
+        }
+      },
+      {
+        "path": "/events",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 7
+        }
+      },
+      {
+        "path": "/events",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 7
+        }
+      },
+      {
+        "path": "/team/en",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 33,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/team/en",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 33,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/talent/ar",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 34,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/talent/ar",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 34,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/apply/zh",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 34,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/apply/zh",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 34,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/collaborate",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 34,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/collaborate",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 34,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/projects",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {
+          "color-contrast": 3
+        },
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/projects",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/recover",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {
+          "color-contrast": 2
+        },
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/recover",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/team",
+        "authenticated": true,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {
+          "color-contrast": 18,
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "color-contrast": 2
+        }
+      },
+      {
+        "path": "/admin/team",
+        "authenticated": true,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {
+          "landmark-complementary-is-top-level": 1
+        },
+        "incomplete": {
+          "color-contrast": 1
+        }
+      },
+      {
+        "path": "/admin/project-translations",
+        "authenticated": true,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {
+          "color-contrast": 19
+        },
+        "incomplete": {
+          "color-contrast": 7
+        }
+      },
+      {
+        "path": "/admin/project-translations",
+        "authenticated": true,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 6
+        }
+      }
+    ]
+  },
+  "after": {
+    "states": 40,
+    "rule_passes": 1468,
+    "violation_node_occurrences": {},
+    "incomplete_node_occurrences": {
+      "color-contrast": 315
+    },
+    "routes": [
+      {
+        "path": "/",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 23
+        }
+      },
+      {
+        "path": "/",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 22
+        }
+      },
+      {
+        "path": "/en",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 22
+        }
+      },
+      {
+        "path": "/en",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 19
+        }
+      },
+      {
+        "path": "/ar",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 23
+        }
+      },
+      {
+        "path": "/ar",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 20
+        }
+      },
+      {
+        "path": "/zh",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 22
+        }
+      },
+      {
+        "path": "/zh",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 38,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 19
+        }
+      },
+      {
+        "path": "/about",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 20
+        }
+      },
+      {
+        "path": "/about",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 29
+        }
+      },
+      {
+        "path": "/en/services",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 39,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 19
+        }
+      },
+      {
+        "path": "/en/services",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 39,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 18
+        }
+      },
+      {
+        "path": "/ar/projects",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 6
+        }
+      },
+      {
+        "path": "/ar/projects",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 7
+        }
+      },
+      {
+        "path": "/zh/projects/qa-audit",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 37,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/zh/projects/qa-audit",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 37,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/thinks/en",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/thinks/en",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/articles/ar/qa-audit",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/articles/ar/qa-audit",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/news/zh",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 9
+        }
+      },
+      {
+        "path": "/news/zh",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 9
+        }
+      },
+      {
+        "path": "/events",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 7
+        }
+      },
+      {
+        "path": "/events",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 7
+        }
+      },
+      {
+        "path": "/team/en",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/team/en",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 35,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/talent/ar",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/talent/ar",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/apply/zh",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/apply/zh",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/collaborate",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/collaborate",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/projects",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/projects",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/recover",
+        "authenticated": false,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/recover",
+        "authenticated": false,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 36,
+        "violations": {},
+        "incomplete": {}
+      },
+      {
+        "path": "/admin/team",
+        "authenticated": true,
+        "mode": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 39,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 1
+        }
+      },
+      {
+        "path": "/admin/team",
+        "authenticated": true,
+        "mode": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 39,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 1
+        }
+      },
+      {
+        "path": "/admin/project-translations",
+        "authenticated": true,
+        "mode": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "passes": 39,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 6
+        }
+      },
+      {
+        "path": "/admin/project-translations",
+        "authenticated": true,
+        "mode": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "passes": 39,
+        "violations": {},
+        "incomplete": {
+          "color-contrast": 6
+        }
+      }
+    ]
+  },
+  "limitation": "315 remaining manual contrast-review occurrences; not WCAG conformance"
+}

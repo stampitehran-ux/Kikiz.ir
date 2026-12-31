@@ -1,3 +1,4 @@
+import {SkipLink} from './lib/SkipLink'
 import {ThemeSwitch} from './lib/ThemeSwitch'
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
@@ -71,7 +72,7 @@ export default function App() {
   return (
     <HomeLocaleProvider locale={locale}><main className="site-shell" lang={locale} dir={localeDirection(locale)} data-locale={locale}>
       <motion.div className="reading-progress" style={{ scaleX: progress }} />
-      <SiteHeader />
+      <SkipLink locale={locale} target="home"/><SiteHeader />
       <LanguageRail/>
       <Hero />
       <About />
@@ -156,7 +157,7 @@ function Hero() {
   const sketchProgress = useSpring(useTransform(scrollYProgress, [0.02, 0.88], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 75, damping: 24 })
 
   return (
-    <section ref={ref} id="home" className="hero-section">
+    <section ref={ref} id="home" tabIndex={-1} className="hero-section">
       <div className="hero-topline">
         <span className="eyebrow" lang="en"><i /> FOOD BRAND ARCHITECTS</span>
         <span className="hero-edition" lang="en" dir="ltr">FIELD NOTES — 001 / TEHRAN</span>
@@ -254,7 +255,7 @@ function About() {
     <section id="about" className="about-section section-pad">
       <SectionLabel number="01" label="THE WAY WE SEE IT" fa={t('aboutLabel')} />
       <div className="about-editorial">
-        <aside className="about-editorial-margin" aria-label={t('aboutNote')}>
+        <div role="note" className="about-editorial-margin" aria-label={t('aboutNote')}>
           <span className="about-margin-index" lang="en">FIELD NOTE / 01</span>
           <span className="about-margin-star">✳</span>
           <p>THE SMALL<br />THINGS ARE<br />THE BIG THING.</p>
@@ -263,7 +264,7 @@ function About() {
             <path d="M155 8 L167 14 L158 25" />
           </svg>
           <small>OBSERVED, NOT ASSUMED.</small>
-        </aside>
+        </div>
 
         <div className="about-editorial-main">
           <div className="about-editorial-heading">
@@ -511,11 +512,11 @@ function Contact() {
           <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">{t('instagram')} <ArrowUpLeft size={18} /></a>
           <a href={localized('/collaborate')} className="team-directory-link">{t('collaborate')} <ArrowUpLeft size={16}/></a>
         </div>
-        <aside className="contact-hand-note">
+        <div role="note" className="contact-hand-note">
           <span>NO FORMULA.<br />NO BIG PROMISES.</span>
           <svg viewBox="0 0 220 100" aria-hidden="true"><path d="M8 57 C53 17 119 18 208 38" /><path d="M190 26 L210 38 L190 49" /><path d="M30 80 C76 90 127 89 169 79" /></svg>
           <p dir={dir}>{t('contactNote1')}<br />{t('contactNote2')}</p>
-        </aside>
+        </div>
       </div>
       <footer className="site-footer" dir={dir}>
         <a className="footer-brand" href="#home"><BrandSymbol /> KIKIZ</a>

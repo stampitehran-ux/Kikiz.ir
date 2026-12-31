@@ -1,3 +1,4 @@
+import {SkipLink} from '../lib/SkipLink'
 import {ThemeSwitch,ThemeRail} from '../lib/ThemeSwitch'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, BookOpen, Calendar, ChevronDown, FilePlus2, ImagePlus, Newspaper, ScrollText, LockKeyhole, LogOut, Settings2, Users, Inbox, Briefcase, BarChart3, Languages } from 'lucide-react'
@@ -108,8 +109,8 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
     { id: 'media' as const, label: 'کتابخانه رسانه', route: '/admin/media', Icon: ImagePlus },
   ]
   const current = modules.find(module => module.id === section)!
-  return <main className="admin-projects" dir="rtl">
-    <aside className="admin-sidebar">
+  return <div className="admin-projects" dir="rtl">
+    <SkipLink locale="fa" target="admin-content"/><aside className="admin-sidebar" aria-label="ناوبری مدیریت">
       <AdminBrand />
       <div className="admin-workspace"><span className="admin-workspace-dot" /> فضای مدیریت کیکیز <ChevronDown size={14} /></div>
       <span className="admin-nav-label">مدیریت محتوا</span>
@@ -123,7 +124,7 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
       {onSettings && <button className="admin-nav-item admin-nav-button" type="button" onClick={onSettings}><Settings2 size={17} /> تنظیمات محتوا</button>}
       <div className="admin-sidebar-bottom"><LockKeyhole size={15} /><span>{user.email}<br /><b>حساب مدیریت</b></span></div>
     </aside>
-    <section className="admin-main">
+    <main id="admin-content" tabIndex={-1} className="admin-main">
       <header className="admin-topbar"><div><span className="admin-breadcrumb">محتوا /</span> {current.label}</div>
         <div className="admin-topbar-right">
           <span className="admin-mode"><i /> فضای مدیریت</span>
@@ -132,6 +133,6 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
         </div>
       </header><ThemeRail locale="fa"/>
       {children}
-    </section>
-  </main>
+    </main>
+  </div>
 }

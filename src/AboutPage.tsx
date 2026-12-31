@@ -61,7 +61,7 @@ function AboutHero() {
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const drawing = useSpring(useTransform(scrollYProgress, [0, .9], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 72, damping: 24 })
-  return <section ref={ref} className="about-hero">
+  return <section ref={ref} id="page-content" tabIndex={-1} className="about-hero">
     <div className="about-hero-meta"><span><i /> FOOD BRAND ARCHITECTS</span><span dir="ltr">OUR POINT OF VIEW — 001</span></div>
     <div className="about-hero-grid">
       <div className="about-hero-copy">
@@ -112,7 +112,7 @@ function Thinking() {
   return <section id="our-thinking" className="about-thinking about-pad">
     <SectionMarker number="01" en="WHAT WE BELIEVE" fa={tr("باور ما")} />
     <div className="about-thinking-layout">
-      <aside className="about-margin-note"><span>✳</span><p>{tr("یک تصمیم،")}<br />{tr("چند پیامد.")}</p><svg viewBox="0 0 170 36" aria-hidden="true"><path d="M5 22 C52 4 104 8 164 17" /></svg></aside>
+      <div role="note" className="about-margin-note"><span>✳</span><p>{tr("یک تصمیم،")}<br />{tr("چند پیامد.")}</p><svg viewBox="0 0 170 36" aria-hidden="true"><path d="M5 22 C52 4 104 8 164 17" /></svg></div>
       <div className="about-thinking-main">
         <h2 dir={dir}>{tr("بخش‌ها")}<br /><em>{tr("جدا از هم")}</em><br />{tr("کار نمی‌کنند.")}</h2>
         <p dir={dir}>{tr("یک نام خوب و هویت بصری قوی مهم‌اند؛ اما به‌تنهایی تجربه‌ی خوب نمی‌سازند. آن تجربه از هماهنگی میان محصول، قیمت، فضا، سرویس، تیم، ارتباطات و کیفیت اجرا به‌وجود می‌آید.")}</p>

@@ -1,6 +1,6 @@
 /* Editorial night edition, not a color inversion. Exact light art direction
    preserved; dark paper, margins, drawings and type are independently tuned. */
-:root {color-scheme:light;--button-blue:#1554a5;--button-blue-hover:#0e3c78;--on-yellow:#202630;--theme-rule:#c9c6bc}
+:root {color-scheme:light;--button-blue:#1554a5;--button-blue-hover:#0e3c78;--on-yellow:#202630;--theme-rule:#c9c6bc;--night-muted:#5b6470;--night-gold:#715b28}
 :root[data-theme=dark] {
  color-scheme:dark;
  --paper:#111b2b;--paper-deep:#17243a;--ink:#f3f0e7;--ink-soft:#b7c3d2;
@@ -46,3 +46,9 @@
 :root[data-theme=dark]{--night-admin-shadow:rgba(0,0,0,.4)}
 :root[data-theme=dark] .admin-primary-button{border-color:var(--button-blue)}
 :root[data-theme=dark] .admin-fields-grid select{background:var(--night-admin-field);color:var(--ink);border:1px solid var(--night-admin-rule)}
+/* Keyboard-only first entry to page content, independent of visual navigation. */
+.site-skip-link{position:absolute;z-index:120;inset-block-start:5px;inset-inline-start:5px;padding:12px 16px;min-height:44px;background:var(--paper);color:var(--blue);border:2px solid currentColor;transform:translateY(-180%);font:600 14px var(--persian)}
+.site-skip-link:focus{transform:translateY(0);outline:2px solid var(--blue);outline-offset:3px}
+
+/* Content links retain a non-colour cue in both themes. */
+.projects-view-all,.team-directory-link{text-decoration:underline;text-underline-offset:.2em}
