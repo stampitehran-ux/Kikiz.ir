@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpLeft } from 'lucide-react'
 import './projects.css'
 
@@ -157,7 +157,15 @@ function ProjectsCTA() {
 }
 
 export default function ProjectsPage() {
-  return <main className="projects-page">
+  useEffect(() => {
+    document.title = 'پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری'
+    document.documentElement.lang = 'fa'
+    document.documentElement.dir = 'rtl'
+    document.querySelector('meta[name="description"]')?.setAttribute('content', 'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.')
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', 'پروژه‌های کیکیز | KIKIZ — Food Brand Architects')
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', 'پرونده‌هایی از کار واقعی؛ هر پروژه در بستر و شرایط خودش روایت می‌شود.')
+  }, [])
+  return <main id="top" className="projects-page">
     <ProjectsHeader />
     <ProjectsHero />
     <FeaturedCase />
