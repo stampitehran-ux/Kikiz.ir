@@ -87,14 +87,17 @@ test('layout has no horizontal overflow at the target viewport', async ({ page }
   expect(overflow.content).toBeLessThanOrEqual(overflow.viewport);
 });
 
-test('all primary navigation links point to real page sections', async ({ page }) => {
+test('primary navigation links resolve to homepage sections or the independent About route', async ({ page }) => {
   await page.goto('/');
   const links = await page.locator('.main-nav a').evaluateAll(nodes =>
     nodes.map(node => node.getAttribute('href')).filter(Boolean),
   );
-  for (const href of links) {
+  expect(links).toContain('/about');
+  for (const href of links.filter(value => value.startsWith('#'))) {
     await expect(page.locator(href)).toBeAttached();
   }
+  const aboutResponse = await page.request.get('/about');
+  expect(aboutResponse.ok()).toBeTruthy();
 });
 
 
