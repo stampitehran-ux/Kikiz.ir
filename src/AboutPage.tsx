@@ -156,7 +156,7 @@ function CapabilitySketch({ kind }: { kind: string }) {
   return (
     <div ref={ref} className="about-capability-sketch-wrap">
       <motion.svg
-        className={\`about-capability-sketch about-capability-sketch-\${kind}\`}
+        className={`about-capability-sketch about-capability-sketch-${kind}`}
         viewBox="0 0 180 132"
         aria-hidden="true"
         focusable="false"
@@ -233,7 +233,7 @@ function CapabilityMap() {
     </div>
     <div className="about-capability-list about-capability-list-fieldnotes">
       {capabilities.map(item => (
-        <article className={\`about-capability-row about-capability-note about-capability-note-\${item.id}\`} key={item.n} data-capability={item.id}>
+        <article className={`about-capability-row about-capability-note about-capability-note-${item.id}`} key={item.n} data-capability={item.id}>
           <div className="about-capability-note-meta">
             <span className="about-capability-number" dir="ltr">{item.n}<i> / 05</i></span>
             <span className="about-capability-focus" dir="ltr">{item.focus}</span>
