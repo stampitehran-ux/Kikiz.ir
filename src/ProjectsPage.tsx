@@ -32,7 +32,7 @@ function ProjectsHeader() {
     ['خانه', '/'],
     ['درباره ما', '/about'],
     ['خدمات', '/services'],
-    ['KIKIZ THINKS', '/#thinks'],
+    ['KIKIZ THINKS', '/thinks'],
     ['شبکه استعداد', '/#talent'],
     ['تماس', '/#contact'],
   ]

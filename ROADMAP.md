@@ -13,3 +13,4 @@ Each milestone: inspect, implement, test, commit, verify CI, document blockers. 
 - Phase 2 started: editorial schema and RLS/audit contract staged; next increment is central admin navigation + THINKS editor and public reader, followed by media and news/event workflows.
 - Production remains untouched. CI and live integration are distinct gates; green browser mocks are not proof of actual publish behaviour.
 - Central admin shell and THINKS editor implemented on the review branch; public editorial routes, media and live safe integration remain open. See PROJECT_HANDOVER.md for actual validation evidence.
+- THINKS public index/reader and localized publication selection implemented; staged database migration and real live integration remain unverified. Next: shared editorial modules for articles, News & Events and media, then remaining CMS modules.

@@ -7,6 +7,7 @@ import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
 import AdminProjectsPage from './AdminProjectsPage'
 import AdminThinksPage from './admin/AdminThinksPage'
+import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
 import './styles.css'
 
@@ -35,6 +36,7 @@ export default function App() {
   const isProjectDetailRoute = currentPath.startsWith('/projects/') && currentPath.split('/').filter(Boolean).length === 2
   const isAdminProjectsRoute = currentPath === '/admin/projects' || currentPath === '/admin'
   const isAdminThinksRoute = currentPath === '/admin/thinks'
+  const isThinksRoute = currentPath === '/thinks' || currentPath.startsWith('/thinks/')
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
@@ -44,6 +46,7 @@ export default function App() {
   if (isProjectDetailRoute) return <ProjectDetailPage />
   if (isAdminProjectsRoute) return <AdminProjectsPage />
   if (isAdminThinksRoute) return <AdminThinksPage />
+  if (isThinksRoute) return <ThinksPage />
 
   return (
     <main className="site-shell">
@@ -78,7 +81,7 @@ function SiteHeader() {
     ['درباره ما', '/about'],
     ['خدمات', '/services'],
     ['پروژه‌ها', '/projects'],
-    ['KIKIZ THINKS', '#thinks'],
+    ['KIKIZ THINKS', '/thinks'],
     ['شبکه استعداد', '#talent'],
     ['تیم', '#team'],
   ]
@@ -390,14 +393,15 @@ function Thinks() {
           <h2 dir="rtl">چیزهایی که<br /><em>در کار واقعی</em><br />یاد می‌گیریم.</h2>
           <p dir="rtl">همه‌چیز به یک پروژه ختم نمی‌شود. بعضی تجربه‌ها ارزش دارند نوشته شوند، بررسی شوند و دوباره به کار گرفته شوند.</p>
           <span className="thinks-hand-note">READ. QUESTION. USE.</span>
+          <a className="thinks-home-cta" href="/thinks">همه‌ی نوشته‌ها <ArrowUpLeft size={16}/></a>
         </div>
         <div className="thinks-editorial-index">
           {thinkingPillars.map((pillar, i) => (
-            <article className={'thinks-topic thinks-topic-' + (i + 1)} key={pillar}>
+            <a className={'thinks-topic thinks-topic-' + (i + 1)} key={pillar} href={'/thinks?pillar=' + ['perspective','the-why-behind','trend-radar','interactive-insights'][i]}>
               <span>0{i + 1}</span>
               <div><h3 dir="ltr">{pillar}</h3><p dir="rtl">{['زاویه‌ی دید کیکیز درباره‌ی تصمیم‌های مهم کسب‌وکار غذایی.', 'پشت‌صحنه‌ی چرایی انتخاب‌ها و راه‌حل‌ها.', 'ردیابی تغییرات بازار و رفتار مهمان.', 'ایده‌ها و ابزارهایی برای فکرکردن و تصمیم‌گرفتن.'][i]}</p></div>
               <i aria-hidden="true">↗</i>
-            </article>
+            </a>
           ))}
           <span className="thinks-index-stamp">AN OPEN NOTEBOOK / 001</span>
         </div>

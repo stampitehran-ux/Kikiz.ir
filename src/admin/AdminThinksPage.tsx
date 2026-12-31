@@ -187,7 +187,7 @@ export default function AdminThinksPage() {
           </> : <div className="thinks-editor-empty"><span className="admin-kicker">THE KIKIZ NOTEBOOK / 01</span><BookOpen size={43} strokeWidth={1.2}/><h2>صفحه‌ای برای یک فکر تازه.</h2><p>نوشته‌ای انتخاب کنید یا یک پیش‌نویس جدید بسازید.</p><button className="admin-primary-button" type="button" disabled={busy} onClick={newEntry}><FilePlus2 size={15}/> نوشته جدید</button></div>}
         </section>
       </div>
-      <p className="thinks-admin-footer">نوشته‌ها در داشبورد مدیریت می‌شوند. نمایش عمومی THINKS پس از تکمیل صفحه خواندن و اتصال واقعی دیتابیس فعال خواهد شد.</p>
+      <p className="thinks-admin-footer">نوشته‌ها در داشبورد مدیریت می‌شوند. نمایش عمومی در صفحه THINKS به اتصال واقعی دیتابیس و وضعیت انتشار بستگی دارد.</p>
     </div>
   </AdminWorkspace>
 }

@@ -49,3 +49,18 @@ export function validateEditorial(entry: EditorialEntry): string | null {
   }
   return null
 }
+
+export type EditorialSummary = Pick<EditorialEntry, 'id' | 'kind' | 'pillar' | 'locale' | 'slug' | 'title' | 'summary' | 'status' | 'published_at'>
+export type EditorialTranslation = Pick<EditorialEntry, 'locale' | 'kind' | 'status' | 'slug'>
+export function thinksIndexPath(locale: EditorialLocale = 'fa') {
+  return locale === 'fa' ? '/thinks' : '/thinks/' + locale
+}
+export function thinksEntryPath(locale: EditorialLocale, slug: string) {
+  return '/thinks/' + locale + '/' + encodeURIComponent(slug)
+}
+export function isEditorialLocale(value: string): value is EditorialLocale {
+  return editorialLocales.some(locale => locale.id === value)
+}
+export function isEditorialPillar(value: string): value is EditorialPillar {
+  return editorialPillars.some(pillar => pillar.id === value)
+}

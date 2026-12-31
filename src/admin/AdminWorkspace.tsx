@@ -87,7 +87,7 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
       <header className="admin-topbar"><div><span className="admin-breadcrumb">محتوا /</span> {current.label}</div>
         <div className="admin-topbar-right">
           <span className="admin-mode"><i /> فضای مدیریت</span>
-          <a href={section === 'projects' ? '/projects' : '/#thinks'}>مشاهده سایت <ArrowRight size={14} /></a>
+          <a href={section === 'projects' ? '/projects' : '/thinks'}>مشاهده سایت <ArrowRight size={14} /></a>
           <button type="button" className="admin-signout" onClick={onLogout}><LogOut size={14} /> خروج</button>
         </div>
       </header>

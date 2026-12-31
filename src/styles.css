@@ -694,3 +694,7 @@ button, input, textarea { font: inherit; }
     justify-self:start;
   }
 }
+/* Editorial home-to-journal entry points preserve the existing field-note layout. */
+.thinks-topic:hover h3{color:var(--blue)}
+.thinks-topic:focus-visible,.thinks-home-cta:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.thinks-home-cta{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;color:var(--blue);font:600 13px/1.5 var(--persian);min-height:44px;margin-block-start:14px;border-bottom:1px solid var(--blue)}

@@ -19,3 +19,8 @@ Reuse existing session validation for central navigation and admin THINKS editor
 - Editor sends only content fields to REST and leaves timestamps to database triggers. Updates/deletes include the last saved updated_at; empty return is a conflict/error, not success.
 - Role tests on isolated PostgreSQL passed at CI run 189. New browser coverage uses mocked API responses; hosted migration/real sign-in are still separate release gates.
 - Public page readers, rich interactive content, media and News & Events UI are the next milestones.
+
+## Public THINKS journal
+- Routes: /thinks (FA default); /thinks/{fa,en,ar,zh} list; /thinks/{locale}/{slug} published detail. All category filters use query parameter pillar; canonical remains locale's index.
+- Index selects summaries only; detail and translation queries explicitly constrain kind/locale/slug/group and published status; defensive result filtering complements database RLS. Admin access tokens are not sent for public reads.
+- No fake article or image. Plain text reader, local interface copy and dates, RTL/LTR layout, honest error/empty states, client metadata/canonical/noindex. Server-rendered metadata, HTTP status, rich interactive content, images and full site internationalization are separate release items.
