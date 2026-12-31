@@ -647,3 +647,44 @@ button, input, textarea { font: inherit; }
 @media (prefers-reduced-motion:reduce) {
   .service-row:hover .service-arrow { transform:none; }
 }
+
+
+/* Correct alternating row composition through the Reveal wrappers. */
+@media (min-width:721px) {
+  .services-list-human > .reveal-item:nth-child(even) .service-row {
+    grid-template-columns:minmax(150px,.72fr) minmax(240px,1.15fr) 100px 44px 30px;
+    grid-template-areas:"note copy art num arrow";
+  }
+  .services-list-human > .reveal-item:nth-child(even) .service-row .service-row-note {
+    justify-self:start;
+    text-align:left;
+    transform:rotate(1.7deg);
+  }
+  .services-list-human > .reveal-item:nth-child(even) .service-row .service-number {
+    justify-self:center;
+  }
+  .services-list-human > .reveal-item:nth-child(3) .service-row { min-height:166px; }
+  .services-list-human > .reveal-item:nth-child(3) .service-row .service-row-art { transform:rotate(2.6deg) scale(1.08); }
+  .services-list-human > .reveal-item:nth-child(4) .service-row { min-height:126px; }
+  .services-list-human > .reveal-item:nth-child(4) .service-row .service-row-art { transform:rotate(-3deg) scale(.9); }
+  .services-list-human > .reveal-item:nth-child(5) .service-row { min-height:152px; }
+  .services-list-human > .reveal-item:nth-child(6) .service-row { min-height:132px; }
+  .services-list-human > .reveal-item:nth-child(6) .service-row .service-row-note { color:var(--blue); }
+}
+@media (max-width:720px) {
+  .services-list-human > .reveal-item .service-row,
+  .services-list-human > .reveal-item:nth-child(even) .service-row {
+    grid-template-columns:28px 66px minmax(0,1fr) 22px;
+    grid-template-areas:"num art copy arrow" "note note note note";
+    gap:10px;
+    min-height:0;
+    padding:18px 0 16px;
+  }
+  .services-list-human > .reveal-item:nth-child(even) .service-row .service-row-note {
+    justify-self:end;
+    text-align:right;
+  }
+  .services-list-human > .reveal-item:nth-child(even) .service-row .service-number {
+    justify-self:start;
+  }
+}
