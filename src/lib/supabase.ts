@@ -153,16 +153,16 @@ export async function getProjects(includeArchived = false): Promise<ProjectRecor
   const query = includeArchived ? 'select=*&order=sort_order.asc,name.asc' : 'select=*&status=neq.archived&order=sort_order.asc,name.asc'
   return request('/rest/v1/projects?' + query, {}, includeArchived) as Promise<ProjectRecord[]>
 }
-export type PublicProjectSummary = Pick<ProjectRecord,'id'|'slug'|'name'|'category'|'intro'|'status'|'sort_order'|'hero_media_path'>
+export type PublicProjectSummary = Pick<ProjectRecord,'id'|'slug'|'name'|'category'|'intro'|'status'|'sort_order'|'hero_media_path'|'updated_at'>
 export async function getPublishedProjects(signal?:AbortSignal):Promise<PublicProjectSummary[]>{
-  const filters=new URLSearchParams({select:'id,slug,name,category,intro,status,sort_order,hero_media_path',status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
-  const rows=await request('/rest/v1/projects?'+filters.toString(),{signal}) as PublicProjectSummary[]
+  const filters=new URLSearchParams({select:'id,slug,name,category,intro,status,sort_order,hero_media_path,updated_at',status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
+  const rows=await request('/rest/v1/projects?'+filters.toString(),{signal,cache:'no-store'}) as PublicProjectSummary[]
   return rows.filter(row=>row.status==='published'&&!!row.intro?.trim()).sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
 }
 export async function getProjectBySlug(slug:string,signal?:AbortSignal):Promise<ProjectRecord|null>{
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return null
   const filters=new URLSearchParams({select:'*',slug:'eq.'+slug,status:'eq.published',limit:'1'})
-  const rows=await request('/rest/v1/projects?'+filters.toString(),{signal}) as ProjectRecord[]
+  const rows=await request('/rest/v1/projects?'+filters.toString(),{signal,cache:'no-store'}) as ProjectRecord[]
   return rows.find(row=>row.status==='published'&&row.slug===slug&&!!row.intro?.trim())??null
 }
 export async function saveProject(record: ProjectRecord): Promise<ProjectRecord> {
@@ -351,4 +351,21 @@ export async function deleteProjectTranslation(t:import('./project-translations'
  const q=new URLSearchParams({project_id:'eq.'+t.project_id,locale:'eq.'+t.locale,updated_at:'eq.'+t.updated_at})
  const rows=await request('/rest/v1/project_translations?'+q.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true)
  if(!Array.isArray(rows)||rows.length!==1||rows[0].project_id!==t.project_id||rows[0].locale!==t.locale)throw new Error('حذف تأیید نشد؛ بازخوانی کنید.')
+}
+
+// Public API only: use publishable key even for a signed-in manager. Restrict
+// each bounded request to explicitly fetched, valid published project IDs.
+export async function listPublicProjectTranslations(ids:string[],detail=false,signal?:AbortSignal):Promise<import('./project-translations').PublicTranslation[]>{
+ const valid=[...new Set(ids.filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))];
+ const result:import('./project-translations').PublicTranslation[]=[]
+ const select='project_id,locale,name,category,intro,status,source_updated_at,seo_title,seo_description,media_copy'+(detail?',challenge,approach,services,outcomes,quote_text,quote_attribution,quote_role':'')
+ for(let i=0;i<valid.length;i+=40){const batch=valid.slice(i,i+40),q=new URLSearchParams({select,project_id:'in.('+batch.join(',')+')',status:'eq.published',order:'project_id.asc,locale.asc',limit:String(batch.length*3)})
+  const controller=new AbortController(),abort=()=>controller.abort()
+  if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true})
+  const timer=setTimeout(abort,6000)
+  let rows:unknown;try{rows=await request('/rest/v1/project_translations?'+q.toString(),{signal:controller.signal,cache:'no-store'})}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+  if(!Array.isArray(rows)||rows.length>batch.length*3)throw new Error('پاسخ ترجمه‌ها نامعتبر است.')
+  result.push(...rows.filter(x=>x&&batch.includes(x.project_id)))
+ }
+ return result
 }

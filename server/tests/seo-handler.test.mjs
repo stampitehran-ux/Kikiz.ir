@@ -69,3 +69,25 @@ test('real local HTTP adapter returns route status and raw published HTML before
   assert.equal((await call('/assets/%2e%2e%2findex.html')).status,404);
  }finally{await new Promise(resolve=>server.close(resolve))}
 });
+
+test('published project translations alone receive locale canonical, reciprocal alternates and sitemap routes',async()=>{
+ const p={...project,id:'00000000-0000-4000-8000-000000000221',updated_at:'2026-01-02T00:00:00Z',hero_media_path:'qa-public/cover.png',gallery:[],quote:null};
+ const t={project_id:p.id,locale:'en',name:'QA English <test>',category:'QA',intro:'Localized <script>unsafe</script>',seo_title:'QA translated title',seo_description:'QA translated description',status:'published',source_updated_at:p.updated_at,media_copy:[{path:p.hero_media_path,alt:'Translated alt'}],challenge:'QA translated challenge',approach:'',services:['QA service'],outcomes:[],quote_text:'',quote_attribution:'',quote_role:''};
+ const copies=[t,{...t,locale:'ar',source_updated_at:'2025-01-01T00:00:00Z',name:'STALE PRIVATE'},{...t,locale:'zh',status:'draft',name:'DRAFT PRIVATE'}];
+ const s={...source,projects:async()=>[p],projectsIndex:async()=>[p],project:async()=>p,projectTranslations:async()=>copies};
+ const h=createSeoHandler({html,source:s,releaseEnabled:true});let r=await h(req('/en/projects/qa-public'));assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null);let body=await r.text();assert.match(body,/QA translated title/);assert.match(body,/Localized &lt;script&gt;unsafe&lt;\/script&gt;/);assert.match(body,/hreflang="fa" href="https:\/\/kikiz.ir\/projects\/qa-public"/);assert.match(body,/rel="canonical" href="https:\/\/kikiz.ir\/en\/projects\/qa-public"/);assert.doesNotMatch(body,/hreflang="ar"|hreflang="zh"|STALE PRIVATE|DRAFT PRIVATE|<script>unsafe/);
+ r=await h(req('/projects/qa-public'));assert.match(await r.text(),/hreflang="en" href="https:\/\/kikiz.ir\/en\/projects\/qa-public"/);
+ r=await h(req('/en/projects'));assert.equal(r.headers.get('x-robots-tag'),null);assert.match(await r.text(),/QA English &lt;test&gt;/);
+ for(const l of ['ar','zh']){r=await h(req('/'+l+'/projects/qa-public'));assert.match(r.headers.get('x-robots-tag'),/noindex/);assert.doesNotMatch(await r.text(),/STALE PRIVATE|DRAFT PRIVATE|hreflang=/)}
+ const sitemap=await (await h(req('/sitemap.xml'))).text();assert.match(sitemap,/\/en\/projects\/qa-public<\/loc>/);assert.match(sitemap,/\/en\/projects<\/loc>/);assert.doesNotMatch(sitemap,/\/ar\/projects|\/zh\/projects/);
+ const failure=createSeoHandler({html,source:{...s,projectTranslations:async()=>{throw Error('private database error')}},releaseEnabled:true});r=await failure(req('/en/projects/qa-public'));assert.match(r.headers.get('x-robots-tag'),/noindex/);assert.match(await r.text(),/Translations are temporarily unavailable/);assert.equal((await failure(req('/sitemap.xml'))).status,503);
+ const server=createNodeSeoServer({html,source:s,releaseEnabled:true,dist:new URL('../../dist',import.meta.url).pathname});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ try{const response=await new Promise((resolve,reject)=>{const r=request({host:'127.0.0.1',port:server.address().port,path:'/en/projects/qa-public',headers:{Host:'kikiz.ir'}},res=>{let body='';res.on('data',x=>body+=x);res.on('end',()=>resolve({status:res.statusCode,body}))});r.on('error',reject);r.end()});assert.equal(response.status,200);assert.match(response.body,/rel="canonical" href="https:\/\/kikiz.ir\/en\/projects\/qa-public"/);assert.match(response.body,/Localized &lt;script&gt;unsafe&lt;\/script&gt;/)}finally{await new Promise(resolve=>server.close(resolve))}
+});
+
+test('public translation source scopes published copy to valid parent IDs without privileged credentials',async()=>{
+ const id='00000000-0000-4000-8000-000000000221';const unexpected='00000000-0000-4000-8000-000000000222';let called=0;
+ const source=createPublicSeoSource({url:'https://db.example.test',key:'sb_publishable_qa_only',fetcher:async(url,init)=>{called++;const u=new URL(url);assert.equal(u.pathname,'/rest/v1/project_translations');assert.equal(u.searchParams.get('project_id'),'in.('+id+')');assert.equal(u.searchParams.get('status'),'eq.published');assert.equal(u.searchParams.get('order'),'project_id.asc,locale.asc');assert.equal(init.cache,'no-store');assert.equal(init.headers.Authorization,'Bearer sb_publishable_qa_only');return Response.json([{project_id:id,locale:'en'},{project_id:unexpected,locale:'ar'}])}});
+ assert.deepEqual(await source.projectTranslations([{id:'not-a-uuid'},{id}]),[{project_id:id,locale:'en'}]);assert.equal(called,1);assert.deepEqual(await source.projectTranslations([{id:'not-a-uuid'}]),[]);assert.equal(called,1);
+});

@@ -10,3 +10,7 @@
 .project-localized[dir=ltr] :is(.header-contact,.mobile-contact,.mobile-nav,.project-detail-back,.projects-featured-link,.project-detail-footer) .lucide-arrow-up-left{transform:scaleX(-1)}
 .project-original-disclosure{font:500 13px/1.8 var(--persian);color:var(--ink-soft);border-inline-start:2px solid var(--blue);padding:8px 12px;margin:12px 0 20px}
 @media(max-width:720px){.project-localized:not([data-locale=fa]) :is(.projects-page-copy h2,.projects-index-intro h2,.projects-cta-layout h2,.project-detail-empty-copy h2){font-size:clamp(27px,7vw,41px)}}
+
+/* CMS-authored captions keep the selected locale typography and remain within the media frame. */
+.project-localized .project-detail-cover figcaption,.project-localized .projects-featured-picture p{padding:10px 14px;margin:0;font:inherit;font-size:13px;line-height:1.75;color:#34465a;overflow-wrap:anywhere;background:#f3f1e9}
+.project-localized[dir=ltr] :is(.project-detail-story h2,.project-detail-services h2,.project-detail-outcomes h2,.project-detail-gallery h2,.project-detail-quote cite){text-align:start}

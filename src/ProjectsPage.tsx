@@ -2,7 +2,8 @@ import { ProjectMediaImage } from './lib/ProjectMedia'
 import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpLeft } from 'lucide-react'
 import { isProjectReviewPreview,usePublishedProjects } from './lib/project-public'
-import { type PublicProjectSummary } from './lib/supabase'
+import {type LocalizedSummary} from './lib/project-translations'
+import {projectPath} from './lib/locales'
 import './projects.css'
 import './project-locales.css'
 import {CoreHeader} from './lib/CoreLocale'
@@ -102,10 +103,10 @@ function FeaturedCase() {
   </section>
 }
 
-function ProjectIndex({records,state,refresh}:{records:PublicProjectSummary[];state:'loading'|'ready'|'error';refresh:()=>void}) {
+function ProjectIndex({records,state,refresh}:{records:LocalizedSummary[];state:'loading'|'ready'|'error';refresh:()=>void}) {
   const {locale,dir,home,tr,path}=useProjectLocale()
-  const actual=records.map((p,index)=>({n:String(index+1).padStart(2,'0'),slug:p.slug,name:p.name,tag:p.category,featured:index===0,published:true}))
-  const preview=isProjectReviewPreview?projects.filter(p=>!records.some(r=>r.slug===p.slug)).map((p,index)=>({...p,n:String(actual.length+index+1).padStart(2,'0'),published:false})):[]
+  const actual=records.map((p,index)=>({n:String(index+1).padStart(2,'0'),slug:p.slug,name:p.name,tag:p.category,featured:index===0,published:true,translated:!!p.translated}))
+  const preview=isProjectReviewPreview?projects.filter(p=>!records.some(r=>r.slug===p.slug)).map((p,index)=>({...p,n:String(actual.length+index+1).padStart(2,'0'),published:false,translated:false})):[]
   const rows=[...actual,...preview]
   return <section id="project-index" className="projects-index-section">
     <div className="projects-page-marker"><span>02 /</span><span>THE PROJECT INDEX</span><span dir={dir}>{tr("فهرست پروژه‌ها")}</span><i /></div>
@@ -120,23 +121,23 @@ function ProjectIndex({records,state,refresh}:{records:PublicProjectSummary[];st
         <span className="projects-index-number">{project.n}</span>
         <h3 dir="auto">{project.name}</h3>
         <span className="projects-index-tag">{project.tag}</span>
-        <span className="projects-index-status" dir={dir}>{project.published?tr('پرونده منتشرشده'):tr('قالب پرونده آماده است')}{project.published&&locale!=='fa'&&<small className="home-original-note">{tr('متن اصلی CMS')}</small>}</span>
+        <span className={'projects-index-status'+(project.published&&locale!=='fa'&&!project.translated?' is-original-fallback':'')} dir={dir}>{project.published?tr('پرونده منتشرشده'):tr('قالب پرونده آماده است')}{project.published&&locale!=='fa'&&!project.translated&&<small className="home-original-note">{tr('متن اصلی CMS')}</small>}</span>
         <span className="projects-index-mark" aria-hidden="true">↗</span>
       </a>)}
     </div>
     <p className="projects-index-footnote" dir={dir}>{isProjectReviewPreview?tr('این فهرست، همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد؛ قالب‌های پیش‌نمایش فقط برای بازبینی طراحی هستند.'):tr('ترتیب و محتوای پرونده‌ها بر اساس انتشار در داشبورد کیکیز است.')}</p>
   </section>
 }
-function PublishedFeaturedCase({project}:{project:PublicProjectSummary}){
+function PublishedFeaturedCase({project}:{project:LocalizedSummary}){
   const {locale,dir,home,tr,path}=useProjectLocale()
   return <section className="projects-featured-section">
     <div className="projects-page-marker"><span>01 /</span><span>FEATURED CASE FILE</span><span dir={dir}>{tr("پرونده‌ی منتخب")}</span><i /></div>
     <div className="projects-featured-layout">
       <div className="projects-featured-heading"><span className="projects-featured-kicker">PROJECT FILE / 001</span>
-        <h2 dir="auto">{project.name}</h2>{locale!=='fa'&&<small className="home-original-note">{tr("متن اصلی CMS")}</small>}<p dir="auto" lang="und">{project.intro}</p>
+        <h2 dir="auto">{project.name}</h2>{locale!=='fa'&&!project.translated&&<small className="home-original-note">{tr("متن اصلی CMS")}</small>}<p dir="auto" lang={project.translated?locale:'und'}>{project.intro}</p>
         <a className="projects-featured-link" href={path(project.slug)}>{tr("خواندن پرونده")} <ArrowUpLeft size={16}/></a>
       </div>
-      {project.hero_media_path?<div className="projects-featured-picture"><ProjectMediaImage path={project.hero_media_path} alt={project.name} locale={locale}/></div>:<div className="projects-public-state">{tr("تصویری برای این پرونده ثبت نشده است.")}</div>}
+      {project.hero_media_path?<div className="projects-featured-picture"><ProjectMediaImage path={project.hero_media_path} alt={project.heroAlt||project.name} locale={locale}/>{project.heroCaption&&<p dir={dir} lang={locale}>{project.heroCaption}</p>}</div>:<div className="projects-public-state">{tr("تصویری برای این پرونده ثبت نشده است.")}</div>}
     </div>
   </section>
 }
@@ -154,17 +155,18 @@ function ProjectsCTA() {
 
 export default function ProjectsPage() {
   const {locale,dir,home,tr,path}=useProjectLocale()
-  const {records,state,reload}=usePublishedProjects()
+  const {records,state,reload,availableLocales,translationError}=usePublishedProjects(locale)
   const count=isProjectReviewPreview?records.length+projects.filter(p=>!records.some(r=>r.slug===p.slug)).length:records.length
   useEffect(()=>{
     const title={fa:'پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری',en:'KIKIZ Projects | Case files',ar:'مشاريع كيكيز | ملفات التعاون',zh:'KIKIZ 项目 | 合作案例'}[locale]
-    const description={fa:'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.',en:'Explore KIKIZ case files. Original CMS content is explicitly marked until approved translations are available.',ar:'تصفّح ملفات مشاريع كيكيز. يُشار إلى المحتوى الأصلي حتى تتوفر الترجمات المعتمدة.',zh:'浏览 KIKIZ 项目档案。审核译文发布前，后台原始内容会明确标注。'}[locale]
-    setSeo({locale,title,description,path:'/projects',indexable:locale==='fa'&&!isProjectReviewPreview&&state==='ready'&&records.length>0})
-  },[locale,state,records.length])
+    const description={fa:'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.',en:'Explore published KIKIZ case files from food and hospitality projects, with verified collaboration details.',ar:'تصفّح ملفات مشاريع كيكيز المنشورة في قطاع الأغذية والضيافة، مع تفاصيل التعاون المعتمدة.',zh:'浏览 KIKIZ 已发布的餐饮与酒店服务项目档案及经审核的合作详情。'}[locale]
+    setSeo({locale,title,description,path:availableLocales.includes(locale)?projectPath(locale):'/projects',indexable:!isProjectReviewPreview&&state==='ready'&&availableLocales.includes(locale),alternates:availableLocales.map(l=>({locale:l,path:projectPath(l)}))})
+  },[locale,state,availableLocales])
   return <main id="top" className="projects-page project-localized" lang={locale} dir={dir} data-locale={locale}>
     <ProjectsHeader />
     <ProjectsHero count={count}/>
     {records[0]?<PublishedFeaturedCase project={records[0]}/>:isProjectReviewPreview?<FeaturedCase/>:null}
+    {translationError&&locale!=='fa'&&<p className="projects-public-state" role="status">{tr('دریافت ترجمه‌ها ممکن نیست؛ متن اصلی نمایش داده می‌شود.')} <button type="button" onClick={reload}>{tr('تلاش دوباره')}</button></p>}
     <ProjectIndex records={records} state={state} refresh={reload}/>
     <ProjectsCTA />
   </main>

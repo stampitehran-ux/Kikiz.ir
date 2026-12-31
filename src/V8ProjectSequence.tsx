@@ -86,7 +86,7 @@ function ProjectDrawing({ type }: { type: string }) {
   )
 }
 
-function ProjectStackCard({ project, index,total,preview }: { project: typeof cases[number] & { photo?:string|null }; index: number;total:number;preview:boolean }) {
+function ProjectStackCard({ project, index,total,preview }: { project: typeof cases[number] & { photo?:string|null;translated?:boolean;heroAlt?:string }; index: number;total:number;preview:boolean }) {
   const {locale,dir,t}=useHomeLocale()
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
@@ -113,14 +113,14 @@ function ProjectStackCard({ project, index,total,preview }: { project: typeof ca
           <div className="v8-project-copy">
             <span className="v8-project-kicker">PROJECT FILE / {project.number}</span>
             <h3 dir={preview?'ltr':'auto'}>{project.name}<i>.</i></h3>
-            {!preview&&locale!=='fa'&&<small className="home-original-note">{t('originalContent')}</small>}<p dir={preview?dir:'auto'} lang={preview?locale:'und'}>{preview?t(('previewProject'+index) as HomeKey):project.note}</p>
+            {!preview&&locale!=='fa'&&!project.translated&&<small className="home-original-note">{t('originalContent')}</small>}<p dir={preview?dir:'auto'} lang={preview||project.translated?locale:'und'}>{preview?t(('previewProject'+index) as HomeKey):project.note}</p>
             <a href={projectPath(locale,project.slug)} hrefLang={locale} dir={dir}>{preview?t('projectPreviewLink'):t('projectRead')} <ArrowUpLeft size={16} /></a>
           </div>
           {preview?<div className="v8-project-drawing">
             <ProjectDrawing type={project.diagram} />
             <span>{project.caption}</span>
             <small>ILLUSTRATIVE STUDY / NOT A PROJECT PHOTOGRAPH</small>
-          </div>:<div className="v8-project-real-media">{project.photo?<ProjectMediaImage path={project.photo} alt={project.name} locale={locale}/>:<span>{t('noImage')}</span>}</div>}
+          </div>:<div className="v8-project-real-media">{project.photo?<ProjectMediaImage path={project.photo} alt={project.heroAlt||project.name} locale={locale}/>:<span>{t('noImage')}</span>}</div>}
         </div>
         <div className="v8-project-card-foot">
           <span>WE CARE ABOUT YOUR BUSINESS.</span>
@@ -136,11 +136,11 @@ function ReviewProjectSequence(){
   return <div className="v8-project-sequence" aria-label="Selected KIKIZ project files">{cases.map((project,index)=><ProjectStackCard key={project.slug} project={project} index={index} preview total={cases.length}/>)}</div>
 }
 function PublishedProjectSequence(){
-  const {t}=useHomeLocale()
-  const {records,state,reload}=usePublishedProjects()
-  const selected=records.slice(0,3).map((record,index)=>({number:String(index+1).padStart(2,'0'),slug:record.slug,name:record.name,category:record.category,note:record.intro,caption:'',diagram:'real',photo:record.hero_media_path}))
+  const {t,locale}=useHomeLocale()
+  const {records,state,reload,translationError}=usePublishedProjects(locale)
+  const selected=records.slice(0,3).map((record,index)=>({number:String(index+1).padStart(2,'0'),slug:record.slug,name:record.name,category:record.category,note:record.intro,caption:'',diagram:'real',photo:record.hero_media_path,translated:record.translated,heroAlt:record.heroAlt}))
   if(state!=='ready'||selected.length===0)return <div className="v8-project-public-state" role={state==='error'?'alert':'status'}>{state==='loading'?t('projectLoading'):state==='error'?<>{t('projectError')} <button onClick={reload}>{t('retry')}</button></>:t('projectEmpty')}</div>
-  return <div className="v8-project-sequence" aria-label="Selected published KIKIZ projects">{selected.map((project,index)=><ProjectStackCard key={project.slug} project={project} index={index} total={selected.length} preview={false}/>)}</div>
+  return <div className="v8-project-sequence" aria-label="Selected published KIKIZ projects">{translationError&&locale!=='fa'&&<p className="v8-project-public-state" role="status">{t('projectTranslationError')} <button onClick={reload}>{t('retry')}</button></p>}{selected.map((project,index)=><ProjectStackCard key={project.slug} project={project} index={index} total={selected.length} preview={false}/>)}</div>
 }
 export default function V8ProjectSequence() {
   return isProjectReviewPreview?<ReviewProjectSequence/>:<PublishedProjectSequence/>

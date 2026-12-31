@@ -1,4 +1,4 @@
-import {locales,kinds,paths,validSlug,publicProject,publicEditorial,publicTeam,indexPath,detailPath} from './public-seo-data.mjs';
+import {locales,kinds,paths,validSlug,publicProject,publicProjectTranslation,publicEditorial,publicTeam,indexPath,detailPath} from './public-seo-data.mjs';
 export const origin='https://kikiz.ir';
 const brand={'@context':'https://schema.org','@type':'Organization','@id':origin+'/#organization',name:'KIKIZ',url:origin+'/'};
 const website={'@context':'https://schema.org','@type':'WebSite',name:'KIKIZ',url:origin+'/',inLanguage:'fa',publisher:{'@id':origin+'/#organization'}};
@@ -88,8 +88,9 @@ export async function resolvePage(path,source,query=''){
  const projectLang=locales.includes(raw[0])&&raw[1]==='projects'?raw[0]:'fa';
  const part=locales.includes(raw[0])&&raw[1]==='projects'?raw.slice(1):raw,base=part[0],locale=part[1]??'fa';
  const originalProjectNote={fa:'',en:'Original case content; an approved translation for this language is not yet published.',ar:'المحتوى الأصلي للملف؛ لم تُنشر ترجمة معتمدة بهذه اللغة بعد.',zh:'案例原始内容；尚未发布此语言的经审核译文。'};
+ const translationUnavailable={fa:'',en:'Translations are temporarily unavailable; original content is shown.',ar:'الترجمات غير متاحة مؤقتًا؛ يُعرض المحتوى الأصلي.',zh:'暂时无法获取译文；正在显示原始内容。'};
  const projectTitle={fa:'پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری',en:'KIKIZ Projects | Case files',ar:'مشاريع كيكيز | ملفات التعاون',zh:'KIKIZ 项目 | 合作案例'};
- const projectDescription={fa:'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.',en:'Explore KIKIZ case files. Original CMS content is explicitly marked until approved translations are available.',ar:'تصفّح ملفات مشاريع كيكيز. يُشار إلى المحتوى الأصلي حتى تتوفر الترجمات المعتمدة.',zh:'浏览 KIKIZ 项目档案。审核译文发布前，后台原始内容会明确标注。'};
+ const projectDescription={fa:'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.',en:'Explore published KIKIZ case files from food and hospitality projects, with verified collaboration details.',ar:'تصفّح ملفات مشاريع كيكيز المنشورة في قطاع الأغذية والضيافة، مع تفاصيل التعاون المعتمدة.',zh:'浏览 KIKIZ 已发布的餐饮与酒店服务项目档案及经审核的合作详情。'};
 
  if(base==='admin')return page({indexable:false,private:true,title:'مدیریت کیکیز',description:'فضای مدیریت خصوصی',heading:'فضای مدیریت کیکیز'});
  if((base==='apply'||base==='collaborate')&&part.length<=2&&locales.includes(locale))return page({locale,indexable:false,title:'KIKIZ',description:'فرم ارتباط با کیکیز',heading:'KIKIZ',path:pathFor('/'+base,locale)});
@@ -97,12 +98,18 @@ export async function resolvePage(path,source,query=''){
   const [title,description]=talent[locale];return page({locale,title:locale==='fa'?'شبکه استعداد کیکیز | جذب نیروی رستوران و کافه':title+' | KIKIZ',heading:title,description:locale==='fa'?'شبکه استعداد KIKIZ برای ارتباط حرفه‌ای و مسیر جذب و استخدام نیروهای رستوران، کافه و مهمان‌نوازی؛ نه سایت عمومی آگهی استخدام و نه تضمین شغل.':description,path:pathFor('/talent',locale),alternates:languageLinks('/talent')});
  }
  if(base==='projects'){
-  if(part.length===1){const rows=(await (source.projectsIndex?source.projectsIndex():source.projects())).filter(publicProject);
-   return page({locale:projectLang,path:'/projects',routePath:corePath('projects',projectLang),title:projectTitle[projectLang],description:projectDescription[projectLang],heading:projectTitle[projectLang],indexable:projectLang==='fa'&&rows.length>0,body:rows.map(r=>'<p>'+link(corePath('projects',projectLang)+'/'+r.slug,r.name)+'</p>').join('')});
+  const loadTranslations=async rows=>{try{return {copies:source.projectTranslations?await source.projectTranslations(rows):[],error:false}}catch{return {copies:[],error:true}}};
+  if(part.length===1){const rows=(await (source.projectsIndex?source.projectsIndex():source.projects())).filter(publicProject),{copies,error}=await loadTranslations(rows);
+   const matched=copies.filter(t=>rows.some(p=>publicProjectTranslation(t,p))),available=rows.length?['fa',...new Set(matched.map(t=>t.locale))]:[];
+   const indexed=available.includes(projectLang),body=rows.map(r=>{const t=matched.find(t=>t.project_id===r.id&&t.locale===projectLang);return '<article><h2>'+link(corePath('projects',projectLang)+'/'+r.slug,t?.name??r.name)+'</h2>'+paragraph(t?.intro??r.intro)+(projectLang!=='fa'&&!t?paragraph(error?translationUnavailable[projectLang]:originalProjectNote[projectLang]):'')+'</article>'}).join('');
+   return page({locale:projectLang,path:indexed?corePath('projects',projectLang):'/projects',routePath:corePath('projects',projectLang),title:projectTitle[projectLang],description:projectDescription[projectLang],heading:projectTitle[projectLang],indexable:indexed,alternates:available.map(l=>({locale:l,path:corePath('projects',l)})),body});
   }
   if(part.length!==2||!validSlug(part[1]))return errorPage(404);
   const r=await source.project(part[1]);if(!publicProject(r)||r.slug!==part[1])return errorPage(404);
-  return page({locale:projectLang,path:'/projects/'+r.slug,routePath:corePath('projects',projectLang)+'/'+r.slug,title:projectLang==='fa'?(clean(r.seo_title)||r.name+' | KIKIZ — پرونده پروژه'):r.name+' | KIKIZ',description:projectLang==='fa'?(clean(r.seo_description)||r.intro):originalProjectNote[projectLang],heading:r.name,indexable:projectLang==='fa',body:paragraph(r.intro)});
+  const {copies,error}=await loadTranslations([r]),matched=copies.filter(t=>publicProjectTranslation(t,r,true)),t=matched.find(t=>t.locale===projectLang),content=t??r,indexed=projectLang==='fa'||!!t;
+  const linkPath=l=>corePath('projects',l)+'/'+r.slug;
+  const body=(projectLang!=='fa'&&!t?paragraph(error?translationUnavailable[projectLang]:originalProjectNote[projectLang]):'')+paragraph(content.intro)+paragraph(content.challenge)+paragraph(content.approach)+(Array.isArray(content.services)?content.services.map(paragraph).join(''):'')+(Array.isArray(content.outcomes)?content.outcomes.map(paragraph).join(''):'')+(t?.quote_text?'<blockquote>'+paragraph(t.quote_text)+'<cite>'+esc(t.quote_attribution)+'</cite></blockquote>':'');
+  return page({locale:projectLang,path:indexed?linkPath(projectLang):linkPath('fa'),routePath:linkPath(projectLang),title:indexed?(clean(content.seo_title)||content.name+' | KIKIZ'):r.name+' | KIKIZ',description:indexed?(clean(content.seo_description)||content.intro):(error?translationUnavailable[projectLang]:originalProjectNote[projectLang]),heading:content.name,indexable:indexed,alternates:['fa',...new Set(matched.map(t=>t.locale))].map(l=>({locale:l,path:linkPath(l)})),body});
  }
  if(base==='team'&&part.length<=2&&locales.includes(locale)){
   const rows=(await source.team(locale)).filter(r=>publicTeam(r)&&r.locale===locale);
@@ -144,7 +151,8 @@ export function renderPage(html,o){
 export async function renderSitemap(source){
  const [projects,editorial,team]=await Promise.all([source.projects(),source.editorialAll(),source.teamAll()]);
  const urls=new Set(Object.keys(staticPages));for(const l of locales){urls.add(pathFor('/talent',l));urls.add(homeLocales[l].path);urls.add(corePath('about',l));urls.add(corePath('services',l))}
- for(const r of projects.filter(publicProject)){urls.add('/projects');urls.add('/projects/'+r.slug)}
+ const publicProjects=projects.filter(publicProject),copies=source.projectTranslations?await source.projectTranslations(publicProjects):[];
+ for(const r of publicProjects){urls.add('/projects');urls.add('/projects/'+r.slug);for(const t of copies.filter(t=>publicProjectTranslation(t,r,true))){urls.add(corePath('projects',t.locale));urls.add(corePath('projects',t.locale)+'/'+r.slug)}}
  for(const r of editorial.filter(publicEditorial)){urls.add(indexPath(r.kind,r.locale));urls.add(detailPath(r))}
  for(const r of team.filter(publicTeam))urls.add(pathFor('/team',r.locale));
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...urls].sort().map(p=>'<url><loc>'+xml(origin+p)+'</loc></url>').join('')+'</urlset>';

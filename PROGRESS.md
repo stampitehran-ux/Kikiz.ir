@@ -18,7 +18,7 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 13 | Analytics and admin dashboard | Partial | Staged operational and opt-in aggregate events; search and valid conversion measurement, retention schedule and real activation pending |
 | 14 | AI insights with supported hypotheses | Not complete | No paid service changes without approval |
 | 15 | Technical/content SEO and discoverability | Partial | Staged canonical metadata, HTML-first adapter and published-only sitemap; actual host, Search Console, full locale/content/crawl QA pending |
-| 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Four-locale public UI incl Projects; locale-specific project model staged, manager workflow/public translated content and actual QA remain |
+| 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Four-locale public UI, project translation model/editor and genuine public/SEO reader implemented on branch; final CI and actual hosted/content QA remain |
 | 17 | Light/Dark/System | Not complete | All routes deliberately art-directed |
 | 18 | Performance optimization | Partial | Build checked; budgets and measured Core Web Vitals still needed |
 | 19 | Security and accessibility QA | Partial | Per-stage RLS/keyboard checks; full audit/cross-device remain |
@@ -49,3 +49,11 @@ CI 209: [Corrective commit f17857f](https://github.com/stampitehran-ux/Kikiz.ir/
 CI 210: [Commit 43c972e](https://github.com/stampitehran-ux/Kikiz.ir/commit/43c972ec60072929fbcdfb52537ef1fbc177f45e), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52974932810) green; 152 review +20 public +4 simulated forms +4 simulated traffic browser tests = 180 passed, six intentional skips, 17 Node/candidate HTML, four builds, Deno and actual disposable PostgreSQL source revision invalidation. Progress 50%. Project locale manager editor now staged, local QA passed; full CI pending. Public translation reader and SEO remain next.
 
 CI 211: [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52976358623) actual PostgreSQL passed, 158 review browser passes, six intentional skips, two older navigation tests failed on ambiguous partial accessible-name selector after new module added. Exact selector and additional distinct navigation-link assertion in correction; full CI rerun required. Progress stays 50%.
+
+Public project translation reader and locale SEO staged: public homepage/archive/detail, exact parent/current published copy, locale metadata/alt/caption, explicit original/error fallback, locale canonical/hreflang and actual published-only sitemap. Package 16 projected 55% (11/20) after full CI success; no hosted migration or publication. Until then confirmed progress is 50%.
+
+CI 212: [corrective commit 1e8122b](https://github.com/stampitehran-ux/Kikiz.ir/commit/1e8122b20a9d0cc293a19e32edaa8fdf2894b125), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52976875009) green: 160 review +20 public +4 mock forms +4 mock traffic =188 browser passes, six skips; 17 Node/candidate HTML, four builds, Deno and disposable PostgreSQL. Owner informed. Public translation-reader candidate local 24 browser passes and eight Node/HTML tests; final review checks and CI follow. Progress 50%.
+
+Local review regression discovered two sticky-scroll measurement failures (28 passed); smooth scrolling/font readiness and scroll position now explicitly controlled for measurement, retaining original <12px pin delta and z-index assertions. Final local rerun and full CI pending.
+
+Local final public reader: 30 review checks passed, 24 candidate checks passed, final four expanded translation checks passed after fixing a hidden original-content badge on compact archive layouts (real UI bug, not weakened assertion). Eight Node/HTML/actual local HTTP checks; candidate entry 413.02 kB (136.10 kB gzip). CI pending; no hosted changes.

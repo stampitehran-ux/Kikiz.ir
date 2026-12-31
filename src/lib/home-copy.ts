@@ -111,6 +111,7 @@ export const homeCopy={
  originalContent:['متن اصلی ثبت‌شده در CMS','Original text from the CMS','النص الأصلي من نظام إدارة المحتوى','后台原始内容'],
  noImage:['تصویری برای این پرونده ثبت نشده است.','No image has been added for this case.','لم تُضف صورة لهذا الملف.','此案例尚未添加图片。'],
  projectLoading:['در حال دریافت پروژه‌ها…','Loading projects…','جارٍ تحميل المشاريع…','正在加载项目…'],
+ projectTranslationError:['دریافت ترجمه‌ها ممکن نیست؛ متن اصلی نمایش داده می‌شود.','Translations are temporarily unavailable; original content is shown.','الترجمات غير متاحة مؤقتًا؛ يُعرض المحتوى الأصلي.','暂时无法获取译文；正在显示原始内容。'],
  projectError:['در حال حاضر پروژه‌ها در دسترس نیستند.','Projects are currently unavailable.','المشاريع غير متاحة حاليًا.','暂时无法访问项目。'],
  retry:['تلاش دوباره','Try again','حاول مجددًا','重试'],
  projectEmpty:['هنوز پرونده‌ای برای نمایش عمومی منتشر نشده است.','No case files have been published yet.','لم تُنشر ملفات المشاريع بعد.','尚无公开项目档案。'],

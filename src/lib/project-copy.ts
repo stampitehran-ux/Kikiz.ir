@@ -55,6 +55,7 @@ const copy:Record<string,Translation>={
  'همه‌ی پروژه‌ها':['All projects','جميع المشاريع','所有项目'],
  'شروع گفتگو':['Start a conversation','ابدأ الحوار','开始交流'],
  'متن اصلی پرونده؛ ترجمه تأییدشده این زبان هنوز منتشر نشده است.':['Original case content; an approved translation for this language is not yet published.','المحتوى الأصلي للملف؛ لم تُنشر ترجمة معتمدة بهذه اللغة بعد.','案例原始内容；尚未发布此语言的经审核译文。'],
+ 'دریافت ترجمه‌ها ممکن نیست؛ متن اصلی نمایش داده می‌شود.':['Translations are temporarily unavailable; original content is shown.','الترجمات غير متاحة مؤقتًا؛ يُعرض المحتوى الأصلي.','暂时无法获取译文；正在显示原始内容。'],
  'متن اصلی CMS':['Original CMS text','النص الأصلي من النظام','后台原始内容'],
  'ترجمه منتشرشده':['Published translation','ترجمة منشورة','已发布译文']
 }
