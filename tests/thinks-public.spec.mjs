@@ -41,10 +41,10 @@ test('homepage routes to THINKS and pillar filters show only published fixtures'
   await expect(page.locator('.thinks-story')).toHaveCount(1);
   await expect(page.locator('.thinks-story')).toContainText('نوشته آزمایشی دوم');
   await expect(page.getByText('PRIVATE DRAFT')).toHaveCount(0);
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   await page.getByRole('button',{name:'همه نوشته‌ها'}).click();
   await expect(page.locator('.thinks-story')).toHaveCount(2);
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   expect(requests[0].select).not.toContain('body');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0)});
@@ -62,7 +62,7 @@ test('public detail safely renders text, correct metadata, and published transla
   await expect(page).toHaveTitle('عنوان آزمایشی SEO | KIKIZ THINKS');
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content','توضیح آزمایشی');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://kikiz.ir/thinks/fa/qa-first');
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   const translations=page.getByRole('navigation',{name:'نسخه‌های منتشرشده این نوشته'});
   await expect(translations.getByRole('link')).toHaveCount(4);
   await page.screenshot({path:testInfo.outputPath('thinks-article.png'),fullPage:true});
@@ -79,11 +79,11 @@ test('missing, draft and archived detail are noindex and never display private c
     await page.goto('/thinks/fa/'+slug);
     await expect(page.getByRole('status')).toContainText('این نوشته پیدا نشد');
     await expect(page.locator('.thinks-detail-body')).toHaveCount(0);
-    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   }
   await page.goto('/thinks/invalid/qa-first');
   await expect(page.getByRole('status')).toContainText('این نوشته پیدا نشد');
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
 });
 
 test('public journal distinguishes a retrieval error and empty state, with retry',async({page})=>{
@@ -94,7 +94,7 @@ test('public journal distinguishes a retrieval error and empty state, with retry
   await page.getByRole('button',{name:'تلاش دوباره'}).click();
   await expect(page.getByRole('status')).toContainText('هنوز نوشته‌ای در این بخش منتشر نشده است');
   await expect(page.locator('.thinks-story')).toHaveCount(0);
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
 });
 
 test('public THINKS supports four locales and responsive reduced-motion layout',async({page})=>{

@@ -1,3 +1,4 @@
+import {setSeo} from './lib/seo'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
@@ -306,13 +307,6 @@ function ServicesContact() {
 }
 
 export default function ServicesPage() {
-  useEffect(() => {
-    document.title = 'خدمات کیکیز | KIKIZ — طراحی، ساخت و رشد برندهای غذایی'
-    document.documentElement.lang = 'fa'
-    document.documentElement.dir = 'rtl'
-    document.querySelector('meta[name="description"]')?.setAttribute('content', 'حوزه‌های همکاری KIKIZ در طراحی، ساخت و رشد کسب‌وکارهای غذایی: استراتژی و کانسپت، برند، منو، بازاریابی، عملیات، منابع انسانی و کنترل عملکرد.')
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', 'خدمات کیکیز | KIKIZ — Food Brand Architects')
-    document.querySelector('meta[property="og:description"]')?.setAttribute('content', 'از کانسپت تا عملیات و رشد؛ خدمات یکپارچه برای کسب‌وکارهای غذایی.')
-  }, [])
+  useEffect(() => {setSeo({title:'خدمات کیکیز | مشاوره و راه\u200cاندازی رستوران و کافه',description:'حوزه\u200cهای همکاری KIKIZ در طراحی، ساخت و رشد کسب\u200cوکارهای غذایی: استراتژی و کانسپت، برند، منو، بازاریابی، عملیات، منابع انسانی و کنترل عملکرد.',path:'/services',indexable:true})}, [])
   return <main id="top" className="services-page"><ServicesHeader /><ServicesHero /><ConnectedThinking /><ServiceIndex /><BusinessStages /><WorkingMethod /><ServicesContact /></main>
 }

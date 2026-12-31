@@ -1,3 +1,4 @@
+import {setSeo,type SeoAlternate} from '../lib/seo'
 import {ProjectMediaImage} from '../lib/ProjectMedia'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownLeft, ArrowUpLeft, ArrowUpRight, RefreshCw } from 'lucide-react'
@@ -21,30 +22,9 @@ function formatDate(value: string | null | undefined, locale: EditorialLocale, e
   if (Number.isNaN(date.getTime())) return ''
   return new Intl.DateTimeFormat(localeFormats[locale],event?{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Tehran'}:{dateStyle:'long',timeZone:'Asia/Tehran'}).format(date)
 }
-function setMeta(name: string, value: string, property = false) {
-  const attr = property ? 'property' : 'name'
-  let element = document.head.querySelector<HTMLMetaElement>('meta['+attr+'="'+name+'"]')
-  if (!element) { element = document.createElement('meta'); element.setAttribute(attr,name); document.head.appendChild(element) }
-  element.content = value
-}
-function setCanonical(path: string) {
-  let link = document.head.querySelector<HTMLLinkElement>('link[rel=canonical]')
-  if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link) }
-  link.href = 'https://kikiz.ir'+path
-}
-function usePageMeta(locale: EditorialLocale, title: string, description: string, canonical: string, indexable: boolean, article = false) {
-  useEffect(() => {
-    document.documentElement.lang = locale
-    document.documentElement.dir = locale === 'fa' || locale === 'ar' ? 'rtl' : 'ltr'
-    document.title = title
-    setMeta('description', description)
-    setMeta('robots', indexable ? 'index, follow' : 'noindex, follow')
-    setMeta('og:title', title, true)
-    setMeta('og:description', description, true)
-    setMeta('og:type', article ? 'article' : 'website', true)
-    setMeta('og:url', 'https://kikiz.ir'+canonical, true)
-    setCanonical(canonical)
-  }, [locale,title,description,canonical,indexable,article])
+function usePageMeta(locale: EditorialLocale, title: string, description: string, canonical: string, indexable: boolean, article = false, alternates:SeoAlternate[]=[] ,schema?:Record<string,unknown>) {
+ const alternateKey=JSON.stringify(alternates),schemaKey=JSON.stringify(schema??null)
+ useEffect(()=>{setSeo({locale,title,description,path:canonical,indexable,article,alternates:JSON.parse(alternateKey),schema:JSON.parse(schemaKey)??undefined})},[locale,title,description,canonical,indexable,article,alternateKey,schemaKey])
 }
 function BrandMark() {
   return <svg className="brand-symbol" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -205,7 +185,7 @@ function DetailPage({kind,locale,slug,invalid}:{kind:EditorialKind;locale:Editor
     return ()=>controller.abort()
   },[kind,locale,slug,invalid,retry])
   const ready=state==='ready'&&entry!==null
-  usePageMeta(locale,ready?(entry.seo_title||entry.title)+' | '+(kind==='thinks'?'KIKIZ THINKS':'KIKIZ '+copy.label):'KIKIZ | '+copy.journal,ready?(entry.seo_description||entry.summary):copy.meta,invalid?editorialIndexPath(kind,locale):editorialEntryPath(kind,locale,slug),ready,ready)
+  usePageMeta(locale,ready?(entry.seo_title||entry.title)+' | '+(kind==='thinks'?'KIKIZ THINKS':'KIKIZ '+copy.label):'KIKIZ | '+copy.journal,ready?(entry.seo_description||entry.summary):copy.meta,invalid?editorialIndexPath(kind,locale):editorialEntryPath(kind,locale,slug),ready,ready&&kind!=='event',ready?translations.filter(t=>t.status==='published'&&t.kind===kind).map(t=>({locale:t.locale,path:editorialEntryPath(kind,t.locale,t.slug)})):[],ready&&kind!=='event'?{'@context':'https://schema.org','@type':kind==='news'?'NewsArticle':'Article',headline:entry.title,description:entry.summary,inLanguage:locale,mainEntityOfPage:'https://kikiz.ir'+editorialEntryPath(kind,locale,slug),...(entry.published_at?{datePublished:entry.published_at}:{}),publisher:{'@type':'Organization',name:'KIKIZ',url:'https://kikiz.ir/'}}:undefined)
   const dateValue=ready?(kind==='event'?entry.event_starts_at:entry.published_at):null
   const date=ready?formatDate(dateValue,locale,kind==='event'):''
   const pillar=ready?editorialPillars.find(p=>p.id===entry.pillar):null

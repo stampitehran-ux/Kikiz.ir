@@ -1,3 +1,4 @@
+import {setSeo} from './lib/seo'
 import {useEffect,useRef,useState} from 'react'
 import {editorialLocales,type EditorialLocale} from './lib/editorial'
 import {submissionConfig,submitPublicInquiry,SubmissionError,submissionDisciplines,type SubmissionKind} from './lib/submissions'
@@ -48,11 +49,8 @@ export default function SubmissionPage({kind}:{kind:SubmissionKind}){
  const [token,setToken]=useState(''),[captchaUnavailable,setCaptchaUnavailable]=useState(false),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState('')
  const successRef=useRef<HTMLHeadingElement>(null)
  useEffect(()=>{
-  document.documentElement.lang=locale;document.documentElement.dir=rtl?'rtl':'ltr';document.title=title+' | KIKIZ'
-  for(const [name,content] of [['description',intro],['robots','noindex, follow']]){
-   let meta=document.head.querySelector<HTMLMetaElement>('meta[name="'+name+'"]');if(!meta){meta=document.createElement('meta');meta.name=name;document.head.appendChild(meta)}meta.content=content
-  }
-  let canonical=document.head.querySelector<HTMLLinkElement>('link[rel=canonical]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}canonical.href='https://kikiz.ir'+routeFor(kind,locale)
+  setSeo({locale,title:title+' | KIKIZ',description:intro,path:routeFor(kind,locale),indexable:false})
+
  },[title,intro,locale,rtl,kind])
  useEffect(()=>{if(done)successRef.current?.focus()},[done])
  async function send(form:HTMLFormElement){

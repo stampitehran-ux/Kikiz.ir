@@ -148,10 +148,10 @@ test('article, official news and events have published-only localized readers an
   await page.screenshot({path:testInfo.outputPath('public-events.png'),fullPage:true});
   await page.locator('.thinks-story a').click();
   await expect(page.locator('.thinks-detail-head time')).toHaveAttribute('datetime',start);
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   await page.goto('/events/fa/private-event');
   await expect(page.getByRole('status')).toContainText('این نوشته پیدا نشد');
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   await page.goto('/articles/en');
   await expect(page.locator('html')).toHaveAttribute('dir','ltr');
   await expect(page.locator('.thinks-story')).toContainText('QA English article');

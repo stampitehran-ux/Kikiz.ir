@@ -1,6 +1,6 @@
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
-import { useRef, useState, lazy, Suspense } from 'react'
+import { useRef, useState, useEffect, lazy, Suspense } from 'react'
 import AboutPage from './AboutPage'
 import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
@@ -10,6 +10,7 @@ import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
 import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
+import {homeMeta,setSeo} from './lib/seo'
 
 const AdminProjectsPage=lazy(()=>import('./AdminProjectsPage'))
 const AdminMediaLibrary=lazy(()=>import('./admin/MediaLibrary'))
@@ -50,6 +51,7 @@ export default function App() {
   const isThinksRoute = currentPath === '/thinks' || currentPath.startsWith('/thinks/')
   const editorialKind = ([['/articles','article'],['/news','news'],['/events','event']] as const).find(([route]) => currentPath === route || currentPath.startsWith(route+'/'))?.[1]
   const adminEditorialKind = ({'/admin/articles':'article','/admin/news':'news','/admin/events':'event'} as const)[currentPath as '/admin/articles'|'/admin/news'|'/admin/events']
+  useEffect(()=>{if(currentPath==='/')setSeo(homeMeta)},[currentPath])
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
@@ -71,6 +73,7 @@ export default function App() {
   if (editorialKind) return <ThinksPage kind={editorialKind}/>
   if (adminEditorialKind) return <Suspense fallback={adminLoading}><AdminEditorialPage kind={adminEditorialKind}/></Suspense>
 
+  if(currentPath!=='/')return <NotFound/>
   return (
     <main className="site-shell">
       <motion.div className="reading-progress" style={{ scaleX: progress }} />
@@ -96,6 +99,11 @@ function BrandSymbol() {
       <circle className="brand-accent" cx="39" cy="40" r="2.2" />
     </svg>
   )
+}
+
+function NotFound(){
+ useEffect(()=>setSeo({title:'صفحه پیدا نشد | KIKIZ',description:'این صفحه در سایت کیکیز موجود نیست.',indexable:false}),[])
+ return <main className="people-content" dir="rtl"><h1>این صفحه پیدا نشد.</h1><p>برای ادامه به صفحه اصلی کیکیز برگردید.</p><a href="/">بازگشت به صفحه اصلی</a></main>
 }
 
 function SiteHeader() {

@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import {setSeo} from './seo'
 import { getPublishedProjects, type PublicProjectSummary } from './supabase'
 export const isProjectReviewPreview = import.meta.env.VITE_KIKIZ_REVIEW_PREVIEW === 'true'
 export function usePublishedProjects(){
@@ -16,17 +17,5 @@ export function usePublishedProjects(){
   return {records,state,reload:()=>setRetry(n=>n+1)}
 }
 export function setProjectMeta(title:string,description:string,path:string,indexable:boolean){
-  document.title=title
-  document.documentElement.lang='fa';document.documentElement.dir='rtl'
-  function meta(name:string,value:string,prop=false){
-    const attr=prop?'property':'name'
-    let node=document.head.querySelector<HTMLMetaElement>('meta['+attr+'="'+name+'"]')
-    if(!node){node=document.createElement('meta');node.setAttribute(attr,name);document.head.appendChild(node)}
-    node.content=value
-  }
-  meta('description',description);meta('robots',indexable?'index, follow':'noindex, follow')
-  meta('og:title',title,true);meta('og:description',description,true);meta('og:url','https://kikiz.ir'+path,true)
-  let canonical=document.head.querySelector<HTMLLinkElement>('link[rel=canonical]')
-  if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}
-  canonical.href='https://kikiz.ir'+path
+  setSeo({title,description,path,indexable})
 }

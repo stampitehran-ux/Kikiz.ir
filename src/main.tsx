@@ -8,12 +8,11 @@ import '@fontsource/eb-garamond/400-italic.css'
 import '@fontsource/lato/400.css'
 import '@fontsource/lato/700.css'
 
-if (import.meta.env.VITE_KIKIZ_REVIEW_PREVIEW === 'true' && window.location.pathname === '/') {
-  const robots = document.createElement('meta')
-  robots.name = 'robots'; robots.content = 'noindex, nofollow'
-  document.head.appendChild(robots)
+if (import.meta.env.VITE_KIKIZ_REVIEW_PREVIEW === 'true' || /^\/admin(?:\/|$)/.test(window.location.pathname)) {
+  let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
+  if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.appendChild(robots)}
+  robots.content = 'noindex, nofollow'
 }
-
 const TrafficConsent=import.meta.env.VITE_KIKIZ_TRAFFIC_ENABLED==='true'&&import.meta.env.VITE_KIKIZ_REVIEW_PREVIEW!=='true'
   ?lazy(()=>import('./TrafficConsent')):null
 

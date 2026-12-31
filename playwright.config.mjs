@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: ['**/projects-public.spec.mjs','**/submissions-enabled.spec.mjs','**/traffic-enabled.spec.mjs'],
+  testIgnore: ['**/projects-public.spec.mjs','**/submissions-enabled.spec.mjs','**/traffic-enabled.spec.mjs','**/seo-public.spec.mjs'],
   fullyParallel: true,
   reporter: 'list',
   outputDir: 'test-results',

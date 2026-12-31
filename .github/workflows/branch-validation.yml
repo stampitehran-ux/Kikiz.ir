@@ -32,7 +32,7 @@ jobs:
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify submission handler validation and fail-closed behavior
-        run: node --test supabase/tests/submission-handler.test.mjs supabase/tests/traffic-handler.test.mjs
+        run: node --test supabase/tests/submission-handler.test.mjs supabase/tests/traffic-handler.test.mjs server/tests/seo-handler.test.mjs
       - name: Set up Deno for Edge Runtime validation
         uses: denoland/setup-deno@v2
         with:
@@ -50,7 +50,9 @@ jobs:
       - name: Run desktop and mobile browser checks
         run: npm run test:e2e
       - name: Build default public project mode
-        run: VITE_KIKIZ_REVIEW_PREVIEW=false npm run build
+        run: VITE_KIKIZ_REVIEW_PREVIEW=false VITE_KIKIZ_RELEASE_CANDIDATE=true npm run build
+      - name: Verify real candidate HTML and sitemap adapter
+        run: node --test server/tests/seo-build.test.mjs
       - name: Verify published-only project CMS
         run: VITE_KIKIZ_REVIEW_PREVIEW=false npm run test:e2e -- --config=playwright.public-projects.config.mjs
       - name: Build isolated configured submission UI

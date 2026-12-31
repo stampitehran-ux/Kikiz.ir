@@ -17,7 +17,7 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 12 | CAPTCHA, rate limiting, spam/PII protection | Partial | Staged server validation/caps; provider, privacy and real in-region verification pending |
 | 13 | Analytics and admin dashboard | Partial | Staged operational and opt-in aggregate events; search and valid conversion measurement, retention schedule and real activation pending |
 | 14 | AI insights with supported hypotheses | Not complete | No paid service changes without approval |
-| 15 | Technical/content SEO and discoverability | Partial | Metadata foundation exists; sitemap/robots/structured data/crawl/keyword QA pending |
+| 15 | Technical/content SEO and discoverability | Partial | Staged canonical metadata, HTML-first adapter and published-only sitemap; actual host, Search Console, full locale/content/crawl QA pending |
 | 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Editorial and people routes localized; remaining pages/controls |
 | 17 | Light/Dark/System | Not complete | All routes deliberately art-directed |
 | 18 | Performance optimization | Partial | Build checked; budgets and measured Core Web Vitals still needed |
@@ -37,3 +37,5 @@ CI 202: [recovery commit 9207755](https://github.com/stampitehran-ux/Kikiz.ir/co
 **Current CI-verified implementation progress: 10/20 = 50%.** [Commit 54ba89b](https://github.com/stampitehran-ux/Kikiz.ir/commit/54ba89ba55c012fd1ff39fb9bf3becf687a3e581), [CI 203](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52963886757): 128 review + 10 public + 4 configured mock-provider browser checks = 142 passed, six intentional skips, zero failures; seven handler tests, three builds, Deno and disposable PostgreSQL role/concurrency/integration passed. Packages 9–11 complete in branch only; real provider/privacy/hosted activation remain open. No new hosted changes.
 
 CI 204: [Commit 6ac6a2e](https://github.com/stampitehran-ux/Kikiz.ir/commit/6ac6a2e311588e0d4ac2f0650e5ed9117b1e1799), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52965753760) green; 148 browser checks passed, six intentional skips, seven handler tests, three builds and real disposable PostgreSQL regression. #13 partial. No hosted analytics or actual traffic at this checkpoint.
+
+CI 205: [Commit 0768913](https://github.com/stampitehran-ux/Kikiz.ir/commit/076891351b08699a08f0a09c7fc067aa1cd317fd), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52966915187) green; 156 browser checks passed, six skips, 11 server handler tests, four builds, both local Deno disabled smoke and real disposable PostgreSQL integration. Aggregate traffic remains opt-in disabled; real search/conversion data and retention/activation approval pending. Progress 50%.

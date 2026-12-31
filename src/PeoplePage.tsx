@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import {setSeo,robots,alternatesFor} from './lib/seo'
 import {ArrowUpLeft,ArrowUpRight,RefreshCw} from 'lucide-react'
 import {getPublishedTeam} from './lib/supabase'
 import {editorialLocales,type EditorialLocale} from './lib/editorial'
@@ -27,7 +28,7 @@ export function usePublishedTeam(locale:EditorialLocale,enabled=true){
 function TeamDirectory({locale}:{locale:EditorialLocale}){
  const {rows,state,reload}=usePublishedTeam(locale)
  const copy=peopleCopy[locale]
- useEffect(()=>{const robots=document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');if(robots)robots.content=state==='ready'&&rows.length?'index, follow':'noindex, follow'},[state,rows.length])
+ useEffect(()=>{robots(state==='ready'&&rows.length>0)},[state,rows.length])
  if(state==='loading')return <p role="status">{copy.loading}</p>
  if(state==='error')return <div role="alert" className="people-state">{copy.error}<button type="button" onClick={reload}><RefreshCw size={15}/>{copy.retry}</button></div>
  if(!rows.length)return <p role="status">{copy.empty}</p>
@@ -46,10 +47,7 @@ export default function PeoplePage({kind}:{kind:'team'|'talent'}){
  const title=isTeam?copy.team:copy.talent,description=isTeam?copy.teamIntro:copy.talentIntro
  const Arrow=rtl?ArrowUpLeft:ArrowUpRight
  useEffect(()=>{
-  document.documentElement.lang=language;document.documentElement.dir=rtl?'rtl':'ltr';document.title=title+' | KIKIZ'
-  const setMeta=(name:string,content:string)=>{let el=document.head.querySelector<HTMLMetaElement>('meta[name="'+name+'"]');if(!el){el=document.createElement('meta');el.name=name;document.head.appendChild(el)}el.content=content}
-  setMeta('description',description);setMeta('robots',valid&&!isTeam?'index, follow':'noindex, follow')
-  let canonical=document.head.querySelector<HTMLLinkElement>('link[rel=canonical]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}canonical.href='https://kikiz.ir'+peopleRoute(kind,language)
+  setSeo({locale:language,title:!isTeam&&language==='fa'?'شبکه استعداد کیکیز | جذب نیروی رستوران و کافه':title+' | KIKIZ',description:!isTeam&&language==='fa'?'شبکه استعداد KIKIZ برای ارتباط حرفه‌ای و مسیر جذب و استخدام نیروهای رستوران، کافه و مهمان‌نوازی؛ نه سایت عمومی آگهی استخدام و نه تضمین شغل.':description,path:valid?peopleRoute(kind,language):undefined,indexable:valid&&!isTeam,alternates:valid&&!isTeam?alternatesFor('/talent'):[]})
  },[title,description,language,rtl,valid,kind])
  if(!valid)return <main className="thinks-public-page people-page" dir={rtl?'rtl':'ltr'}><section className="people-content"><h1>404</h1><a href={peopleRoute(kind,'fa')}>{title}</a></section></main>
  return <main className="thinks-public-page people-page" lang={language} dir={rtl?'rtl':'ltr'}>

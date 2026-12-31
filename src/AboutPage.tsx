@@ -1,3 +1,4 @@
+import {setSeo} from './lib/seo'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
@@ -317,11 +318,6 @@ function AboutContact() {
 }
 
 export default function AboutPage() {
-  useEffect(() => {
-    document.title = 'درباره کیکیز | KIKIZ — Food Brand Architects'
-    document.documentElement.lang = 'fa'
-    document.documentElement.dir = 'rtl'
-    document.querySelector('meta[name="description"]')?.setAttribute('content', 'با نگاه، رویکرد و روش کار KIKIZ آشنا شوید؛ همراه کسب‌وکارهای غذایی از ایده و هویت تا تجربه، عملیات و رشد.')
-  }, [])
+  useEffect(() => {setSeo({title:'درباره کیکیز | KIKIZ — Food Brand Architects',description:'با نگاه، رویکرد و روش کار KIKIZ آشنا شوید؛ همراه کسب\u200cوکارهای غذایی از ایده و هویت تا تجربه، عملیات و رشد.',path:'/about',indexable:true})}, [])
   return <main id="top" className="about-page"><AboutHeader /><AboutHero /><Thinking /><CapabilityMap /><Process /><Founders /><AboutContact /></main>
 }

@@ -1,0 +1,131 @@
+import {locales,kinds,paths,validSlug,publicProject,publicEditorial,publicTeam,indexPath,detailPath} from './public-seo-data.mjs';
+export const origin='https://kikiz.ir';
+const brand={'@context':'https://schema.org','@type':'Organization','@id':origin+'/#organization',name:'KIKIZ',url:origin+'/'};
+const website={'@context':'https://schema.org','@type':'WebSite',name:'KIKIZ',url:origin+'/',inLanguage:'fa',publisher:{'@id':origin+'/#organization'}};
+const staticPages={
+ '/':{title:'KIKIZ | مشاوره، طراحی و راه‌اندازی رستوران و کافه',description:'کیکیـز، همراه کسب‌وکارهای غذایی در طراحی کانسپت، هویت برند، منو، تجربه مهمان، عملیات و رشد. WE CARE ABOUT YOUR BUSINESS.',heading:'KIKIZ — Food Brand Architects',schema:{'@context':'https://schema.org','@graph':[brand,website]}},
+ '/about':{title:'درباره کیکیز | KIKIZ — Food Brand Architects',description:'با نگاه، رویکرد و روش کار KIKIZ آشنا شوید؛ همراه کسب‌وکارهای غذایی از ایده و هویت تا تجربه، عملیات و رشد.',heading:'درباره کیکیز'},
+ '/services':{title:'خدمات کیکیز | مشاوره و راه‌اندازی رستوران و کافه',description:'حوزه‌های همکاری KIKIZ در طراحی، ساخت و رشد کسب‌وکارهای غذایی: استراتژی و کانسپت، برند، منو، بازاریابی، عملیات، منابع انسانی و کنترل عملکرد.',heading:'خدمات کیکیز'}
+};
+const talent={
+ fa:['شبکه استعداد کیکیز','برای ارتباط حرفه‌ای با نیروهای حوزه رستوران و مهمان‌نوازی؛ نه یک سایت عمومی آگهی استخدام.'],
+ en:['KIKIZ Talent Network','A professional connection for restaurant and hospitality talent, not a public job board.'],
+ ar:['شبكة مواهب كيكيز','للتواصل المهني مع مواهب المطاعم والضيافة، وليس منصة عامة لإعلانات الوظائف.'],
+ zh:['KIKIZ 人才网络','连接餐饮与酒店服务行业的专业人才，而非公开招聘广告平台。']
+};
+const labels={
+ thinks:{fa:'KIKIZ THINKS',en:'KIKIZ THINKS',ar:'KIKIZ THINKS',zh:'KIKIZ THINKS'},
+ article:{fa:'مقالات',en:'Articles',ar:'المقالات',zh:'文章'},
+ news:{fa:'اخبار',en:'News',ar:'الأخبار',zh:'新闻'},
+ event:{fa:'رویدادها',en:'Events',ar:'الفعاليات',zh:'活动'},
+ team:{fa:'تیم کیکیز',en:'KIKIZ Team',ar:'فريق كيكيز',zh:'KIKIZ 团队'}
+};
+const indexMeta={
+ thinks:{fa:'یادداشت‌ها و دیدگاه‌های کیکیز در حوزه کسب‌وکارهای غذایی.',en:'KIKIZ perspectives and field notes on food businesses.',ar:'أفكار وملاحظات كيكيز حول الأعمال الغذائية.',zh:'KIKIZ 关于餐饮业务的观点与观察。'},
+ article:{fa:'مقالات منتشرشده کیکیز درباره کسب‌وکارهای غذایی.',en:'Published KIKIZ articles about food businesses.',ar:'مقالات كيكيز المنشورة حول الأعمال الغذائية.',zh:'KIKIZ 已发布的餐饮行业文章。'},
+ news:{fa:'اخبار منتشرشده کیکیز.',en:'Published news from KIKIZ.',ar:'أخبار كيكيز المنشورة.',zh:'KIKIZ 已发布的新闻。'},
+ event:{fa:'رویدادهای منتشرشده کیکیز.',en:'Published KIKIZ events.',ar:'فعاليات كيكيز المنشورة.',zh:'KIKIZ 已发布的活动。'},
+ team:{fa:'معرفی آدم‌ها و تخصص‌هایی که پشت کار کیکیز هستند.',en:'Meet the people and expertise behind KIKIZ.',ar:'تعرّف على الأشخاص والخبرات وراء كيكيز.',zh:'认识 KIKIZ 背后的团队与专业能力。'}
+};
+const publicNav=[['/','KIKIZ'],['/about','درباره ما'],['/services','خدمات'],['/projects','پروژه‌ها'],['/thinks','KIKIZ THINKS'],['/articles','مقالات'],['/news','اخبار'],['/events','رویدادها'],['/team','تیم'],['/talent','Talent Network']];
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const xml=esc;
+const clean=v=>typeof v==='string'?v.trim():'';
+function pathFor(base,locale){return base+(locale==='fa'?'':'/'+locale)}
+function languageLinks(base){return locales.map(locale=>({locale,path:pathFor(base,locale)}))}
+function attrs(o){return 'lang="'+o.locale+'" dir="'+(['fa','ar'].includes(o.locale)?'rtl':'ltr')+'"'}
+function page(o){return {status:200,locale:'fa',indexable:true,heading:o.title,...o}}
+function errorPage(status){return page({status,indexable:false,title:status===404?'صفحه پیدا نشد | KIKIZ':'صفحه در دسترس نیست | KIKIZ',description:status===404?'این صفحه در سایت کیکیز موجود نیست.':'دریافت اطلاعات در حال حاضر ممکن نیست.',heading:status===404?'این صفحه پیدا نشد.':'دریافت اطلاعات ممکن نیست.'})}
+const paragraph=v=>clean(v).split(/\n\s*\n/).filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('');
+const link=(path,label)=>'<a href="'+esc(path)+'">'+esc(label)+'</a>';
+function articleSchema(r,path){return {'@context':'https://schema.org','@type':r.kind==='news'?'NewsArticle':'Article',headline:r.title,description:r.summary,inLanguage:r.locale,datePublished:r.published_at,mainEntityOfPage:origin+path,publisher:{'@type':'Organization',name:'KIKIZ',url:origin+'/'}}}
+function alternatesForRecord(r,rows){
+ const unique=new Map([[r.locale,detailPath(r)]]);
+ for(const x of rows)if(publicEditorial(x)&&x.kind===r.kind&&x.translation_group===r.translation_group&&!unique.has(x.locale))unique.set(x.locale,detailPath(x));
+ return [...unique].map(([locale,path])=>({locale,path}));
+}
+function alternateMarkup(o){
+ if(!o.indexable||!o.alternates||o.alternates.length<2||!o.alternates.some(x=>x.locale===o.locale&&x.path===o.path))return '';
+ let result=o.alternates.map(a=>'<link rel="alternate" hreflang="'+esc(a.locale)+'" href="'+origin+esc(a.path)+'">').join('');
+ const fa=o.alternates.find(x=>x.locale==='fa');if(fa)result+='<link rel="alternate" hreflang="x-default" href="'+origin+esc(fa.path)+'">';return result;
+}
+export async function resolvePage(path,source,query=''){
+ if(Object.hasOwn(staticPages,path))return page({...staticPages[path],path,body:publicNav.filter(([p])=>p!==path).map(([p,label])=>'<p>'+link(p,label)+'</p>').join('')});
+ const part=path.split('/').filter(Boolean),base=part[0],locale=part[1]??'fa';
+ if(base==='admin')return page({indexable:false,private:true,title:'مدیریت کیکیز',description:'فضای مدیریت خصوصی',heading:'فضای مدیریت کیکیز'});
+ if((base==='apply'||base==='collaborate')&&part.length<=2&&locales.includes(locale))return page({locale,indexable:false,title:'KIKIZ',description:'فرم ارتباط با کیکیز',heading:'KIKIZ',path:pathFor('/'+base,locale)});
+ if(base==='talent'&&part.length<=2&&locales.includes(locale)){
+  const [title,description]=talent[locale];return page({locale,title:locale==='fa'?'شبکه استعداد کیکیز | جذب نیروی رستوران و کافه':title+' | KIKIZ',heading:title,description:locale==='fa'?'شبکه استعداد KIKIZ برای ارتباط حرفه‌ای و مسیر جذب و استخدام نیروهای رستوران، کافه و مهمان‌نوازی؛ نه سایت عمومی آگهی استخدام و نه تضمین شغل.':description,path:pathFor('/talent',locale),alternates:languageLinks('/talent')});
+ }
+ if(base==='projects'){
+  if(part.length===1){const rows=(await (source.projectsIndex?source.projectsIndex():source.projects())).filter(publicProject);
+   return page({path:'/projects',title:'پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری',description:'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.',heading:'پروژه‌های کیکیز',indexable:rows.length>0,body:rows.map(r=>'<p>'+link('/projects/'+r.slug,r.name)+'</p>').join('')});
+  }
+  if(part.length!==2||!validSlug(part[1]))return errorPage(404);
+  const r=await source.project(part[1]);if(!publicProject(r)||r.slug!==part[1])return errorPage(404);
+  return page({path:'/projects/'+r.slug,title:clean(r.seo_title)||r.name+' | KIKIZ — پرونده پروژه',description:clean(r.seo_description)||r.intro,heading:r.name,body:paragraph(r.intro)});
+ }
+ if(base==='team'&&part.length<=2&&locales.includes(locale)){
+  const rows=(await source.team(locale)).filter(r=>publicTeam(r)&&r.locale===locale);
+  return page({locale,path:pathFor('/team',locale),title:labels.team[locale]+' | KIKIZ',description:indexMeta.team[locale],heading:labels.team[locale],indexable:rows.length>0,body:rows.map(r=>'<article><h2>'+esc(r.name)+'</h2><p>'+esc(r.role_title)+'</p>'+paragraph(r.bio)+'</article>').join('')});
+ }
+ if(Object.hasOwn(kinds,base)&&part.length<=3&&locales.includes(locale)){
+  const kind=kinds[base];
+  if(part.length<=2){
+   const rows=(await source.editorial(kind,locale)).filter(r=>publicEditorial(r)&&r.kind===kind&&r.locale===locale);
+   const filtered=kind==='thinks'&&new URLSearchParams(query).has('pillar');
+   return page({locale,path:indexPath(kind,locale),title:'KIKIZ | '+labels[kind][locale],description:indexMeta[kind][locale],heading:labels[kind][locale],indexable:rows.length>0&&!filtered,body:rows.map(r=>'<article><h2>'+link(detailPath(r),r.title)+'</h2>'+paragraph(r.summary)+'</article>').join('')});
+  }
+  if(!validSlug(part[2]))return errorPage(404);
+  const r=await source.article(kind,locale,part[2]);
+  if(!publicEditorial(r)||r.kind!==kind||r.locale!==locale||r.slug!==part[2]||!clean(r.body))return errorPage(404);
+  const canonical=detailPath(r);
+  let alternatives=[];try{alternatives=alternatesForRecord(r,await source.translations(kind,r.translation_group))}catch{/* optional translations */}
+  return page({locale,path:canonical,title:(clean(r.seo_title)||r.title)+' | '+(kind==='thinks'?'KIKIZ THINKS':'KIKIZ '+labels[kind][locale]),description:clean(r.seo_description)||r.summary,heading:r.title,article:kind!=='event',alternates:alternatives,schema:kind==='event'?undefined:articleSchema(r,canonical),body:paragraph(r.summary)+paragraph(r.body)});
+ }
+ return errorPage(404);
+}
+export function renderPage(html,o){
+ // Only render inside the trusted Vite shell. All CMS content is escaped,
+ // including JSON-LD closing-tag injection. No snapshots of unpublished rows.
+ const robots=o.private?'noindex, nofollow':o.indexable?'index, follow':'noindex, follow';
+ let head='<title>'+esc(o.title)+'</title><meta name="description" content="'+esc(o.description)+'"><meta name="robots" content="'+robots+'">';
+ for(const [name,value] of [['og:title',o.title],['og:description',o.description],['og:type',o.article?'article':'website'],['og:site_name','KIKIZ']])head+='<meta property="'+name+'" content="'+esc(value)+'">';
+ for(const [name,value] of [['twitter:card','summary'],['twitter:title',o.title],['twitter:description',o.description]])head+='<meta name="'+name+'" content="'+esc(value)+'">';
+ if(o.path)head+='<link rel="canonical" href="'+origin+esc(o.path)+'"><meta property="og:url" content="'+origin+esc(o.path)+'">';
+ head+=alternateMarkup(o);
+ if(o.indexable&&o.schema)head+='<script type="application/ld+json" data-kikiz-seo="true">'+JSON.stringify(o.schema).replace(/</g,'\\u003c')+'</script>';
+ const fallback='<main '+attrs(o)+'><h1>'+esc(o.heading)+'</h1><p>'+esc(o.description)+'</p>'+(o.body??'')+'</main>';
+ return html.replace(/<html\b[^>]*>/i,'<html '+attrs(o)+'>')
+  .replace(/<title>[^<]*<\/title>/gi,'')
+  .replace(/<meta\b[^>]*(?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi,'')
+  .replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/gi,'')
+  .replace('</head>',()=>head+'</head>').replace(/<div id="root"><\/div>/,()=>'<div id="root">'+fallback+'</div>');
+}
+export async function renderSitemap(source){
+ const [projects,editorial,team]=await Promise.all([source.projects(),source.editorialAll(),source.teamAll()]);
+ const urls=new Set(Object.keys(staticPages));for(const l of locales)urls.add(pathFor('/talent',l));
+ for(const r of projects.filter(publicProject)){urls.add('/projects');urls.add('/projects/'+r.slug)}
+ for(const r of editorial.filter(publicEditorial)){urls.add(indexPath(r.kind,r.locale));urls.add(detailPath(r))}
+ for(const r of team.filter(publicTeam))urls.add(pathFor('/team',r.locale));
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...urls].sort().map(p=>'<url><loc>'+xml(origin+p)+'</loc></url>').join('')+'</urlset>';
+}
+export function createSeoHandler({html,source,releaseEnabled=false}){
+ return async request=>{
+  const u=new URL(request.url),path=u.pathname.replace(/\/+$/,'')||'/';
+  const live=releaseEnabled===true&&u.origin===origin&&/<meta name="kikiz-build-mode" content="release-candidate"\s*\/?>/.test(html);
+  const noindex={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
+  const respond=(body,status,type,heads={})=>new Response(request.method==='HEAD'?null:body,{status,headers:{'Content-Type':type,...heads}});
+  if(request.method!=='GET'&&request.method!=='HEAD')return respond('',405,'text/plain',noindex);
+  if(path==='/robots.txt')return respond(live?'User-agent: *\nDisallow:\nSitemap: '+origin+'/sitemap.xml\n':'User-agent: *\nDisallow: /\n',200,'text/plain; charset=utf-8',{'Cache-Control':'no-store'});
+  if(path==='/sitemap.xml'){
+   if(!live)return respond('',404,'text/plain',noindex);
+   try{return respond(await renderSitemap(source),200,'application/xml; charset=utf-8',{'Cache-Control':'no-store'})}catch{return respond('',503,'text/plain',noindex)}
+  }
+  if(!live)return respond(renderPage(html,{...errorPage(200),private:true,title:'KIKIZ — پیش‌نمایش',description:'پیش‌نمایش خصوصی کیکیز',heading:'KIKIZ'}),200,'text/html; charset=utf-8',noindex);
+  let pageInfo;try{pageInfo=await resolvePage(path,source,u.search)}catch{pageInfo=errorPage(503)}
+  // Alias normalization only for a known real route. Preserve query filters.
+  if(pageInfo.status===200&&pageInfo.path&&u.pathname!==pageInfo.path)return new Response(null,{status:308,headers:{Location:origin+pageInfo.path+u.search,'Cache-Control':'no-store'}});
+  return respond(renderPage(html,pageInfo),pageInfo.status,'text/html; charset=utf-8',pageInfo.indexable?{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}:{...noindex,'X-Robots-Tag':pageInfo.private?'noindex, nofollow':'noindex, follow'});
+ };
+}

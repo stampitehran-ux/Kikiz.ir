@@ -13,7 +13,7 @@ test('unconfigured form routes have no submit inputs, no third-party widget and 
    await expect(page.locator('form')).toHaveCount(0);
    await expect(page.locator('html')).toHaveAttribute('lang',locale);
    await expect(page.locator('html')).toHaveAttribute('dir',['fa','ar'].includes(locale)?'rtl':'ltr');
-   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
    const result=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
    expect(result.s).toBeLessThanOrEqual(result.w);
   }
