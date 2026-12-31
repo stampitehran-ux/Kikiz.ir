@@ -124,7 +124,7 @@ function Hero() {
 
       <div className="hero-grid">
         <div className="hero-copy" dir="ltr">
-          <p className="hero-pretitle" dir="rtl">ما فقط به ظاهر برند فکر نمی‌کنیم؛ به تمام چیزی فکر می‌کنیم که آن را زنده نگه می‌دارد.</p>
+          <p className="hero-pretitle" dir="rtl">ما فقط به ظاهر برند فکر نمی‌کنیم؛ به سیستمی فکر می‌کنیم که هر روز آن را زنده نگه می‌دارد.</p>
           <h1 className="hero-title" lang="en">
             <span className="title-line title-line-one">WE <span className="care-word">CARE
               <svg className="care-circle" viewBox="0 0 260 112" aria-hidden="true">
@@ -134,6 +134,13 @@ function Hero() {
             <span className="title-line title-line-two">ABOUT YOUR</span>
             <span className="title-line title-line-three">BUSINESS<span className="title-period">.</span></span>
           </h1>
+          <div className="hero-margin-note" dir="rtl">
+            <span>از ایده تا روزهای واقعی اجرا</span>
+            <svg viewBox="0 0 170 42" aria-hidden="true">
+              <path d="M5 10 C43 2 88 4 120 18 S150 28 163 19" />
+              <path d="M150 11 L164 19 L151 27" />
+            </svg>
+          </div>
           <div className="hero-bottom-copy" dir="rtl">
             <p>از ایده تا افتتاح، از هویت تا عملیات و رشد. کنار کسب‌وکارهای غذایی می‌ایستیم؛ با فکر دقیق، دست‌های درگیر و توجه به جزئیات واقعی.</p>
             <a className="text-link" href="/about">بیشتر درباره نگاه ما <ArrowUpLeft size={16} /></a>
@@ -187,7 +194,7 @@ function Hero() {
             <span className="sheet-stamp">K—01</span>
           </div>
           <div className="art-note art-note-one"><span className="note-star">✳</span> every detail<br />has a job</div>
-          <div className="art-note art-note-two">NOT JUST<br />A PRETTY ROOM.</div>
+          <div className="art-note art-note-two">NOT JUST<br />A FIRST IMPRESSION.</div>
           <span className="art-caption">A SMALL STUDY OF HOW THINGS WORK.</span>
         </div>
       </div>
