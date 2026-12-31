@@ -160,6 +160,9 @@ test('the independent About page route renders its editorial story in Persian RT
   await expect(page.locator('h1')).toContainText('WE CARE');
   await expect(page.locator('#our-thinking')).toBeAttached();
   await expect(page.locator('.about-capability-row')).toHaveCount(5);
+  await expect(page.locator('.about-capability-sketch')).toHaveCount(5);
+  await expect(page.locator('.about-capability-note-hand')).toHaveCount(5);
+  await expect(page.locator('.about-capability-field-intro')).toContainText('پنج حوزه');
   await expect(page.locator('.about-principles article')).toHaveCount(3);
   await expect(page.locator('.about-founder-list strong').nth(0)).toBeVisible();
   await expect(page.locator('.about-founder-list strong').nth(1)).toBeVisible();
@@ -309,5 +312,7 @@ test('About capability rows keep usable text columns on mobile', async ({ page }
     expect(item.title).toBeLessThanOrEqual(item.row);
     expect(item.copy).toBeLessThanOrEqual(item.row);
   }
+  await expect(page.locator('.about-capability-sketch')).toHaveCount(5);
+  await expect(page.locator('.about-capability-note-hand')).toHaveCount(5);
   await page.locator('.about-capabilities').screenshot({ path: testInfo.outputPath('about-capabilities-mobile-layout.png') });
 });
