@@ -72,7 +72,7 @@ export default function AdminProjectsPage() {
       const saved = await saveProject({ ...active, status: status ?? active.status, published_at: status === 'published' ? new Date().toISOString() : active.published_at })
       setRecords(current => [...current.filter(item => item.id !== '__new__' && item.id !== saved.id), saved].sort((a,b) => a.sort_order - b.sort_order))
       setActiveId(saved.id ?? null); setActiveNew(false); setDirty(false)
-      setMessage(status === 'published' ? 'پروژه منتشر شد و در سایت قابل مشاهده است.' : status === 'draft' ? 'پروژه از انتشار خارج شد.' : 'تغییرات در دیتابیس ذخیره شد.')
+      setMessage(status === 'published' ? 'پروژه منتشر شد و در سایت قابل مشاهده است.' : status === 'draft' && active.status === 'published' ? 'پروژه از انتشار خارج شد.' : 'پیش‌نویس در دیتابیس ذخیره شد.')
     } catch (e) { setError(e instanceof Error ? e.message : 'ذخیره‌سازی ناموفق بود.') }
     finally { setBusy(false) }
   }
