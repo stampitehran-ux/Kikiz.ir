@@ -429,14 +429,14 @@ test('About capability rows keep usable text columns on mobile', async ({ page }
 
 
 
-test('KIKIZ admin route requires authenticated admin login and has no public signup', async ({ page }) => {
+test('KIKIZ admin route requires authenticated admin login and has no signup UI', async ({ page }) => {
   await page.goto('/admin/projects');
   await expect(page).toHaveTitle(/مدیریت پروژه‌ها/i);
   await expect(page.getByRole('heading', { name: 'ورود به مدیریت کیکیز' })).toBeVisible();
   await expect(page.getByLabel('ایمیل کاری')).toBeVisible();
   await expect(page.getByLabel('رمز عبور')).toBeVisible();
   await expect(page.getByRole('button', { name: 'ورود امن' })).toBeVisible();
-  await expect(page.getByText(/ثبت‌نام عمومی غیرفعال است/)).toBeVisible();
+  await expect(page.getByText(/ثبت‌نام از این پنل ممکن نیست/)).toBeVisible();
   await expect(page.locator('.admin-project-item')).toHaveCount(0);
 });
 

@@ -3,7 +3,7 @@ import {ArrowRight,Folder,ImagePlus,RefreshCw,Search,UploadCloud} from 'lucide-r
 import {listProjectMedia,MEDIA_PAGE_SIZE,uploadProjectImage,type MediaListItem} from '../lib/supabase'
 import {ProjectMediaImage} from '../lib/ProjectMedia'
 import {validateImageFile} from '../lib/project-media'
-import {AdminLogin,AdminWorkspace,useAdminAccess} from './AdminWorkspace'
+import {AdminLogin,AdminSessionCheck,AdminWorkspace,useAdminAccess} from './AdminWorkspace'
 import './media-library.css'
 
 type BrowserProps={onSelect?:(path:string)=>void;excluded?:string[];disabled?:boolean}
@@ -62,7 +62,7 @@ export function MediaBrowser({onSelect,excluded=[],disabled=false}:BrowserProps)
 }
 
 export default function AdminMediaLibrary(){
-  const {user,setUser,logout}=useAdminAccess('کتابخانه رسانه')
+  const {user,setUser,logout,checking,notice}=useAdminAccess('کتابخانه رسانه')
   const [busy,setBusy]=useState(false)
   const uploading=useRef(false)
   const [message,setMessage]=useState('')
@@ -75,7 +75,8 @@ export default function AdminMediaLibrary(){
     catch(e){setError(e instanceof Error?e.message:'آپلود ناموفق بود.')}
     finally{uploading.current=false;setBusy(false)}
   }
-  if(!user)return <AdminLogin onLogin={setUser}/>
+  if(checking)return <AdminSessionCheck/>
+  if(!user)return <AdminLogin onLogin={setUser} notice={notice}/>
   return <AdminWorkspace section="media" user={user} onLogout={()=>{if(!busy)logout()}}>
     <div className="admin-content"><div className="admin-heading"><div><span className="admin-kicker">MEDIA / STUDIO ARCHIVE</span><h1>کتابخانه رسانه</h1><p>مرور و افزودن تصاویر موجود؛ بدون حذف خودکار فایل‌ها.</p></div><label className="admin-primary-button media-upload-label" aria-disabled={busy}><UploadCloud size={16}/> آپلود تصویر<input type="file" aria-label="آپلود تصویر" accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy} onChange={e=>{const file=e.target.files?.[0];e.target.value='';void upload(file)}}/></label></div>
       <p className="admin-media-warning">تا تأیید خصوصی‌سازی مخزن، فقط تصاویر غیرمحرمانه و تأییدشده برای انتشار آپلود کنید. فایل‌های استخدام و اطلاعات شخصی مجاز نیستند.</p>

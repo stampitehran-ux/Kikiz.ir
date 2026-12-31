@@ -1,6 +1,6 @@
 # Media safety and project limits
 
-Current hosted project-media bucket is public; owner-authorized development project had zero assets at last read-only inspection. Do not upload confidential media or recruitment files; no claim that unpublished asset bytes are protected today. Project row RLS still hides drafts, but storage URLs are a separate security boundary.
+At the initial audit the hosted project-media bucket was public; after the owner-authorized migration it is private (verified), with zero stored assets. Actual file-level read/write verification is still pending. Do not upload confidential media or recruitment files; no claim that unpublished asset bytes are protected today. Project row RLS still hides drafts, but storage URLs are a separate security boundary.
 
 The staged migration enforces maximum three linked images inclusive of cover and the nonempty published introduction. Publication timestamps derive from server transition. Browser validation rejects unsupported/oversize/header-mismatch selections before contacting Storage, and uses extension from validated type. An upload success is not a saved record; persist links by saving the project. Removing a reference is not deleting the storage object.
 

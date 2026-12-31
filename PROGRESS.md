@@ -4,7 +4,7 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | # | Work package | CI-verified branch milestone | Hosted/remaining gate |
 |---|---|---|---|
 | 1 | Existing architecture, six handover docs, CI audit | Complete | Update docs every stage |
-| 2 | Authentication and manager access | Partial | Owner role/email verified; live sign-in and signup setting unresolved |
+| 2 | Authentication and manager access | Partial | Owner role/email confirmed; server-checked local session and scoped logout staged; actual owner sign-in and backend signup setting unresolved |
 | 3 | Project CMS and published archive | Complete | Hosted schema active, actual owner CRUD still unverified |
 | 4 | KIKIZ THINKS editorial CMS/readers | Complete | Hosted schema active; real owner content/write pending |
 | 5 | Articles and news/events CMS/readers | Complete | Hosted schema active; real owner content/write pending |
@@ -25,3 +25,5 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 20 | Final release QA and owner acceptance | Not complete | No public deployment or main merge |
 
 **CI-verified implementation progress: 7/20 = 35%.** Latest feature commit 41c7e523d043c17e63cb2a63d55c652d120700e7, CI 197 https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52956199509: 104 review tests + 10 public tests = 114 passed, 6 intentional skips, both builds and nine staged migrations/five disposable database tests. No failure. No production changes. Auth remains an explicit open gate, not a counted completed package.
+
+Auth follow-up: CI 198 verified 114 passed / 6 intentional skips after migration reconciliation. Current branch adds server session restore and scoped logout plus a staged least-privilege/index migration; actual owner login, backend signup setting and hosted application still pending, so package #2 remains partial.

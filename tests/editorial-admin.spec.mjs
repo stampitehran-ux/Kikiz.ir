@@ -12,6 +12,8 @@ async function setup(page, { admin = true, initial = [] } = {}) {
   const writes = [];
   let serial = 0;
   await page.route('**/auth/v1/token?grant_type=password', route => response(route, auth(admin)));
+  await page.route('**/auth/v1/user',route=>response(route,auth(admin).user));
+  await page.route('**/auth/v1/logout?scope=local',route=>route.fulfill({status:204}));
   await page.route('**/rest/v1/projects?*', route => response(route, []));
   await page.route('**/rest/v1/editorial_entries**', async route => {
     const req = route.request();

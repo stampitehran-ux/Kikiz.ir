@@ -6,6 +6,8 @@ const project=(id)=>({id,slug:id,name:'QA project '+id,category:'test',status:'d
 async function setup(page,{failAt=0,delay=0}={}){
   const rows=[project('qa-media'),project('qa-other')],uploads=[],writes=[];
   await page.route('**/auth/v1/token?grant_type=password',route=>response(route,{access_token:'qa-media-token',refresh_token:'qa-media-refresh',expires_in:3600,user:{id:'qa-admin',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}}}));
+  await page.route('**/auth/v1/user',route=>response(route,{id:'qa-admin',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}}));
+  await page.route('**/auth/v1/logout?scope=local',route=>route.fulfill({status:204}));
   await page.route('**/rest/v1/projects?*',async route=>{
     const req=route.request(),url=new URL(req.url());
     if(req.method()==='GET')return response(route,rows);

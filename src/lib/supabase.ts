@@ -29,7 +29,10 @@ export type AuthUser = { id: string; email?: string; app_metadata?: Record<strin
 type AuthSession = { access_token: string; refresh_token: string; expires_at: number; user: AuthUser }
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
-const SESSION_KEY = 'kikiz-admin-auth-v1'
+export const SESSION_KEY = 'kikiz-admin-auth-v1'
+export const SESSION_INVALID_EVENT='kikiz-admin-session-invalid'
+let sessionRevision=0
+let refreshInFlight:Promise<string|null>|null=null
 
 function config() {
   if (!URL || !KEY) throw new Error('اتصال دیتابیس تنظیم نشده است. متغیرهای محیطی Supabase را بررسی کنید.')
@@ -41,13 +44,15 @@ export function readSession(): AuthSession | null {
     if (!raw) return null
     const session = JSON.parse(raw) as AuthSession
     return session?.user?.app_metadata?.role === 'kikiz_admin' &&
-      typeof session.access_token === 'string' && typeof session.refresh_token === 'string' &&
+      typeof session.user.id==='string' && !!session.user.id &&
+      typeof session.access_token === 'string' && !!session.access_token && typeof session.refresh_token === 'string' && !!session.refresh_token &&
       Number.isFinite(session.expires_at) ? session : null
   } catch { return null }
 }
 function storeSession(session: AuthSession | null) {
+  sessionRevision++
   if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-  else localStorage.removeItem(SESSION_KEY)
+  else {localStorage.removeItem(SESSION_KEY);window.dispatchEvent(new Event(SESSION_INVALID_EVENT))}
 }
 async function authFetch(path: string, body: unknown) {
   const { url, key } = config()
@@ -59,18 +64,53 @@ async function authFetch(path: string, body: unknown) {
   return data
 }
 async function currentAccessToken() {
-  const session = readSession()
-  if (!session) return null
-  if (session.expires_at > Math.floor(Date.now() / 1000) + 60) return session.access_token
-  try {
-    const data = await authFetch('token?grant_type=refresh_token', { refresh_token: session.refresh_token })
-    if (data.user?.app_metadata?.role !== 'kikiz_admin') { storeSession(null); return null }
-    storeSession({ ...data, expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600) })
-    return data.access_token as string
-  } catch {
-    storeSession(null)
+  const session=readSession()
+  if(!session)return null
+  if(session.expires_at>Math.floor(Date.now()/1000)+60)return session.access_token
+  if(refreshInFlight)return refreshInFlight
+  const revision=sessionRevision
+  const refresh=async()=>{
+    try{
+      const data=await authFetch('token?grant_type=refresh_token',{refresh_token:session.refresh_token})
+      // An old refresh must not overwrite logout or a newly selected session.
+      if(revision!==sessionRevision||readSession()?.refresh_token!==session.refresh_token)return null
+      if(data.user?.app_metadata?.role!=='kikiz_admin'||data.user.id!==session.user.id||typeof data.access_token!=='string'||typeof data.refresh_token!=='string'){
+        storeSession(null);return null
+      }
+      storeSession({...data,expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600)})
+      return data.access_token as string
+    }catch{
+      if(revision===sessionRevision&&readSession()?.refresh_token===session.refresh_token)storeSession(null)
+      return null
+    }
+  }
+  refreshInFlight=refresh()
+  try{return await refreshInFlight}finally{refreshInFlight=null}
+}
+
+// Local storage is an untrusted cache. Verify cached admin identity at the Auth
+// server before mounting any privileged workspace. RLS stays authoritative.
+export async function restoreAdminSession(signal?:AbortSignal):Promise<AuthUser|null>{
+  const session=readSession()
+  if(!session)return null
+  const token=await currentAccessToken()
+  if(!token||signal?.aborted)return null
+  const revision=sessionRevision
+  const {url,key}=config()
+  try{
+    const response=await fetch(url+'/auth/v1/user',{signal,cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+token}})
+    const user=await response.json().catch(()=>({})) as AuthUser
+    if(signal?.aborted||revision!==sessionRevision||readSession()?.access_token!==token)return null
+    if(!response.ok||user.id!==session.user.id||user.app_metadata?.role!=='kikiz_admin'){storeSession(null);return null}
+    return user
+  }catch{
+    if(!signal?.aborted&&revision===sessionRevision&&readSession()?.access_token===token)storeSession(null)
     return null
   }
+}
+async function revokeLocalToken(token:string):Promise<boolean>{
+  try{const {url,key}=config();const response=await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token}});return response.ok}
+  catch{return false}
 }
 async function request(path: string, init: RequestInit = {}, requireAuth = false) {
   const { url, key } = config()
@@ -87,20 +127,28 @@ async function request(path: string, init: RequestInit = {}, requireAuth = false
   })
   if (response.status === 204) return null
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.message || data.msg || data.error || 'درخواست به سرور ناموفق بود.')
+  if (!response.ok) {
+    if(requireAuth&&response.status===401&&readSession()?.access_token===token)storeSession(null)
+    throw new Error(data.message || data.msg || data.error || 'درخواست به سرور ناموفق بود.')
+  }
   return data
 }
 export async function signIn(email: string, password: string) {
   const data = await authFetch('token?grant_type=password', { email: email.trim(), password })
   const session: AuthSession = { ...data, expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600) }
-  if (session.user?.app_metadata?.role !== 'kikiz_admin') {
+  if (session.user?.app_metadata?.role !== 'kikiz_admin' || !session.user.id || typeof session.access_token!=='string' || typeof session.refresh_token!=='string') {
     storeSession(null)
+    if(typeof session.access_token==='string')void revokeLocalToken(session.access_token)
     throw new Error('این حساب دسترسی مدیریت کیکیز ندارد.')
   }
   storeSession(session)
   return session.user
 }
-export function signOut() { storeSession(null) }
+export async function signOut():Promise<boolean> {
+  const session=readSession()
+  storeSession(null) // fail closed locally even if the network is unavailable
+  return session?revokeLocalToken(session.access_token):true
+}
 export async function getProjects(includeArchived = false): Promise<ProjectRecord[]> {
   const query = includeArchived ? 'select=*&order=sort_order.asc,name.asc' : 'select=*&status=neq.archived&order=sort_order.asc,name.asc'
   return request('/rest/v1/projects?' + query, {}, includeArchived) as Promise<ProjectRecord[]>
@@ -167,7 +215,7 @@ export async function downloadProjectMedia(path:string,admin=false,signal?:Abort
   const response=await fetch(url+'/storage/v1/object/authenticated/project-media/'+path.split('/').map(encodeURIComponent).join('/'),{
     signal,cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+(token||key)}
   })
-  if(!response.ok)throw new Error('دریافت تصویر ممکن نیست.')
+  if(!response.ok){if(admin&&response.status===401&&readSession()?.access_token===token)storeSession(null);throw new Error('دریافت تصویر ممکن نیست.')}
   const blob=await response.blob()
   if(!['image/jpeg','image/png','image/webp','image/avif'].includes(blob.type)||!blob.size||blob.size>10*1024*1024)throw new Error('فایل تصویر نامعتبر است.')
   return blob

@@ -86,3 +86,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/private_project_media.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/editorial_media_covers.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/team_members.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/cms_least_privilege.sql

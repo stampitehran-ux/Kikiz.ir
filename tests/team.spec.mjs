@@ -5,6 +5,8 @@ const row=(slug,status='draft',locale='fa')=>({id:'qa-'+slug,slug,status,locale,
 async function mock(page,initial=[],admin=true){
  let rows=[...initial],writes=[],publicReads=[];
  await page.route('**/auth/v1/token?grant_type=password',route=>reply(route,admin?session:{...session,user:{...session.user,app_metadata:{},user_metadata:{role:'kikiz_admin'}}}));
+ await page.route('**/auth/v1/user',route=>reply(route,session.user));
+  await page.route('**/auth/v1/logout?scope=local',route=>route.fulfill({status:204}));
  await page.route('**/rest/v1/team_members**',async route=>{
   const req=route.request(),q=new URL(req.url()).searchParams;
   if(req.method()==='GET'&&q.get('status')==='eq.published'){

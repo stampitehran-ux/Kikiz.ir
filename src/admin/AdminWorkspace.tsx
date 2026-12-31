@@ -1,14 +1,37 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, BookOpen, Calendar, ChevronDown, FilePlus2, ImagePlus, Newspaper, ScrollText, LockKeyhole, LogOut, Settings2, Users } from 'lucide-react'
-import { readSession, signIn, signOut, type AuthUser } from '../lib/supabase'
+import { readSession, restoreAdminSession, SESSION_KEY, SESSION_INVALID_EVENT, signIn, signOut, type AuthUser } from '../lib/supabase'
 import { editorialModules, type EditorialKind } from '../lib/editorial'
 import '../admin-projects.css'
 
 export function useAdminAccess(title: string) {
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    const session = readSession()
-    return session?.user?.app_metadata?.role === 'kikiz_admin' ? session.user : null
-  })
+  const [user,setUser]=useState<AuthUser|null>(null)
+  const [checking,setChecking]=useState(()=>!!readSession())
+  const [notice,setNotice]=useState('')
+  useEffect(()=>{
+    let controller:AbortController|undefined
+    let timer:number|undefined
+    const stop=()=>{controller?.abort();window.clearTimeout(timer)}
+    const verify=()=>{
+      stop()
+      if(!readSession()){setUser(null);setChecking(false);return}
+      controller=new AbortController()
+      const current=controller
+      setChecking(true);setUser(null)
+      timer=window.setTimeout(()=>{if(!current.signal.aborted){current.abort();setUser(null);setChecking(false);setNotice('ارتباط با سرور احراز هویت برقرار نشد؛ دوباره امتحان کنید.')}},15000)
+      restoreAdminSession(current.signal).then(result=>{
+        if(current.signal.aborted)return
+        window.clearTimeout(timer);setUser(result);setChecking(false)
+        if(!result)setNotice('نشست مدیریت معتبر نیست یا دسترسی به سرور ممکن نیست؛ دوباره وارد شوید.')
+      }).catch(()=>{if(!current.signal.aborted){window.clearTimeout(timer);setUser(null);setChecking(false);setNotice('بررسی نشست ناموفق بود.')}})
+    }
+    const changed=(event:StorageEvent)=>{if(event.key===SESSION_KEY||event.key===null)verify()}
+    verify()
+    window.addEventListener('storage',changed)
+    const invalid=()=>{setUser(null);setChecking(false)}
+    window.addEventListener(SESSION_INVALID_EVENT,invalid)
+    return ()=>{stop();window.removeEventListener('storage',changed);window.removeEventListener(SESSION_INVALID_EVENT,invalid)}
+  },[])
   useEffect(() => {
     document.documentElement.lang = 'fa'
     document.documentElement.dir = 'rtl'
@@ -22,17 +45,19 @@ export function useAdminAccess(title: string) {
     robots.content = 'noindex, nofollow'
   }, [title])
   function logout() {
-    signOut()
-    setUser(null)
+    setUser(null);setNotice('')
+    void signOut().then(ok=>{if(!ok)setNotice('نشست این دستگاه پاک شد، ولی تأیید خروج از سرور دریافت نشد.')})
   }
-  return { user, setUser, logout }
+  return { user, setUser, logout,checking,notice }
 }
 
 function AdminBrand() {
   return <a className="admin-brand" href="/" dir="ltr"><span className="admin-brand-mark">K</span><span>KIKIZ <small>STUDIO</small></span></a>
 }
 
-export function AdminLogin({ onLogin }: { onLogin: (user: AuthUser) => void }) {
+export function AdminSessionCheck(){return <main className="admin-projects admin-login-shell" dir="rtl"><section className="admin-login-card"><AdminBrand/><h1>بررسی نشست مدیریت</h1><p role="status">در حال تأیید دسترسی با سرور…</p></section></main>}
+
+export function AdminLogin({ onLogin,notice='' }: { onLogin: (user: AuthUser) => void;notice?:string }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -43,6 +68,7 @@ export function AdminLogin({ onLogin }: { onLogin: (user: AuthUser) => void }) {
       <span className="admin-kicker">PRIVATE WORKSPACE / AUTHENTICATED ACCESS</span>
       <h1>ورود به مدیریت کیکیز</h1>
       <p>این بخش فقط برای اعضای مجاز تیم مدیریت در دسترس است.</p>
+      {notice&&<p role="status" className="admin-notice">{notice}</p>}
       <form onSubmit={async event => {
         event.preventDefault()
         setBusy(true); setError('')
@@ -55,7 +81,7 @@ export function AdminLogin({ onLogin }: { onLogin: (user: AuthUser) => void }) {
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary-button" disabled={busy}>{busy ? 'در حال بررسی…' : 'ورود امن'} <ArrowRight size={15} /></button>
       </form>
-      <span className="admin-login-foot"><LockKeyhole size={14} /> ثبت‌نام عمومی غیرفعال است؛ حساب مدیر باید از پنل امن Supabase ساخته و نقش مدیریتی دریافت کند.</span>
+      <span className="admin-login-foot"><LockKeyhole size={14} /> ثبت‌نام از این پنل ممکن نیست؛ حساب مدیر باید از پنل امن Supabase ساخته و نقش مدیریتی دریافت کند.</span>
     </section>
   </main>
 }

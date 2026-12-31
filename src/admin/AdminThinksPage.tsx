@@ -2,7 +2,7 @@ import {MediaBrowser} from './MediaLibrary'
 import {ProjectMediaImage} from '../lib/ProjectMedia'
 import { useEffect, useMemo, useState } from 'react'
 import { Archive, BookOpen, Check, FilePlus2, Languages, RefreshCw, Search, Trash2 } from 'lucide-react'
-import { AdminLogin, AdminWorkspace, useAdminAccess } from './AdminWorkspace'
+import { AdminLogin, AdminSessionCheck, AdminWorkspace, useAdminAccess } from './AdminWorkspace'
 import { deleteEditorialEntry, listAdminEditorial, saveEditorialEntry } from '../lib/supabase'
 import { editorialLocales, editorialPillars, editorialStatuses, editorialModules, emptyEditorialEntry, validateEditorial, fromLocalDateInput, toLocalDateInput, type EditorialEntry, type EditorialKind, type EditorialLocale, type EditorialPillar, type EditorialStatus } from '../lib/editorial'
 import './admin-thinks.css'
@@ -13,7 +13,7 @@ export default function AdminThinksPage(){return <AdminEditorialPage kind="think
 export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
   const module=editorialModules[kind]
   const isThinks=kind==='thinks'
-  const { user, setUser, logout } = useAdminAccess('مدیریت '+module.label)
+  const { user, setUser, logout,checking,notice } = useAdminAccess('مدیریت '+module.label)
   const [records, setRecords] = useState<EditorialEntry[]>([])
   const [draft, setDraft] = useState<EditorialEntry | null>(null)
   const [query, setQuery] = useState('')
@@ -108,7 +108,8 @@ export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
   }
   function leave() { if (canLeave()) logout() }
 
-  if (!user) return <AdminLogin onLogin={setUser} />
+  if(checking)return <AdminSessionCheck/>
+  if (!user) return <AdminLogin onLogin={setUser} notice={notice}/>
   return <AdminWorkspace section={kind} user={user} onLogout={leave} count={records.length}>
     <div className="admin-content admin-thinks">
       <div className="admin-heading thinks-admin-heading">

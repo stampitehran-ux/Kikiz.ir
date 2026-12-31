@@ -1,13 +1,13 @@
 import {useEffect,useMemo,useState} from 'react'
 import {Archive,Check,FilePlus2,RefreshCw,Search,Trash2,Users} from 'lucide-react'
-import {AdminLogin,AdminWorkspace,useAdminAccess} from './AdminWorkspace'
+import {AdminLogin,AdminSessionCheck,AdminWorkspace,useAdminAccess} from './AdminWorkspace'
 import {MediaBrowser} from './MediaLibrary'
 import {ProjectMediaImage} from '../lib/ProjectMedia'
 import {listTeamMembers,saveTeamMember,deleteTeamMember} from '../lib/supabase'
 import {emptyTeamMember,validateTeamMember,type TeamMember} from '../lib/team'
 import {editorialLocales,editorialStatuses,type EditorialStatus,type EditorialLocale} from '../lib/editorial'
 export default function AdminTeamPage(){
- const {user,setUser,logout}=useAdminAccess('مدیریت اعضای تیم')
+ const {user,setUser,logout,checking,notice}=useAdminAccess('مدیریت اعضای تیم')
  const [rows,setRows]=useState<TeamMember[]>([]),[draft,setDraft]=useState<TeamMember|null>(null)
  const [query,setQuery]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false)
  const [error,setError]=useState(''),[message,setMessage]=useState(''),[picker,setPicker]=useState(false)
@@ -41,7 +41,8 @@ export default function AdminTeamPage(){
   catch(e){setError(e instanceof Error?e.message:'حذف ناموفق بود.')}
   finally{setBusy(false)}
  }
- if(!user)return <AdminLogin onLogin={setUser}/>
+ if(checking)return <AdminSessionCheck/>
+  if(!user)return <AdminLogin onLogin={setUser} notice={notice}/>
  const locale=editorialLocales.find(l=>l.id===draft?.locale)??editorialLocales[0]
  return <AdminWorkspace section="team" user={user} onLogout={()=>{if(canLeave())logout()}} count={rows.length}>
   <div className="admin-content"><div className="admin-heading"><div><span className="admin-kicker">PEOPLE / STUDIO</span><h1>اعضای تیم</h1><p>فقط اطلاعات حرفه‌ای تأییدشده برای معرفی عمومی؛ نه پرونده پرسنلی یا اطلاعات تماس خصوصی.</p></div><div className="admin-heading-actions"><button className="admin-secondary-button" type="button" disabled={busy} onClick={()=>{if(canLeave())void reload()}}><RefreshCw size={15}/> بازخوانی</button><button className="admin-primary-button" type="button" disabled={busy} onClick={create}><FilePlus2 size={15}/> عضو جدید</button></div></div>

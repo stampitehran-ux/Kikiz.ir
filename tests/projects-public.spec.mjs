@@ -5,6 +5,8 @@ const record=(slug,name,status='draft',order=10)=>({id:'qa-'+slug,slug,name,cate
 async function mockProjects(page,initial=[],failPublic=false){
   const rows=[...initial]; const publicRequests=[];
   await page.route('**/auth/v1/token?grant_type=password',route=>response(route,{access_token:'qa-project-token',refresh_token:'qa-project-refresh',expires_in:3600,user:{id:'qa-admin',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}}}));
+  await page.route('**/auth/v1/user',route=>response(route,{id:'qa-admin',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}}));
+  await page.route('**/auth/v1/logout?scope=local',route=>route.fulfill({status:204}));
   await page.route('**/rest/v1/projects**',async route=>{
     const req=route.request(),url=new URL(req.url()),params=url.searchParams;
     if(req.method()==='GET'){

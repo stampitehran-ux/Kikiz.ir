@@ -7,6 +7,8 @@ const adminAuth={access_token:'qa-pub-admin',refresh_token:'qa-refresh',expires_
 async function setup(page,fixtures=[],admin=true){
   const records=[...fixtures];const writes=[];let serial=0;
   await page.route('**/auth/v1/token?grant_type=password',route=>response(route,admin?adminAuth:{...adminAuth,user:{...adminAuth.user,app_metadata:{},user_metadata:{role:'kikiz_admin'}}}));
+  await page.route('**/auth/v1/user',route=>response(route,adminAuth.user));
+  await page.route('**/auth/v1/logout?scope=local',route=>route.fulfill({status:204}));
   await page.route('**/rest/v1/projects?*',route=>response(route,[]));
   await page.route('**/rest/v1/editorial_entries**',async route=>{
     const req=route.request(),params=new URL(req.url()).searchParams;

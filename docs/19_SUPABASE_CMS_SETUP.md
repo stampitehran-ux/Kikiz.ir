@@ -15,7 +15,7 @@ Only the publishable key is allowed in browser code. Never expose a `service_rol
 ## Data model
 - `public.projects`: reusable case-study records, publication state, content, SEO and media paths.
 - `public.project_audit_log`: append-only trigger audit of project changes.
-- Storage bucket `project-media`: public read, authenticated KIKIZ-admin write; image MIME allowlist and 10 MiB cap.
+- Storage bucket `project-media`: private on the authorized development environment; published-reference direct downloads via RLS, authenticated KIKIZ-admin read/write; image MIME allowlist and 10 MiB cap. Real stored-file verification remains pending.
 - RLS ensures anonymous visitors can read published projects only.
 - Admin role is read from the signed JWT `app_metadata.role = kikiz_admin`; users cannot grant this role to themselves from the browser.
 
@@ -39,3 +39,5 @@ Copy `.env.example` to `.env`. Do not commit `.env`.
 
 ## 2026-12-31 live development checkpoint
 Owner confirmed this project is non-production and authorized the two foundation migrations and assignment of trusted manager role to the confirmed existing owner account. Both migrations applied; server history versions 20261231103730 and 20261231103743 are reflected in Git. Real anonymous public REST returns 200 with no published content; audit endpoint denied. Exactly one trusted admin role verified. No password was created or changed. Owner must sign in anew; real authenticated CRUD is still unverified. Public Auth signup/settings and leaked-password protection need separate security review; no settings changed.
+
+Latest checkpoint: three media migrations applied and owner-only preview version 2 built from CI-green shared-library commit. Real `/auth/v1/settings` returned `disable_signup=false`; signup is absent from UI but backend signup must be disabled. Leaked-password protection is available on Pro or higher per official docs, so do not incur cost without owner approval. See docs/22_AUTH_QA.md.
