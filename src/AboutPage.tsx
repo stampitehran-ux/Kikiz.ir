@@ -136,38 +136,85 @@ function Thinking() {
 }
 
 function CapabilitySketch({ kind }: { kind: string }) {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 88%', 'end 38%'],
+  })
+  const progress = useSpring(
+    useTransform(scrollYProgress, [0, 0.82], [0, 1]),
+    { stiffness: 112, damping: 27, mass: 0.38 },
+  )
+  const draw = reduceMotion ? 1 : progress
+  const reveal = reduceMotion ? 1 : useTransform(scrollYProgress, [0, 0.2], [0.35, 1])
+  const dotScale = reduceMotion ? 1 : useTransform(scrollYProgress, [0.08, 0.34], [0.55, 1])
+  const pathStyle = { pathLength: draw }
+
   return (
-    <svg className={`about-capability-sketch about-capability-sketch-${kind}`} viewBox="0 0 150 112" aria-hidden="true" focusable="false">
-      {kind === 'concept' && <g>
-        <path d="M24 78 C40 38 68 24 96 33 C117 40 127 61 119 82 C105 104 70 101 49 85 C29 69 37 45 58 38 C79 30 98 43 99 60" />
-        <path d="M86 20 C104 12 119 13 132 22 M122 12 L134 22 L119 26" />
-        <circle cx="60" cy="68" r="4" /><path d="M65 68 C82 65 93 57 112 43" />
-      </g>}
-      {kind === 'brand' && <g>
-        <path d="M22 51 C31 20 70 15 91 37 C109 57 91 83 63 81 C37 79 25 61 37 44 C49 28 76 31 84 47" />
-        <path d="M63 27 C77 12 105 13 120 30 C135 48 124 72 106 79" />
-        <path d="M38 91 C58 100 91 100 113 88" />
-        <circle cx="119" cy="30" r="3" />
-      </g>}
-      {kind === 'menu' && <g>
-        <path d="M30 16 C54 11 94 15 119 12 L123 93 C91 99 61 93 29 99 Z" />
-        <path d="M44 34 C65 29 88 34 107 29 M43 49 C66 44 87 49 107 44 M43 65 C61 61 83 65 103 60" />
-        <path d="M81 81 C91 74 105 75 113 84" />
-        <circle cx="42" cy="81" r="3" />
-      </g>}
-      {kind === 'marketing' && <g>
-        <path d="M17 76 C32 73 34 42 54 42 C73 42 73 68 91 66 C110 64 111 27 133 22" />
-        <path d="M119 20 L136 19 L131 35" />
-        <circle cx="26" cy="72" r="5" /><circle cx="54" cy="42" r="5" /><circle cx="91" cy="66" r="5" />
-        <path d="M23 92 C50 105 96 104 127 84" />
-      </g>}
-      {kind === 'people' && <g>
-        <circle cx="43" cy="33" r="10" /><circle cx="77" cy="25" r="11" /><circle cx="111" cy="35" r="9" />
-        <path d="M23 80 C24 58 34 50 45 51 C58 51 64 63 64 80 M54 83 C56 55 68 45 79 45 C94 45 101 60 101 83 M92 81 C94 59 103 52 114 53 C127 54 132 66 132 82" />
-        <path d="M18 94 C54 104 99 102 135 91" />
-      </g>}
-    </svg>
-  );
+    <div ref={ref} className="about-capability-sketch-wrap">
+      <motion.svg
+        className={\`about-capability-sketch about-capability-sketch-\${kind}\`}
+        viewBox="0 0 180 132"
+        aria-hidden="true"
+        focusable="false"
+        whileHover={reduceMotion ? undefined : { rotate: kind === 'brand' ? 1.5 : -1.5, scale: 1.035 }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <g className="cap-sketch-pencil" style={{ opacity: reveal }}>
+          {kind === 'concept' && <>
+            <motion.path d="M22 88 C30 56 48 30 77 25 C107 19 139 40 143 69 C147 99 118 116 87 108 C55 100 39 80 49 57 C59 35 91 33 108 51 C120 64 115 79 103 85" style={pathStyle} />
+            <motion.path d="M86 14 C111 4 141 11 158 29 M145 14 L160 30 L139 34" style={pathStyle} />
+            <motion.path d="M28 103 C48 111 63 108 77 96 C92 84 106 65 132 51" style={pathStyle} />
+            <motion.path d="M43 48 C34 38 29 30 31 19 M26 23 L31 17 L37 23" style={pathStyle} />
+            <motion.circle cx="77" cy="73" r="5" style={{ scale: dotScale, opacity: reveal, transformOrigin: '77px 73px' }} />
+            <motion.circle cx="77" cy="73" r="10" style={{ scale: dotScale, opacity: reveal }} fill="none" stroke="#F4C928" strokeWidth="1.2" />
+            <path d="M15 43 L20 39 M151 91 L159 95 M117 113 L123 118" className="cap-sketch-ticks" />
+          </>}
+          {kind === 'brand' && <>
+            <motion.path d="M27 67 C25 38 44 17 70 18 C93 18 105 35 102 56 C99 77 82 88 61 84 C44 81 37 66 44 52 C51 38 72 35 82 48" style={pathStyle} />
+            <motion.path d="M75 26 C95 7 126 10 143 31 C159 51 149 77 130 88" style={pathStyle} />
+            <motion.path d="M32 98 C62 108 111 108 145 91" style={pathStyle} />
+            <motion.path d="M116 22 L151 19 L154 44" style={pathStyle} />
+            <motion.path d="M20 24 L28 19 L34 25 M135 105 L151 111" style={pathStyle} />
+            <motion.circle cx="143" cy="31" r="4" style={{ scale: dotScale, opacity: reveal, transformOrigin: '143px 31px' }} />
+            <path d="M28 112 L47 116 M54 13 L62 10" className="cap-sketch-ticks" />
+          </>}
+          {kind === 'menu' && <>
+            <motion.path d="M34 14 C67 10 112 15 145 10 L149 108 C111 113 73 107 31 113 Z" style={pathStyle} />
+            <motion.path d="M46 35 C69 30 98 35 132 29 M44 54 C70 49 100 54 133 48 M43 73 C68 69 98 72 128 67" style={pathStyle} />
+            <motion.path d="M45 91 C64 84 83 91 101 86 C117 82 128 84 140 89" style={pathStyle} />
+            <motion.path d="M111 17 C120 22 127 25 139 25 M137 20 L141 25 L135 29" style={pathStyle} />
+            <motion.circle cx="48" cy="35" r="3" style={{ scale: dotScale, opacity: reveal, transformOrigin: '48px 35px' }} />
+            <path d="M22 32 L27 27 M153 75 L162 71 M20 91 L25 95" className="cap-sketch-ticks" />
+          </>}
+          {kind === 'marketing' && <>
+            <motion.path d="M17 86 C34 84 34 47 57 45 C78 43 79 77 101 73 C124 69 123 31 158 23" style={pathStyle} />
+            <motion.path d="M145 19 L161 21 L154 37" style={pathStyle} />
+            <motion.path d="M25 105 C51 120 93 118 123 103 C144 93 151 78 151 64" style={pathStyle} />
+            <motion.path d="M141 73 L151 61 L160 73" style={pathStyle} />
+            <motion.circle cx="25" cy="85" r="5" style={{ scale: dotScale, opacity: reveal, transformOrigin: '25px 85px' }} />
+            <motion.circle cx="57" cy="45" r="5" style={{ scale: dotScale, opacity: reveal, transformOrigin: '57px 45px' }} />
+            <motion.circle cx="101" cy="73" r="5" style={{ scale: dotScale, opacity: reveal, transformOrigin: '101px 73px' }} />
+            <path d="M13 57 L18 53 M83 27 L88 22 M130 113 L136 117" className="cap-sketch-ticks" />
+          </>}
+          {kind === 'people' && <>
+            <motion.path d="M23 91 C23 70 31 59 45 58 C60 58 67 72 67 91 M56 91 C56 64 68 49 83 49 C99 49 108 65 108 92 M97 91 C98 69 108 59 122 60 C137 61 145 73 145 92" style={pathStyle} />
+            <motion.path d="M35 42 C29 36 30 23 40 18 C49 13 59 20 59 31 C59 42 48 48 39 43 M73 34 C67 25 73 12 84 11 C97 10 103 23 98 33 C93 43 80 43 73 34 M112 43 C106 35 110 23 120 20 C130 17 139 25 137 36 C135 46 120 51 112 43" style={pathStyle} />
+            <motion.path d="M16 107 C51 116 111 116 154 102" style={pathStyle} />
+            <motion.path d="M60 75 C69 69 75 68 84 70 M103 70 C112 66 120 67 128 72" style={pathStyle} />
+            <motion.circle cx="83" cy="11" r="3" style={{ scale: dotScale, opacity: reveal, transformOrigin: '83px 11px' }} />
+            <path d="M13 73 L18 69 M151 51 L160 48 M76 121 L82 124" className="cap-sketch-ticks" />
+          </>}
+        </g>
+        <g className="cap-sketch-margin" style={{ opacity: reveal }}>
+          <path d="M8 10 C12 8 15 8 19 9 M163 119 C168 118 171 116 174 112" />
+          <circle cx="10" cy="119" r="1.7" />
+          <circle cx="169" cy="12" r="1.7" />
+        </g>
+      </motion.svg>
+    </div>
+  )
 }
 
 function CapabilityMap() {
@@ -184,7 +231,7 @@ function CapabilityMap() {
     </div>
     <div className="about-capability-list about-capability-list-fieldnotes">
       {capabilities.map(item => (
-        <article className={`about-capability-row about-capability-note about-capability-note-${item.id}`} key={item.n} data-capability={item.id}>
+        <article className={\`about-capability-row about-capability-note about-capability-note-\${item.id}\`} key={item.n} data-capability={item.id}>
           <div className="about-capability-note-meta">
             <span className="about-capability-number" dir="ltr">{item.n}<i> / 05</i></span>
             <span className="about-capability-focus" dir="ltr">{item.focus}</span>
@@ -201,7 +248,6 @@ function CapabilityMap() {
     <p className="about-capability-foot" dir="rtl">قرار نیست در هر پروژه همه‌ی این کارها را انجام بدهیم. اول مسئله را می‌شناسیم و بعد، با هم، محدوده‌ی همکاری را مشخص می‌کنیم.</p>
   </section>
 }
-
 function Process() {
   const ref = useRef<HTMLElement | null>(null)
   const reduceMotion = useReducedMotion()
