@@ -164,6 +164,12 @@ test('the independent About page route renders its editorial story in Persian RT
   await expect(page.locator('.about-founder-list strong').nth(0)).toBeVisible();
   await expect(page.locator('.about-founder-list strong').nth(1)).toBeVisible();
   await expect(page.locator('.about-map-route')).toBeAttached();
+  await expect(page.locator('.about-thinking-main h2')).toContainText('بخش‌ها');
+  await expect(page.locator('.about-capability-row')).toHaveCount(5);
+  await page.screenshot({ path: testInfo.outputPath('about-page.png'), fullPage: true });
+  await page.locator('.about-hero').screenshot({ path: testInfo.outputPath('about-hero.png') });
+  await page.locator('.about-capabilities').screenshot({ path: testInfo.outputPath('about-capabilities.png') });
+  await page.locator('.about-process').screenshot({ path: testInfo.outputPath('about-process.png') });
 });
 
 test('About page remains within 320–1440px widths', async ({ page }) => {
