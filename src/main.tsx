@@ -1,4 +1,4 @@
-import React from 'react'
+import React,{lazy,Suspense} from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import '@fontsource-variable/estedad'
@@ -14,6 +14,9 @@ if (import.meta.env.VITE_KIKIZ_REVIEW_PREVIEW === 'true' && window.location.path
   document.head.appendChild(robots)
 }
 
+const TrafficConsent=import.meta.env.VITE_KIKIZ_TRAFFIC_ENABLED==='true'&&import.meta.env.VITE_KIKIZ_REVIEW_PREVIEW!=='true'
+  ?lazy(()=>import('./TrafficConsent')):null
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><App /></React.StrictMode>,
+  <React.StrictMode><App />{TrafficConsent&&<Suspense fallback={null}><TrafficConsent/></Suspense>}</React.StrictMode>,
 )

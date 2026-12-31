@@ -32,7 +32,7 @@ jobs:
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify submission handler validation and fail-closed behavior
-        run: node --test supabase/tests/submission-handler.test.mjs
+        run: node --test supabase/tests/submission-handler.test.mjs supabase/tests/traffic-handler.test.mjs
       - name: Set up Deno for Edge Runtime validation
         uses: denoland/setup-deno@v2
         with:
@@ -40,7 +40,9 @@ jobs:
       - name: Verify Edge handler check and disabled HTTP smoke
         run: |
           deno check supabase/functions/submit-kikiz-inquiry/index.ts
+          deno check supabase/functions/record-kikiz-traffic/index.ts
           bash supabase/tests/submission-smoke.sh
+          bash supabase/tests/traffic-smoke.sh
       - name: Type-check and production build
         run: npm run build
       - name: Install Chromium for browser QA
@@ -60,6 +62,15 @@ jobs:
         run: npm run build
       - name: Verify configured submission routes with mocked provider/API
         run: npm run test:e2e -- --config=playwright.submissions-enabled.config.mjs
+      - name: Build isolated opt-in traffic UI
+        env:
+          VITE_KIKIZ_REVIEW_PREVIEW: "false"
+          VITE_KIKIZ_TRAFFIC_ENABLED: "true"
+          VITE_KIKIZ_TRAFFIC_CONSENT_VERSION: "qa-traffic"
+          VITE_KIKIZ_TRAFFIC_POLICY_URL: "/privacy"
+        run: npm run build
+      - name: Verify configured traffic consent with mocked endpoint
+        run: npm run test:e2e -- --config=playwright.traffic-enabled.config.mjs
       - name: Upload browser screenshots and traces
         if: always()
         uses: actions/upload-artifact@v4
@@ -108,6 +119,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/cms_least_privilege.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/secure_submissions.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/traffic_aggregates.sql
       - name: Verify concurrent submission rate reservations in disposable PostgreSQL
         run: |
           set -euo pipefail
@@ -126,3 +138,5 @@ jobs:
           node-version: 22
       - name: Verify submission handler with disposable PostgreSQL
         run: node supabase/tests/submission-db-integration.mjs
+      - name: Verify traffic handler with disposable PostgreSQL
+        run: node supabase/tests/traffic-db-integration.mjs

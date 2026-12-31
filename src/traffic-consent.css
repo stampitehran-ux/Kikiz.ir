@@ -1,0 +1,6 @@
+.traffic-choice{position:fixed;z-index:90;inset:auto 16px 16px auto;width:min(360px,calc(100vw - 32px));font-size:13px;font-family:inherit;color:#192945;pointer-events:none}
+.traffic-choice-panel{pointer-events:auto;background:#fff;color:#192945;border:1px solid #acb8ca;box-shadow:0 12px 36px #17294524;padding:15px 18px;border-radius:12px 6px 12px 8px;line-height:1.75}
+.traffic-choice-panel h2{margin:0 0 4px;font-size:16px}.traffic-choice-panel p{margin:0 0 6px}.traffic-choice-panel a{color:#174caa;text-decoration:underline}.traffic-choice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.traffic-choice button{font:inherit;color:#192945;background:#f8fafc;border:1px solid #8494ae;border-radius:8px 5px 8px 6px;padding:8px 12px;cursor:pointer;min-height:44px}
+.traffic-choice-settings{pointer-events:auto;display:block;margin-inline-start:auto;box-shadow:0 3px 12px #17294520}.traffic-choice :focus-visible{outline:2px solid #174caa;outline-offset:3px}
+@media(prefers-color-scheme:dark){.traffic-choice-panel,.traffic-choice button{background:#15233d;color:#eef3ff;border-color:#7890b5}.traffic-choice-panel a{color:#accaff}.traffic-choice :focus-visible{outline-color:#accaff}}

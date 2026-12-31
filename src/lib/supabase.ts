@@ -328,3 +328,8 @@ export async function getAdminAnalytics(period:import('./analytics').AnalyticsPe
   const {parseAnalytics}=await import('./analytics')
   return parseAnalytics(await request('/rest/v1/rpc/kikiz_admin_analytics',{method:'POST',body:JSON.stringify({p_days:period}),signal,cache:'no-store'},true),period)
 }
+
+export async function getAdminTraffic(period:import('./analytics').AnalyticsPeriod,signal?:AbortSignal):Promise<import('./traffic').TrafficSummary>{
+ const {parseTraffic}=await import('./traffic')
+ return parseTraffic(await request('/rest/v1/rpc/kikiz_admin_traffic',{method:'POST',body:JSON.stringify({p_days:period}),signal,cache:'no-store'},true),period)
+}
