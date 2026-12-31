@@ -7,7 +7,7 @@ const summary=(days,empty=false)=>({
  submissions:['collaboration','recruitment'].map(kind=>({kind,total:!empty&&kind==='collaboration'?2:0,previous_total:0,new:!empty&&kind==='collaboration'?2:0,under_review:0,contacted:0,closed:0})),
  daily:Array.from({length:days},(_,i)=>({day:new Date(Date.UTC(2026,0,31-days+i)).toISOString().slice(0,10),collaboration:!empty&&i===0?2:0,recruitment:0}))
 });
-async function login(page){await page.route('**/rest/v1/rpc/kikiz_admin_traffic',r=>reply(r,{message:'not installed'},404));await page.goto('/admin/analytics');await page.getByLabel('ایمیل کاری').fill('qa@example.test');await page.getByLabel('رمز عبور').fill('qa');await page.getByRole('button',{name:'ورود امن'}).click()}
+async function login(page){await page.route('**/rest/v1/rpc/kikiz_admin_followup',r=>reply(r,{message:'not installed'},404));await page.route('**/rest/v1/rpc/kikiz_admin_traffic',r=>reply(r,{message:'not installed'},404));await page.goto('/admin/analytics');await page.getByLabel('ایمیل کاری').fill('qa@example.test');await page.getByLabel('رمز عبور').fill('qa');await page.getByRole('button',{name:'ورود امن'}).click()}
 test('manager aggregate analytics shows zero distinct from unavailable, date range and no traffic fiction',async({page},testInfo)=>{
  await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:owner}));
  let periods=[];
@@ -45,7 +45,7 @@ test('non-manager cannot query analytics',async({page})=>{
 test('traffic report shows recorded events not visitors, no zero claim for unrecorded periods',async({page})=>{
  await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:owner}));
  await page.route('**/rest/v1/rpc/kikiz_admin_analytics',r=>reply(r,summary(r.request().postDataJSON().p_days,true)));
- await page.goto('/admin/analytics');
+ await page.route('**/rest/v1/rpc/kikiz_admin_followup',r=>reply(r,{message:'not installed'},404));await page.goto('/admin/analytics');
  await page.route('**/rest/v1/rpc/kikiz_admin_traffic',r=>{
   expect(r.request().headers().authorization).toBe('Bearer qa-token');
   const days=r.request().postDataJSON().p_days;return reply(r,{days,start_day:summary(days).start_day,end_exclusive:'2026-01-31',recorded_days:days===7?0:1,records:days===7?[]:[{section:'home',action:'view',hits:123},{section:'home',action:'apply_link',hits:3}]});
@@ -60,4 +60,26 @@ test('default review build never loads collector even after consent was stored',
  let calls=0;await page.addInitScript(()=>localStorage.setItem('kikiz-measurement-choice-v1','qa-traffic:yes'));
  await page.route('**/functions/v1/record-kikiz-traffic',r=>{calls++;return r.fulfill({status:204})});await page.route('**/rest/v1/**',r=>reply(r,[]));await page.goto('/about');
  await expect(page.locator('.traffic-choice')).toHaveCount(0);expect(calls).toBe(0);
+});
+
+
+test('mature followup cohort shows aligned contact numerator, no denominator zero rate and no fake conversion',async({page})=>{
+ await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:owner}));
+ await page.route('**/rest/v1/rpc/kikiz_admin_analytics',r=>reply(r,summary(r.request().postDataJSON().p_days,true)));
+ await page.route('**/rest/v1/rpc/kikiz_admin_traffic',r=>reply(r,{message:'not installed'},404));
+ let requests=0;
+ await page.route('**/rest/v1/rpc/kikiz_admin_followup',r=>{
+  expect(r.request().headers().authorization).toBe('Bearer qa-token');
+  const days=r.request().postDataJSON().p_days;requests++;
+  return reply(r,{days,start_day:new Date(Date.UTC(2026,0,24-days)).toISOString().slice(0,10),end_exclusive:'2026-01-24',observation_days:7,records:[{kind:'collaboration',received:4,contacted_within_7d:days===7?5:2},{kind:'recruitment',received:0,contacted_within_7d:0}]})
+ });
+ await page.goto('/admin/analytics');await page.getByLabel('ایمیل کاری').fill('qa@example.test');await page.getByLabel('رمز عبور').fill('qa');await page.getByRole('button',{name:'ورود امن'}).click();
+ const panel=page.getByRole('region',{name:'پیگیری درخواست‌ها'});
+ await expect(panel.getByText('۵۰٪',{exact:true})).toBeVisible();
+ await expect(panel.getByText('ناموجود (بدون درخواست)')).toBeVisible();
+ await expect(panel.getByText('نه نرخ تبدیل بازدیدکننده',{exact:false})).toBeVisible();
+ await page.getByLabel('بازه دریافت درخواست').selectOption('7');
+ await expect(panel.getByText('منبع آمار پیگیری در دسترس نیست',{exact:false})).toBeVisible();
+ await expect(panel.getByText('۵۰٪',{exact:true})).toHaveCount(0);expect(requests).toBe(2);
+ const widths=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(widths.s).toBeLessThanOrEqual(widths.w);
 });

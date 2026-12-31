@@ -38,3 +38,18 @@ export function parseAnalytics(v:unknown,period:AnalyticsPeriod):AnalyticsSummar
  if(c!==(submissions.find(x=>obj(x)&&x.kind==='collaboration') as IntakeCounts).total||r!==(submissions.find(x=>obj(x)&&x.kind==='recruitment') as IntakeCounts).total)return invalid()
  return v as unknown as AnalyticsSummary
 }
+
+// A mature intake cohort with a fixed seven-day observation window. This is
+// manager workflow, not a visitor, sale, hire or traffic-to-lead conversion.
+export type FollowupCounts={kind:IntakeKind;received:number;contacted_within_7d:number}
+export type FollowupSummary={days:AnalyticsPeriod;start_day:string;end_exclusive:string;observation_days:7;records:FollowupCounts[]}
+export function parseFollowup(v:unknown,period:AnalyticsPeriod):FollowupSummary{
+ if(!obj(v)||v.days!==period||v.observation_days!==7||!date(v.start_day)||!date(v.end_exclusive)||Date.parse(v.end_exclusive)-Date.parse(v.start_day)!==period*86400000||!Array.isArray(v.records)||v.records.length!==2)return invalid()
+ for(const kind of intakeKinds){
+  const found=v.records.filter(x=>obj(x)&&x.kind===kind)
+  if(found.length!==1)return invalid()
+  const x=found[0] as Record<string,unknown>
+  if(!count(x.received)||!count(x.contacted_within_7d)||x.contacted_within_7d>x.received)return invalid()
+ }
+ return v as unknown as FollowupSummary
+}

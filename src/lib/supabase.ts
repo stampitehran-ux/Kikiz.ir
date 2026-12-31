@@ -374,3 +374,8 @@ export async function listPublicProjectTranslations(ids:string[],detail=false,si
  }
  return result
 }
+
+export async function getAdminFollowup(period:import('./analytics').AnalyticsPeriod,signal?:AbortSignal):Promise<import('./analytics').FollowupSummary>{
+ const {parseFollowup}=await import('./analytics')
+ return parseFollowup(await request('/rest/v1/rpc/kikiz_admin_followup',{method:'POST',body:JSON.stringify({p_days:period}),signal,cache:'no-store'},true),period)
+}
