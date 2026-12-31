@@ -439,7 +439,7 @@ function Team() {
       <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
       <div className="team-editorial-heading">
         <span className="team-margin-note">A SMALL TEAM.<br />A CLOSE EYE.</span>
-        <h2 dir="rtl">کار را <em>آدم‌ها</em> می‌سازند.</h2>
+        <h2 dir="rtl">کار را<br /><em>آدم‌ها</em> می‌سازند.</h2>
         <p dir="rtl">کیکیـز حاصل همکاری آدم‌هایی است که به جزئیات اهمیت می‌دهند و کسب‌وکار را از نزدیک می‌شناسند.</p>
       </div>
       <div className="founders-list founders-list-human">
