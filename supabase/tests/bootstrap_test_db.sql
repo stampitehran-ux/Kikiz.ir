@@ -19,3 +19,11 @@ create table storage.buckets (
 );
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text);
 alter table storage.objects enable row level security;
+alter table storage.objects add column name text;
+grant usage on schema storage to anon, authenticated;
+grant select on storage.objects to anon, authenticated;
+grant insert, update, delete on storage.objects to authenticated;
+create function storage.allow_only_operation(expected_operation text) returns boolean
+  language sql stable as $$
+  select coalesce(current_setting('storage.operation', true) = expected_operation, false);
+$$;

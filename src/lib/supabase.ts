@@ -149,7 +149,7 @@ export async function uploadProjectImage(file: File, slug: string) {
   if (!token) throw new Error('برای آپلود باید وارد حساب مدیر شوید.')
   const path = slug + '/' + crypto.randomUUID() + '.' + ext
   const response = await fetch(url + '/storage/v1/object/project-media/' + path.split('/').map(encodeURIComponent).join('/'), {
-    method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + token, 'Content-Type': file.type, 'x-upsert': 'false' }, body: file,
+    method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + token, 'Content-Type': file.type, 'x-upsert': 'false', 'cache-control': 'max-age=60' }, body: file,
   })
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))
@@ -157,12 +157,21 @@ export async function uploadProjectImage(file: File, slug: string) {
   }
   return path
 }
-export function publicMediaUrl(path: string | null) {
-  if (!path) return ''
-  const { url } = config()
-  return url + '/storage/v1/object/public/project-media/' + path.split('/').map(encodeURIComponent).join('/')
+// Public components use only the publishable key, even when an admin is signed in.
+// Admin previews use the session token, never a public or transferable signed URL.
+export async function downloadProjectMedia(path:string,admin=false,signal?:AbortSignal):Promise<Blob>{
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|avif)$/i.test(path)) throw new Error('مسیر تصویر نامعتبر است.')
+  const {url,key}=config()
+  const token=admin?await currentAccessToken():null
+  if(admin&&!token)throw new Error('نشست مدیریت منقضی شده است.')
+  const response=await fetch(url+'/storage/v1/object/authenticated/project-media/'+path.split('/').map(encodeURIComponent).join('/'),{
+    signal,cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+(token||key)}
+  })
+  if(!response.ok)throw new Error('دریافت تصویر ممکن نیست.')
+  const blob=await response.blob()
+  if(!['image/jpeg','image/png','image/webp','image/avif'].includes(blob.type)||!blob.size||blob.size>10*1024*1024)throw new Error('فایل تصویر نامعتبر است.')
+  return blob
 }
-
 
 // All editorial writes use the same verified admin session and explicit fields.
 // The database, not the browser, sets lifecycle timestamps and enforces RLS.

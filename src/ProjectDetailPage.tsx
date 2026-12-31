@@ -1,6 +1,7 @@
+import { ProjectMediaImage } from './lib/ProjectMedia'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpLeft } from 'lucide-react'
-import { getProjectBySlug, ProjectRecord, publicMediaUrl } from './lib/supabase'
+import { getProjectBySlug, ProjectRecord } from './lib/supabase'
 import { isProjectReviewPreview,setProjectMeta } from './lib/project-public'
 import './project-detail.css'
 
@@ -45,13 +46,13 @@ export default function ProjectDetailPage() {
         <div className="project-detail-empty-mark" aria-hidden="true"><svg viewBox="0 0 240 180" fill="none"><path d="M37 24 C72 17 111 25 145 21 C174 18 201 27 205 44 L201 143 C166 155 79 151 38 139Z"/><path d="M55 48 C93 40 147 47 186 43 M54 67 C88 62 142 68 185 63 M55 87 C91 82 141 88 184 83"/><path d="M55 119 C83 110 103 116 122 121 C143 127 164 119 185 111"/></svg><span>CONTENT WILL BE PUBLISHED<br/>THROUGH THE KIKIZ DASHBOARD</span></div>
         <div className="project-detail-empty-copy"><span className="project-detail-empty-kicker">A SPACE FOR THE REAL STORY</span><h2>این پرونده هنوز<br/><em>روایت نشده است.</em></h2><p>{loadError || 'ساختار صفحه آماده است. اطلاعات و تصاویر پس از ثبت و انتشار توسط تیم کیکیز در همین قالب نمایش داده می‌شوند.'}</p><span className="project-detail-status"><i/> محتوایی برای انتشار ثبت نشده</span></div>
       </div> : <div className="project-detail-content">
-        {project?.hero_media_path && <figure className="project-detail-cover"><img src={publicMediaUrl(project.hero_media_path)} alt={project.name}/></figure>}
+        {project?.hero_media_path && <figure className="project-detail-cover"><ProjectMediaImage path={project.hero_media_path} alt={project.name} loading="eager"/></figure>}
         {project?.intro && <section className="project-detail-story"><h2>پروژه در یک نگاه</h2><p dir="auto">{project.intro}</p></section>}
         {project?.challenge && <section className="project-detail-story"><h2>مسئله و زمینه</h2><p dir="auto">{project.challenge}</p></section>}
         {project?.approach && <section className="project-detail-story"><h2>رویکرد کیکیز</h2><p dir="auto">{project.approach}</p></section>}
         {project && project.services.length > 0 && <section className="project-detail-services"><h2>حوزه‌های همکاری</h2><ul>{project.services.map(item=><li key={item}>{item}</li>)}</ul></section>}
         {project && project.outcomes.length > 0 && <section className="project-detail-outcomes"><h2>نتایج و دستاوردها</h2><ul>{project.outcomes.map(item=><li key={item}>{item}</li>)}</ul></section>}
-        {project && project.gallery.length > 0 && <section className="project-detail-gallery"><h2>تصاویر پروژه</h2><div>{project.gallery.map(item=><figure key={item.path}><img src={publicMediaUrl(item.path)} alt={item.alt || project.name}/>{item.caption&&<figcaption>{item.caption}</figcaption>}</figure>)}</div></section>}
+        {project && project.gallery.length > 0 && <section className="project-detail-gallery"><h2>تصاویر پروژه</h2><div>{project.gallery.map(item=><figure key={item.path}><ProjectMediaImage path={item.path} alt={item.alt || project.name}/>{item.caption&&<figcaption>{item.caption}</figcaption>}</figure>)}</div></section>}
         {project?.quote && <blockquote className="project-detail-quote"><p>{project.quote.text}</p><cite>{project.quote.attribution}{project.quote.role?' — '+project.quote.role:''}</cite></blockquote>}
       </div>}
       <div className="project-detail-bottomline"><span>NO PLACEHOLDERS. NO ASSUMPTIONS.</span><span>CONTENT CONTROLLED BY KIKIZ</span></div>

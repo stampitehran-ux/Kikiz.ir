@@ -1,6 +1,7 @@
+import { ProjectMediaImage, ProjectMediaLink } from './lib/ProjectMedia'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Archive, Check, FilePlus2, ImagePlus, Search, Settings2, Trash2, UploadCloud } from 'lucide-react'
-import { getProjects, ProjectRecord, removeProject, saveProject, uploadProjectImage, publicMediaUrl } from './lib/supabase'
+import { getProjects, ProjectRecord, removeProject, saveProject, uploadProjectImage } from './lib/supabase'
 import { AdminLogin, AdminWorkspace, useAdminAccess } from './admin/AdminWorkspace'
 import { MAX_PROJECT_IMAGES,projectImageCount,validateImageFile,validateProjectMedia } from './lib/project-media'
 
@@ -150,12 +151,12 @@ export default function AdminProjectsPage() {
                 <p className="admin-media-count" aria-live="polite">{mediaCount} از {MAX_PROJECT_IMAGES} تصویر</p>
                 <p className="admin-media-warning">فقط تصاویر غیرمحرمانه و تأییدشده برای انتشار را انتخاب کنید. فایل‌ها فعلاً در مخزن عمومی هستند؛ حذف از پرونده، پیوند تصویر را حذف می‌کند نه خود فایل.</p>
                 <div className="admin-media-upload">
-                  <div>{active.hero_media_path?<img src={publicMediaUrl(active.hero_media_path)} alt="تصویر اصلی پروژه"/>:<span>تصویر اصلی انتخاب نشده</span>}
+                  <div>{active.hero_media_path?<ProjectMediaImage path={active.hero_media_path} alt="تصویر اصلی پروژه" admin/>:<span>تصویر اصلی انتخاب نشده</span>}
                     <label className="admin-secondary-button" aria-disabled={busy||(!active.hero_media_path&&mediaCount>=MAX_PROJECT_IMAGES)}><UploadCloud size={15}/> انتخاب تصویر اصلی<input aria-label="انتخاب تصویر اصلی" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy||(!active.hero_media_path&&mediaCount>=MAX_PROJECT_IMAGES)} onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value='';void uploadImages(files)}}/></label>
                     {active.hero_media_path&&<button type="button" className="admin-secondary-button" onClick={()=>update('hero_media_path',null)}>حذف تصویر اصلی</button>}
                   </div>
                   <div><label className="admin-secondary-button" aria-disabled={busy||mediaCount>=MAX_PROJECT_IMAGES}><ImagePlus size={15}/> افزودن به گالری<input aria-label="افزودن به گالری" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={busy||mediaCount>=MAX_PROJECT_IMAGES} onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value='';void uploadImages(files,true)}}/></label>
-                    <ul>{active.gallery.map((item,index)=><li key={item.path}><a href={publicMediaUrl(item.path)} target="_blank" rel="noreferrer">{item.path.split('/').pop()}</a><button type="button" aria-label={'حذف تصویر گالری '+(index+1)} onClick={()=>update('gallery',active.gallery.filter((_,i)=>i!==index))}>حذف</button></li>)}</ul>
+                    <ul>{active.gallery.map((item,index)=><li key={item.path}><ProjectMediaLink path={item.path}/><button type="button" aria-label={'حذف تصویر گالری '+(index+1)} onClick={()=>update('gallery',active.gallery.filter((_,i)=>i!==index))}>حذف</button></li>)}</ul>
                   </div>
                 </div>
               </div>

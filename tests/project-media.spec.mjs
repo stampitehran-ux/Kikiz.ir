@@ -31,7 +31,7 @@ async function setup(page,{failAt=0,delay=0}={}){
     if(failAt===uploads.length)return response(route,{message:'QA upload failure'},400);
     return response(route,{Key:path},200);
   });
-  await page.route('**/storage/v1/object/public/project-media/**',route=>route.fulfill({status:200,contentType:'image/png',body:png}));
+  await page.route('**/storage/v1/object/authenticated/project-media/**',route=>{expect(route.request().headers().authorization).toBe('Bearer qa-media-token');return route.fulfill({status:200,contentType:'image/png',body:png})});
   await page.goto('/admin/projects');
   await page.getByLabel('ایمیل کاری').fill('qa@example.test');
   await page.getByLabel('رمز عبور').fill('testing-only');
@@ -101,4 +101,31 @@ test('media cap is visible and the project editor fits phone-sized viewports',as
   }
   await expect(page.locator('.admin-media-warning')).toContainText('فایل‌ها فعلاً در مخزن عمومی هستند');
   await expect(page.locator('.admin-media-count')).toContainText('0 از 3');
+});
+
+test('published images use anonymous RLS downloads even with an admin session; denial does not fall back',async({page})=>{
+  const publicProject={...project('qa-public'),status:'published',hero_media_path:'qa-public/cover.png',gallery:[{path:'qa-public/gallery.png',alt:'QA gallery'}]};
+  const draft={...project('qa-draft'),hero_media_path:'qa-draft/cover.png'};
+  const reads=[];
+  await page.addInitScript(()=>localStorage.setItem('kikiz-admin-auth-v1',JSON.stringify({access_token:'never-leak-admin',refresh_token:'never-leak-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'qa-admin',app_metadata:{role:'kikiz_admin'}}})));
+  await page.route('**/rest/v1/projects?*',route=>{
+    expect(route.request().headers().authorization).not.toContain('never-leak-admin');
+    return response(route,[publicProject,draft]);
+  });
+  await page.route('**/storage/v1/object/**',route=>{
+    const req=route.request();
+    reads.push(new URL(req.url()).pathname);
+    expect(req.headers().authorization).not.toContain('never-leak-admin');
+    expect(req.method()).toBe('GET');
+    expect(req.url()).toContain('/object/authenticated/project-media/');
+    if(req.url().endsWith('gallery.png'))return response(route,{message:'denied'},403);
+    return route.fulfill({status:200,contentType:'image/png',body:png});
+  });
+  await page.goto('/projects/qa-public');
+  await expect(page.getByAltText('QA project qa-public')).toHaveAttribute('src',/^blob:/);
+  await expect(page.getByText('دریافت تصویر ممکن نیست.',{exact:true})).toBeVisible();
+  expect(reads.every(path=>!path.includes('qa-draft'))).toBeTruthy();
+  await page.goto('/projects/qa-draft');
+  await expect(page.getByRole('heading',{name:'این پرونده پیدا نشد.'})).toBeVisible();
+  expect(reads.every(path=>!path.includes('qa-draft'))).toBeTruthy();
 });

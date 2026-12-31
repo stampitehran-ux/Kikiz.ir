@@ -1,8 +1,8 @@
+import { ProjectMediaImage } from './lib/ProjectMedia'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowUpLeft } from 'lucide-react'
 import { useRef } from 'react'
 import { isProjectReviewPreview,usePublishedProjects } from './lib/project-public'
-import { publicMediaUrl } from './lib/supabase'
 import './v8-project-sequence.css'
 
 const cases = [
@@ -115,7 +115,7 @@ function ProjectStackCard({ project, index,total,preview }: { project: typeof ca
             <ProjectDrawing type={project.diagram} />
             <span>{project.caption}</span>
             <small>ILLUSTRATIVE STUDY / NOT A PROJECT PHOTOGRAPH</small>
-          </div>:<div className="v8-project-real-media">{project.photo?<img src={publicMediaUrl(project.photo)} alt={project.name} loading="lazy"/>:<span>تصویری برای این پرونده ثبت نشده است.</span>}</div>}
+          </div>:<div className="v8-project-real-media">{project.photo?<ProjectMediaImage path={project.photo} alt={project.name}/>:<span>تصویری برای این پرونده ثبت نشده است.</span>}</div>}
         </div>
         <div className="v8-project-card-foot">
           <span>WE CARE ABOUT YOUR BUSINESS.</span>

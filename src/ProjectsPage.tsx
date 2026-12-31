@@ -1,7 +1,8 @@
+import { ProjectMediaImage } from './lib/ProjectMedia'
 import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpLeft } from 'lucide-react'
 import { isProjectReviewPreview,usePublishedProjects,setProjectMeta } from './lib/project-public'
-import { publicMediaUrl,type PublicProjectSummary } from './lib/supabase'
+import { type PublicProjectSummary } from './lib/supabase'
 import './projects.css'
 
 const projects = [
@@ -153,7 +154,7 @@ function PublishedFeaturedCase({project}:{project:PublicProjectSummary}){
         <h2 dir="auto">{project.name}</h2><p dir="auto">{project.intro}</p>
         <a className="projects-featured-link" href={'/projects/'+project.slug}>خواندن پرونده <ArrowUpLeft size={16}/></a>
       </div>
-      {project.hero_media_path?<div className="projects-featured-picture"><img src={publicMediaUrl(project.hero_media_path)} alt={project.name} loading="lazy"/></div>:<div className="projects-public-state">تصویری برای این پرونده ثبت نشده است.</div>}
+      {project.hero_media_path?<div className="projects-featured-picture"><ProjectMediaImage path={project.hero_media_path} alt={project.name}/></div>:<div className="projects-public-state">تصویری برای این پرونده ثبت نشده است.</div>}
     </div>
   </section>
 }
