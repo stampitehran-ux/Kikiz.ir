@@ -64,3 +64,6 @@
 @media(max-width:760px){
   .thinks-admin-pillar-strip button:first-child{grid-column:1/-1;min-height:44px;display:flex;justify-content:space-between;align-items:center;border-inline-end:0}
 }
+
+.thinks-admin-heading h1[dir=rtl]{font:600 clamp(27px,4vw,40px)/1.4 var(--persian);letter-spacing:normal}
+.thinks-fields .admin-fields-grid label small{font-size:11px;color:#536273;line-height:1.7}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowRight, BookOpen, ChevronDown, FilePlus2, ImagePlus, LockKeyhole, LogOut, Settings2 } from 'lucide-react'
+import { ArrowRight, BookOpen, Calendar, ChevronDown, FilePlus2, ImagePlus, Newspaper, ScrollText, LockKeyhole, LogOut, Settings2 } from 'lucide-react'
 import { readSession, signIn, signOut, type AuthUser } from '../lib/supabase'
+import { editorialModules, type EditorialKind } from '../lib/editorial'
 import '../admin-projects.css'
 
 export function useAdminAccess(title: string) {
@@ -59,13 +60,16 @@ export function AdminLogin({ onLogin }: { onLogin: (user: AuthUser) => void }) {
   </main>
 }
 
-type Module = 'projects' | 'thinks'
+type Module = 'projects' | EditorialKind
 export function AdminWorkspace({ section, user, onLogout, children, count, onSettings }: {
   section: Module; user: AuthUser; onLogout: () => void; children: ReactNode; count?: number; onSettings?: () => void
 }) {
   const modules = [
     { id: 'projects' as const, label: 'پروژه‌ها', route: '/admin/projects', Icon: FilePlus2 },
     { id: 'thinks' as const, label: 'KIKIZ THINKS', route: '/admin/thinks', Icon: BookOpen },
+    { id: 'article' as const, label: 'مقالات', route: '/admin/articles', Icon: ScrollText },
+    { id: 'news' as const, label: 'اخبار', route: '/admin/news', Icon: Newspaper },
+    { id: 'event' as const, label: 'رویدادها', route: '/admin/events', Icon: Calendar },
   ]
   const current = modules.find(module => module.id === section)!
   return <main className="admin-projects" dir="rtl">
@@ -87,7 +91,7 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
       <header className="admin-topbar"><div><span className="admin-breadcrumb">محتوا /</span> {current.label}</div>
         <div className="admin-topbar-right">
           <span className="admin-mode"><i /> فضای مدیریت</span>
-          <a href={section === 'projects' ? '/projects' : '/thinks'}>مشاهده سایت <ArrowRight size={14} /></a>
+          <a href={section === 'projects' ? '/projects' : editorialModules[section].route}>مشاهده سایت <ArrowRight size={14} /></a>
           <button type="button" className="admin-signout" onClick={onLogout}><LogOut size={14} /> خروج</button>
         </div>
       </header>

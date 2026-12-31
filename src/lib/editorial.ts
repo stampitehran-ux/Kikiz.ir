@@ -33,14 +33,25 @@ export type EditorialEntry = {
   updated_at?: string
   published_at?: string | null
 }
+export const editorialModules = {
+  thinks: { route:'/thinks',admin:'/admin/thinks',label:'KIKIZ THINKS', title:'نوشته', marker:'EDITORIAL' },
+  article: { route:'/articles',admin:'/admin/articles',label:'مقالات', title:'مقاله', marker:'ARTICLES' },
+  news: { route:'/news',admin:'/admin/news',label:'اخبار', title:'خبر', marker:'NEWS' },
+  event: { route:'/events',admin:'/admin/events',label:'رویدادها', title:'رویداد', marker:'EVENTS' },
+} as const
+export function emptyEditorialEntry(kind:EditorialKind, pillar:EditorialPillar='perspective', locale:EditorialLocale='fa'): EditorialEntry {
+  return { kind, pillar:kind==='thinks'?pillar:null, locale, slug:'', title:'',summary:'',body:'',seo_title:'',seo_description:'',status:'draft',event_starts_at:null }
+}
 export function emptyThinksEntry(pillar: EditorialPillar = 'perspective', locale: EditorialLocale = 'fa'): EditorialEntry {
-  return { kind: 'thinks', pillar, locale, slug: '', title: '', summary: '', body: '', seo_title: '', seo_description: '', status: 'draft' }
+  return emptyEditorialEntry('thinks',pillar,locale)
 }
 export function validateEditorial(entry: EditorialEntry): string | null {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug) || entry.slug.length > 120) {
     return 'شناسه صفحه باید با حروف انگلیسی کوچک، عدد یا خط تیره و حداکثر ۱۲۰ کاراکتر باشد.'
   }
   if (entry.kind === 'thinks' && !editorialPillars.some(p => p.id === entry.pillar)) return 'دسته نوشته را انتخاب کنید.'
+  if (entry.kind !== 'thinks' && entry.pillar !== null) return 'دسته THINKS تنها برای نوشته‌های THINKS مجاز است.'
+  if (entry.kind === 'event' && entry.status === 'published' && (!entry.event_starts_at || !Number.isFinite(Date.parse(entry.event_starts_at)))) return 'برای انتشار رویداد، زمان شروع معتبر لازم است.'
   if (entry.status === 'published' && (!entry.title.trim() || !entry.summary.trim() || !entry.body.trim())) {
     return 'برای انتشار، عنوان، خلاصه و متن نوشته باید کامل باشند.'
   }
@@ -50,13 +61,29 @@ export function validateEditorial(entry: EditorialEntry): string | null {
   return null
 }
 
-export type EditorialSummary = Pick<EditorialEntry, 'id' | 'kind' | 'pillar' | 'locale' | 'slug' | 'title' | 'summary' | 'status' | 'published_at'>
+export type EditorialSummary = Pick<EditorialEntry, 'id' | 'kind' | 'pillar' | 'locale' | 'slug' | 'title' | 'summary' | 'status' | 'published_at' | 'event_starts_at'>
 export type EditorialTranslation = Pick<EditorialEntry, 'locale' | 'kind' | 'status' | 'slug'>
-export function thinksIndexPath(locale: EditorialLocale = 'fa') {
-  return locale === 'fa' ? '/thinks' : '/thinks/' + locale
+export function editorialIndexPath(kind:EditorialKind, locale:EditorialLocale='fa') {
+  const base=editorialModules[kind].route
+  return locale==='fa'?base:base+'/'+locale
 }
-export function thinksEntryPath(locale: EditorialLocale, slug: string) {
-  return '/thinks/' + locale + '/' + encodeURIComponent(slug)
+export function editorialEntryPath(kind:EditorialKind, locale:EditorialLocale, slug:string) {
+  return editorialModules[kind].route+'/'+locale+'/'+encodeURIComponent(slug)
+}
+export function thinksIndexPath(locale:EditorialLocale='fa'){return editorialIndexPath('thinks',locale)}
+export function thinksEntryPath(locale:EditorialLocale,slug:string){return editorialEntryPath('thinks',locale,slug)}
+export function toLocalDateInput(value:string|null|undefined) {
+  if(!value)return ''
+  const date=new Date(value)
+  if(!Number.isFinite(date.getTime()))return ''
+  const pad=(n:number)=>String(n).padStart(2,'0')
+  return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+'T'+pad(date.getHours())+':'+pad(date.getMinutes())
+}
+export function fromLocalDateInput(value:string):string|null{
+  if(!value)return null
+  const date=new Date(value)
+  if(!Number.isFinite(date.getTime()) || toLocalDateInput(date.toISOString())!==value)return null
+  return date.toISOString()
 }
 export function isEditorialLocale(value: string): value is EditorialLocale {
   return editorialLocales.some(locale => locale.id === value)

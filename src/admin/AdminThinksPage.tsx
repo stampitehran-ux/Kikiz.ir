@@ -2,13 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { Archive, BookOpen, Check, FilePlus2, Languages, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { AdminLogin, AdminWorkspace, useAdminAccess } from './AdminWorkspace'
 import { deleteEditorialEntry, listAdminEditorial, saveEditorialEntry } from '../lib/supabase'
-import { editorialLocales, editorialPillars, editorialStatuses, emptyThinksEntry, validateEditorial, type EditorialEntry, type EditorialLocale, type EditorialPillar, type EditorialStatus } from '../lib/editorial'
+import { editorialLocales, editorialPillars, editorialStatuses, editorialModules, emptyEditorialEntry, validateEditorial, fromLocalDateInput, toLocalDateInput, type EditorialEntry, type EditorialKind, type EditorialLocale, type EditorialPillar, type EditorialStatus } from '../lib/editorial'
 import './admin-thinks.css'
 
 const text = (error: unknown) => error instanceof Error ? error.message : 'ارتباط با مدیریت محتوا ناموفق بود.'
 
-export default function AdminThinksPage() {
-  const { user, setUser, logout } = useAdminAccess('مدیریت KIKIZ THINKS')
+export default function AdminThinksPage(){return <AdminEditorialPage kind="thinks"/>}
+export function AdminEditorialPage({kind}:{kind:EditorialKind}) {
+  const module=editorialModules[kind]
+  const isThinks=kind==='thinks'
+  const { user, setUser, logout } = useAdminAccess('مدیریت '+module.label)
   const [records, setRecords] = useState<EditorialEntry[]>([])
   const [draft, setDraft] = useState<EditorialEntry | null>(null)
   const [query, setQuery] = useState('')
@@ -25,7 +28,7 @@ export default function AdminThinksPage() {
   async function reload() {
     setLoading(true); setError(''); setMessage('')
     try {
-      const rows = await listAdminEditorial('thinks')
+      const rows = await listAdminEditorial(kind)
       setRecords(rows)
       setDraft(rows[0] ?? null)
       setDirty(false)
@@ -35,7 +38,7 @@ export default function AdminThinksPage() {
   useEffect(() => {
     if (user) void reload()
     else { setRecords([]); setDraft(null); setDirty(false); setError(''); setMessage('') }
-  }, [user])
+  }, [user,kind])
   useEffect(() => {
     if (!dirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
@@ -59,14 +62,14 @@ export default function AdminThinksPage() {
   }
   function newEntry() {
     if (busy || !canLeave()) return
-    setDraft(emptyThinksEntry(pillar === 'all' ? 'perspective' : pillar))
+    setDraft(emptyEditorialEntry(kind,pillar === 'all' ? 'perspective' : pillar))
     setDirty(true); clearFeedback()
   }
   function newTranslation() {
     if (!draft?.translation_group || !availableLocales.length || !canLeave()) return
     setDraft({
-      ...emptyThinksEntry(draft.pillar ?? 'perspective', availableLocales[0].id),
-      translation_group: draft.translation_group, slug: draft.slug,
+      ...emptyEditorialEntry(kind,draft.pillar ?? 'perspective', availableLocales[0].id),
+      translation_group: draft.translation_group, slug: draft.slug,event_starts_at:draft.event_starts_at,
     })
     setDirty(true); clearFeedback()
   }
@@ -102,28 +105,28 @@ export default function AdminThinksPage() {
   function leave() { if (canLeave()) logout() }
 
   if (!user) return <AdminLogin onLogin={setUser} />
-  return <AdminWorkspace section="thinks" user={user} onLogout={leave} count={records.length}>
+  return <AdminWorkspace section={kind} user={user} onLogout={leave} count={records.length}>
     <div className="admin-content admin-thinks">
       <div className="admin-heading thinks-admin-heading">
-        <div><span className="admin-kicker">EDITORIAL WORKSPACE / 02</span><h1 dir="ltr">KIKIZ THINKS<span>.</span></h1>
-          <p>میز تحریریه کیکیز؛ از ایده‌ی اولیه تا نوشته‌ی آماده انتشار.</p></div>
+        <div><span className="admin-kicker">{module.marker} / CONTENT WORKSPACE</span><h1 dir={isThinks?'ltr':'rtl'}>{module.label}<span>.</span></h1>
+          <p>{isThinks?'میز تحریریه کیکیز؛ از ایده‌ی اولیه تا نوشته‌ی آماده انتشار.':'مدیریت '+module.label+'؛ ایجاد، ویرایش و انتشار محتوای تأییدشده.'}</p></div>
         <div className="admin-heading-actions">
           <button type="button" className="admin-secondary-button" disabled={busy} onClick={() => { if (canLeave()) void reload() }}><RefreshCw size={15}/> بارگیری دوباره</button>
-          <button type="button" className="admin-primary-button" disabled={busy} onClick={newEntry}><FilePlus2 size={16}/> نوشته جدید</button>
+          <button type="button" className="admin-primary-button" disabled={busy} onClick={newEntry}><FilePlus2 size={16}/> {module.title} جدید</button>
         </div>
       </div>
-      <div className="thinks-admin-pillar-strip" aria-label="دسته‌بندی نوشته‌ها">
+      {isThinks&&<div className="thinks-admin-pillar-strip" aria-label="دسته‌بندی نوشته‌ها">
         <button type="button" aria-pressed={pillar === 'all'} onClick={() => setPillar('all')}>همه <span>{records.length}</span></button>
         {editorialPillars.map((p, index) => <button key={p.id} type="button" aria-pressed={pillar === p.id} onClick={() => setPillar(p.id)}>
           <span className="thinks-pillar-number">0{index + 1}</span><b dir="ltr">{p.name}</b><small>{p.fa}</small>
           <span>{records.filter(record => record.pillar === p.id).length}</span>
         </button>)}
-      </div>
+      </div>}
       {error && <p className="admin-error" role="alert">{error}</p>}
       {message && <p className="admin-success" role="status"><Check size={15}/> {message}</p>}
       <div className="admin-editor-layout thinks-editor-layout" aria-busy={busy}>
         <aside className="admin-project-list">
-          <div className="admin-list-heading"><div><h2>نوشته‌ها</h2><span>{filtered.length}</span></div><BookOpen size={16}/></div>
+          <div className="admin-list-heading"><div><h2>{isThinks?'نوشته‌ها':module.label}</h2><span>{filtered.length}</span></div><BookOpen size={16}/></div>
           <label className="admin-search"><Search size={15}/><input aria-label="جست‌وجوی نوشته" value={query} onChange={event => setQuery(event.target.value)} placeholder="عنوان یا شناسه..."/></label>
           <label className="thinks-filter-label">وضعیت
             <select aria-label="وضعیت" value={statusFilter} onChange={event => setStatusFilter(event.target.value as EditorialStatus | 'all')}>
@@ -152,9 +155,10 @@ export default function AdminThinksPage() {
               <section className="admin-form-section">
                 <div className="admin-section-heading"><span>01</span><div><h3>هویت نوشته</h3><p>شناسه URL و زبان پس از ذخیره ثابت می‌مانند.</p></div></div>
                 <div className="admin-fields-grid">
-                  <label>دسته<select aria-label="دسته" value={draft.pillar ?? 'perspective'} onChange={e => field('pillar',e.target.value as EditorialPillar)}>{editorialPillars.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-                  <label>زبان<select aria-label="زبان" value={draft.locale} disabled={!!draft.id} onChange={e => field('locale',e.target.value as EditorialLocale)}>{editorialLocales.filter(l => !draft.translation_group || draft.id || !existingLocales.has(l.id)).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+                  {isThinks&&<label>دسته<select aria-label="دسته" value={draft.pillar ?? 'perspective'} onChange={e => field('pillar',e.target.value as EditorialPillar)}>{editorialPillars.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+                  <label className={isThinks?undefined:"full"}>زبان<select aria-label="زبان" value={draft.locale} disabled={!!draft.id} onChange={e => field('locale',e.target.value as EditorialLocale)}>{editorialLocales.filter(l => !draft.translation_group || draft.id || !existingLocales.has(l.id)).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
                   <label className="full">شناسه صفحه (slug)<input dir="ltr" maxLength={120} value={draft.slug} disabled={!!draft.id} onChange={e => field('slug',e.target.value.toLowerCase())} placeholder="article-slug"/></label>
+                  {kind==='event'&&<label className="full">زمان شروع رویداد<input type="datetime-local" dir="ltr" value={toLocalDateInput(draft.event_starts_at)} onChange={e=>field('event_starts_at',fromLocalDateInput(e.target.value))}/><small>به وقت دستگاه شما ({Intl.DateTimeFormat().resolvedOptions().timeZone})؛ در سایت به وقت تهران نمایش داده می‌شود.</small></label>}
                 </div>
                 {draft.id && draft.translation_group && availableLocales.length > 0 && <button className="admin-secondary-button thinks-translation-button" type="button" onClick={newTranslation}><Languages size={15}/> افزودن نسخه زبانی</button>}
                 {draft.id && draft.translation_group && <p className="thinks-translation-links">نسخه‌های مرتبط: {records.filter(r => r.translation_group === draft.translation_group).map(r => <button key={r.id} type="button" disabled={r.id === draft.id} onClick={() => selectRecord(r)}>{editorialLocales.find(l => l.id === r.locale)?.name}</button>)}</p>}
@@ -181,13 +185,13 @@ export default function AdminThinksPage() {
                 <button type="button" className="admin-secondary-button" disabled={busy || !draft.id} onClick={() => void remove()}><Trash2 size={14}/> حذف</button>
                 <button type="button" className="admin-secondary-button" disabled={busy || !draft.id || draft.status === 'archived'} onClick={() => void persist('archived')}><Archive size={14}/> بایگانی</button>
                 <button type="button" className="admin-secondary-button" disabled={busy} onClick={() => void persist('draft')}>{draft.status === 'published' ? 'لغو انتشار' : 'ذخیره پیش‌نویس'}</button>
-                <button type="button" className="admin-primary-button" disabled={busy} onClick={() => void persist('published')}><Check size={14}/> {draft.status === 'published' ? 'به‌روزرسانی انتشار' : 'انتشار نوشته'}</button>
+                <button type="button" className="admin-primary-button" disabled={busy} onClick={() => void persist('published')}><Check size={14}/> {draft.status === 'published' ? 'به‌روزرسانی انتشار' : isThinks?'انتشار نوشته':'انتشار '+module.title}</button>
               </div>
             </div>
-          </> : <div className="thinks-editor-empty"><span className="admin-kicker">THE KIKIZ NOTEBOOK / 01</span><BookOpen size={43} strokeWidth={1.2}/><h2>صفحه‌ای برای یک فکر تازه.</h2><p>نوشته‌ای انتخاب کنید یا یک پیش‌نویس جدید بسازید.</p><button className="admin-primary-button" type="button" disabled={busy} onClick={newEntry}><FilePlus2 size={15}/> نوشته جدید</button></div>}
+          </> : <div className="thinks-editor-empty"><span className="admin-kicker">THE KIKIZ NOTEBOOK / 01</span><BookOpen size={43} strokeWidth={1.2}/><h2>صفحه‌ای برای یک فکر تازه.</h2><p>نوشته‌ای انتخاب کنید یا یک پیش‌نویس جدید بسازید.</p><button className="admin-primary-button" type="button" disabled={busy} onClick={newEntry}><FilePlus2 size={15}/> {module.title} جدید</button></div>}
         </section>
       </div>
-      <p className="thinks-admin-footer">نوشته‌ها در داشبورد مدیریت می‌شوند. نمایش عمومی در صفحه THINKS به اتصال واقعی دیتابیس و وضعیت انتشار بستگی دارد.</p>
+      <p className="thinks-admin-footer">محتوا در داشبورد مدیریت می‌شود؛ نمایش عمومی به اتصال واقعی دیتابیس و وضعیت انتشار بستگی دارد.</p>
     </div>
   </AdminWorkspace>
 }

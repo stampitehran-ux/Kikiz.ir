@@ -14,3 +14,4 @@ Each milestone: inspect, implement, test, commit, verify CI, document blockers. 
 - Production remains untouched. CI and live integration are distinct gates; green browser mocks are not proof of actual publish behaviour.
 - Central admin shell and THINKS editor implemented on the review branch; public editorial routes, media and live safe integration remain open. See PROJECT_HANDOVER.md for actual validation evidence.
 - THINKS public index/reader and localized publication selection implemented; staged database migration and real live integration remain unverified. Next: shared editorial modules for articles, News & Events and media, then remaining CMS modules.
+- Articles and News & Events public/admin interfaces added with shared lifecycle and localized routes, pending final CI and live integration. Next: project archive dynamic reading/visibility and media safeguards; then Team/Talent/forms.

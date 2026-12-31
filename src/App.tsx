@@ -6,7 +6,7 @@ import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
 import AdminProjectsPage from './AdminProjectsPage'
-import AdminThinksPage from './admin/AdminThinksPage'
+import AdminThinksPage, { AdminEditorialPage } from './admin/AdminThinksPage'
 import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
 import './styles.css'
@@ -37,6 +37,8 @@ export default function App() {
   const isAdminProjectsRoute = currentPath === '/admin/projects' || currentPath === '/admin'
   const isAdminThinksRoute = currentPath === '/admin/thinks'
   const isThinksRoute = currentPath === '/thinks' || currentPath.startsWith('/thinks/')
+  const editorialKind = ([['/articles','article'],['/news','news'],['/events','event']] as const).find(([route]) => currentPath === route || currentPath.startsWith(route+'/'))?.[1]
+  const adminEditorialKind = ({'/admin/articles':'article','/admin/news':'news','/admin/events':'event'} as const)[currentPath as '/admin/articles'|'/admin/news'|'/admin/events']
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
@@ -47,6 +49,8 @@ export default function App() {
   if (isAdminProjectsRoute) return <AdminProjectsPage />
   if (isAdminThinksRoute) return <AdminThinksPage />
   if (isThinksRoute) return <ThinksPage />
+  if (editorialKind) return <ThinksPage kind={editorialKind}/>
+  if (adminEditorialKind) return <AdminEditorialPage kind={adminEditorialKind}/>
 
   return (
     <main className="site-shell">
@@ -394,6 +398,7 @@ function Thinks() {
           <p dir="rtl">همه‌چیز به یک پروژه ختم نمی‌شود. بعضی تجربه‌ها ارزش دارند نوشته شوند، بررسی شوند و دوباره به کار گرفته شوند.</p>
           <span className="thinks-hand-note">READ. QUESTION. USE.</span>
           <a className="thinks-home-cta" href="/thinks">همه‌ی نوشته‌ها <ArrowUpLeft size={16}/></a>
+          <nav className="home-publication-links" aria-label="نشریه کیکیز"><a href="/articles">مقالات <ArrowUpLeft size={12}/></a><a href="/news">اخبار و رویدادها <ArrowUpLeft size={12}/></a></nav>
         </div>
         <div className="thinks-editorial-index">
           {thinkingPillars.map((pillar, i) => (
