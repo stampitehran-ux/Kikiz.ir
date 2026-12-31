@@ -26,3 +26,11 @@ Use project names only until KIKIZ-approved imagery, project descriptions and me
 - The About route establishes the pattern: point of view, integrated business view, capabilities, working method, people, conversation.
 - Responsive checks cover 320, 360, 390, 720, 721, 1024 and 1440 CSS pixels. Mobile is re-composed, not merely scaled.
 - Any directly addressable route needs a hosting rewrite to the SPA entry point; no deployment or DNS change is implied by source implementation.
+
+
+## Services page — /services
+- Services is an independent editorial route with its own story, rather than a renamed homepage list.
+- It presents six connected practices: concept/business direction; brand/experience; menu/product intelligence; marketing/customer growth; operations/people; cost/performance control.
+- Each practice distinguishes the problem area from concrete workstreams. No fixed packages, guaranteed outcomes, or invented credentials are presented.
+- The hero field diagram communicates that commercial and operational decisions are connected. Stage guidance and a four-step engagement method help readers find a starting point.
+- Services navigation from homepage and About routes points to /services. Internal-page navigation returns to homepage sections through absolute root-section URLs.
