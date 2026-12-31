@@ -1,6 +1,8 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowUpLeft } from 'lucide-react'
 import { useRef } from 'react'
+import { isProjectReviewPreview,usePublishedProjects } from './lib/project-public'
+import { publicMediaUrl } from './lib/supabase'
 import './v8-project-sequence.css'
 
 const cases = [
@@ -80,7 +82,7 @@ function ProjectDrawing({ type }: { type: string }) {
   )
 }
 
-function ProjectStackCard({ project, index }: { project: typeof cases[number]; index: number }) {
+function ProjectStackCard({ project, index,total,preview }: { project: typeof cases[number] & { photo?:string|null }; index: number;total:number;preview:boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
@@ -95,40 +97,45 @@ function ProjectStackCard({ project, index }: { project: typeof cases[number]; i
       <motion.article
         className={'v8-project-card v8-project-card-' + project.diagram}
         style={{ scale, y: lift, top: 'calc(86px + ' + (index * 13) + 'px)', zIndex: index + 1 }}
-        aria-label={project.name + ' project preview'}
+        aria-label={project.name + (preview?' project preview':' published project')}
       >
         <div className="v8-project-card-head">
-          <span className="v8-project-index">{project.number} / 03</span>
+          <span className="v8-project-index">{project.number} / {String(total).padStart(2,'0')}</span>
           <span className="v8-project-category">{project.category}</span>
           <span className="v8-project-open">SELECTED WORK · KIKIZ</span>
         </div>
         <div className="v8-project-card-body">
           <div className="v8-project-copy">
             <span className="v8-project-kicker">PROJECT FILE / {project.number}</span>
-            <h3 dir="ltr">{project.name}<i>.</i></h3>
-            <p dir="rtl">{project.note}</p>
-            <a href={'/projects/' + project.slug} dir="rtl">مشاهده‌ی قالب پرونده <ArrowUpLeft size={16} /></a>
+            <h3 dir={preview?'ltr':'auto'}>{project.name}<i>.</i></h3>
+            <p dir={preview?'rtl':'auto'}>{project.note}</p>
+            <a href={'/projects/' + project.slug} dir="rtl">{preview?'مشاهده‌ی قالب پرونده':'خواندن پرونده'} <ArrowUpLeft size={16} /></a>
           </div>
-          <div className="v8-project-drawing">
+          {preview?<div className="v8-project-drawing">
             <ProjectDrawing type={project.diagram} />
             <span>{project.caption}</span>
             <small>ILLUSTRATIVE STUDY / NOT A PROJECT PHOTOGRAPH</small>
-          </div>
+          </div>:<div className="v8-project-real-media">{project.photo?<img src={publicMediaUrl(project.photo)} alt={project.name} loading="lazy"/>:<span>تصویری برای این پرونده ثبت نشده است.</span>}</div>}
         </div>
         <div className="v8-project-card-foot">
           <span>WE CARE ABOUT YOUR BUSINESS.</span>
-          <span>DETAILS ADDED THROUGH THE KIKIZ DASHBOARD</span>
-          <span dir="ltr">0{index + 1} — 03</span>
+          <span>{preview?'DETAILS ADDED THROUGH THE KIKIZ DASHBOARD':'PUBLISHED THROUGH KIKIZ CMS'}</span>
+          <span dir="ltr">0{index + 1} — {String(total).padStart(2,'0')}</span>
         </div>
       </motion.article>
     </div>
   )
 }
 
+function ReviewProjectSequence(){
+  return <div className="v8-project-sequence" aria-label="Selected KIKIZ project files">{cases.map((project,index)=><ProjectStackCard key={project.slug} project={project} index={index} preview total={cases.length}/>)}</div>
+}
+function PublishedProjectSequence(){
+  const {records,state,reload}=usePublishedProjects()
+  const selected=records.slice(0,3).map((record,index)=>({number:String(index+1).padStart(2,'0'),slug:record.slug,name:record.name,category:record.category,note:record.intro,caption:'',diagram:'real',photo:record.hero_media_path}))
+  if(state!=='ready'||selected.length===0)return <div className="v8-project-public-state" role={state==='error'?'alert':'status'}>{state==='loading'?'در حال دریافت پروژه‌ها…':state==='error'?<>در حال حاضر پروژه‌ها در دسترس نیستند. <button onClick={reload}>تلاش دوباره</button></>:'هنوز پرونده‌ای برای نمایش عمومی منتشر نشده است.'}</div>
+  return <div className="v8-project-sequence" aria-label="Selected published KIKIZ projects">{selected.map((project,index)=><ProjectStackCard key={project.slug} project={project} index={index} total={selected.length} preview={false}/>)}</div>
+}
 export default function V8ProjectSequence() {
-  return (
-    <div className="v8-project-sequence" aria-label="Selected KIKIZ project files">
-      {cases.map((project, index) => <ProjectStackCard key={project.slug} project={project} index={index} />)}
-    </div>
-  )
+  return isProjectReviewPreview?<ReviewProjectSequence/>:<PublishedProjectSequence/>
 }

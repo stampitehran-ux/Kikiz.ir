@@ -61,7 +61,7 @@ export default function AdminProjectsPage() {
     }
     setBusy(true); setError(''); setMessage('')
     try {
-      const saved = await saveProject({ ...active, status: status ?? active.status, published_at: status === 'published' ? new Date().toISOString() : active.published_at })
+      const saved = await saveProject({ ...active, status: status ?? active.status, published_at: status === 'published' ? active.status==='published'?(active.published_at??new Date().toISOString()):new Date().toISOString() : status==='draft'||status==='archived'?null:active.published_at })
       setRecords(current => [...current.filter(item => item.id !== '__new__' && item.id !== saved.id), saved].sort((a,b) => a.sort_order - b.sort_order))
       setActiveId(saved.id ?? null); setActiveNew(false); setDirty(false)
       setMessage(status === 'published' ? 'پروژه منتشر شد و در سایت قابل مشاهده است.' : status === 'draft' && active.status === 'published' ? 'پروژه از انتشار خارج شد.' : 'پیش‌نویس در دیتابیس ذخیره شد.')
@@ -84,7 +84,7 @@ export default function AdminProjectsPage() {
   async function deleteActive() {
     if (!active?.id || active.id === '__new__' || !window.confirm('این پرونده برای همیشه حذف شود؟')) return
     setBusy(true)
-    try { await removeProject(active.id); await load(); setMessage('پرونده حذف شد.') }
+    try { await removeProject(active.id,active.updated_at); await load(); setMessage('پرونده حذف شد.') }
     catch (e) { setError(e instanceof Error ? e.message : 'حذف پروژه ناموفق بود.') }
     finally { setBusy(false) }
   }

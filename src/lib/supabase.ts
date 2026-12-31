@@ -104,22 +104,38 @@ export async function getProjects(includeArchived = false): Promise<ProjectRecor
   const query = includeArchived ? 'select=*&order=sort_order.asc,name.asc' : 'select=*&status=neq.archived&order=sort_order.asc,name.asc'
   return request('/rest/v1/projects?' + query, {}, includeArchived) as Promise<ProjectRecord[]>
 }
-export async function getProjectBySlug(slug: string): Promise<ProjectRecord | null> {
-  const rows = await request('/rest/v1/projects?select=*&slug=eq.' + encodeURIComponent(slug) + '&status=eq.published&limit=1') as ProjectRecord[]
-  return rows[0] ?? null
+export type PublicProjectSummary = Pick<ProjectRecord,'id'|'slug'|'name'|'category'|'intro'|'status'|'sort_order'|'hero_media_path'>
+export async function getPublishedProjects(signal?:AbortSignal):Promise<PublicProjectSummary[]>{
+  const filters=new URLSearchParams({select:'id,slug,name,category,intro,status,sort_order,hero_media_path',status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
+  const rows=await request('/rest/v1/projects?'+filters.toString(),{signal}) as PublicProjectSummary[]
+  return rows.filter(row=>row.status==='published').sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
+}
+export async function getProjectBySlug(slug:string,signal?:AbortSignal):Promise<ProjectRecord|null>{
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return null
+  const filters=new URLSearchParams({select:'*',slug:'eq.'+slug,status:'eq.published',limit:'1'})
+  const rows=await request('/rest/v1/projects?'+filters.toString(),{signal}) as ProjectRecord[]
+  return rows.find(row=>row.status==='published'&&row.slug===slug)??null
 }
 export async function saveProject(record: ProjectRecord): Promise<ProjectRecord> {
-  const isExisting = Boolean(record.id && record.id !== '__new__')
-  const { id: _localId, ...fields } = record
-  const payload = { ...fields, updated_by: readSession()?.user.id, created_by: isExisting ? undefined : readSession()?.user.id }
-  const headers = { Prefer: 'return=representation' }
-  const rows = await request('/rest/v1/projects' + (isExisting ? '?id=eq.' + encodeURIComponent(record.id as string) : ''), {
-    method: isExisting ? 'PATCH' : 'POST', headers, body: JSON.stringify(payload),
-  }, true) as ProjectRecord[]
+  const isExisting=Boolean(record.id&&record.id!=='__new__')
+  const {slug,name,category,status,intro,challenge,approach,services,outcomes,hero_media_path,gallery,quote,seo_title,seo_description,sort_order,published_at}=record
+  const payload={slug,name,category,status,intro,challenge,approach,services,outcomes,hero_media_path,gallery,quote,seo_title,seo_description,sort_order,published_at,updated_by:readSession()?.user.id,created_by:isExisting?undefined:readSession()?.user.id}
+  const filters=new URLSearchParams()
+  if(isExisting){
+    filters.set('id','eq.'+record.id)
+    if(record.updated_at)filters.set('updated_at','eq.'+record.updated_at)
+  }
+  const rows=await request('/rest/v1/projects'+(isExisting?'?'+filters.toString():''),{
+    method:isExisting?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)
+  },true) as ProjectRecord[]
+  if(!rows?.[0])throw new Error('پرونده ذخیره نشد. ممکن است نسخه جدیدتری وجود داشته باشد؛ فهرست را دوباره بارگیری کنید.')
   return rows[0]
 }
-export async function removeProject(id: string) {
-  await request('/rest/v1/projects?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }, true)
+export async function removeProject(id:string,updatedAt?:string){
+  const filters=new URLSearchParams({id:'eq.'+id})
+  if(updatedAt)filters.set('updated_at','eq.'+updatedAt)
+  const rows=await request('/rest/v1/projects?'+filters.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true) as ProjectRecord[]
+  if(!rows?.[0])throw new Error('پرونده حذف نشد؛ فهرست را دوباره بارگیری کنید.')
 }
 export async function uploadProjectImage(file: File, slug: string) {
   if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)) throw new Error('فقط JPG، PNG، WebP و AVIF مجاز هستند.')

@@ -232,6 +232,7 @@ test('About page respects reduced-motion preference', async ({ page }) => {
 
 
 test('the independent Projects archive presents verified project notes in Persian RTL', async ({ page }, testInfo) => {
+  await page.route('**/rest/v1/projects?*',route=>route.fulfill({status:200,contentType:'application/json',body:'[]'}));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/projects');
   await expect(page).toHaveTitle(/پروژه‌های کیکیز/i);
@@ -256,6 +257,7 @@ test('the independent Projects archive presents verified project notes in Persia
 
 
 test('each selected project opens the same empty, reusable case-study template', async ({ page }, testInfo) => {
+  await page.route('**/rest/v1/projects?*',route=>route.fulfill({status:200,contentType:'application/json',body:'[]'}));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/projects');
   const projectLinks = page.locator('.projects-index-row');

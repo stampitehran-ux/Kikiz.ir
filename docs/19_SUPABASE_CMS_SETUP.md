@@ -36,3 +36,6 @@ The connected Supabase toolset does not expose Auth Admin user invitation or app
 
 ## Local development
 Copy `.env.example` to `.env`. Do not commit `.env`.
+
+## 2026-12-31 live development checkpoint
+Owner confirmed this project is non-production and authorized the two foundation migrations and assignment of trusted manager role to the confirmed existing owner account. Both migrations applied; server history versions 20261231103730 and 20261231103743 are reflected in Git. Real anonymous public REST returns 200 with no published content; audit endpoint denied. Exactly one trusted admin role verified. No password was created or changed. Owner must sign in anew; real authenticated CRUD is still unverified. Public Auth signup/settings and leaked-password protection need separate security review; no settings changed.

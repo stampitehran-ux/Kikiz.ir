@@ -1,5 +1,11 @@
 # KIKIZ — Human-made / Field Notes
 
+## Current review branch (2026-12-31)
+See PROJECT_HANDOVER.md and ROADMAP.md for current validated progress. Central editorial CMS (Projects, THINKS, Articles, News and Events) and localized public editorial pages are implemented. The owner-authorized development database has both foundation migrations and public REST checks passed; no production deployment or main merge. Real authenticated owner QA is pending.
+For approved static project layout previews, set `VITE_KIKIZ_REVIEW_PREVIEW=true` before building. Default builds show only published database projects; release builds must never enable the review flag. CI tests both modes separately.
+The original design snapshot notes below are historical, not the current release checklist.
+
+
 This branch is the first implemented homepage pass for the approved **Human-made / Perfectly Imperfect** direction. It is intentionally isolated from `main`.
 
 ## Visual direction

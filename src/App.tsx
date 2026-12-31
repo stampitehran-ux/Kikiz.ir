@@ -9,6 +9,7 @@ import AdminProjectsPage from './AdminProjectsPage'
 import AdminThinksPage, { AdminEditorialPage } from './admin/AdminThinksPage'
 import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
+import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
 
 const services = [
@@ -331,7 +332,7 @@ function Projects() {
         <p dir="rtl">به‌جای وعده‌دادن با چند تصویر زیبا، درباره‌ی مسئله، تصمیم‌ها و نتیجه‌ی هر همکاری با جزئیات و اطلاعات تأییدشده حرف می‌زنیم.</p>
       </div>
       <V8ProjectSequence />
-      <p className="project-disclaimer" dir="rtl">این ترسیم‌ها صرفاً طرح‌های شماتیک هستند، نه عکس پروژه‌ها. محتوای واقعی هر پرونده پس از ثبت و تأیید از داشبورد منتشر می‌شود.</p>
+      {isProjectReviewPreview&&<p className="project-disclaimer" dir="rtl">این ترسیم‌ها صرفاً طرح‌های شماتیک هستند، نه عکس پروژه‌ها. محتوای واقعی هر پرونده پس از ثبت و تأیید از داشبورد منتشر می‌شود.</p>}
       <a className="projects-view-all" href="/projects" dir="rtl">مرور پرونده‌های پروژه‌ها <ArrowUpLeft size={17} /></a>
     </section>
   )

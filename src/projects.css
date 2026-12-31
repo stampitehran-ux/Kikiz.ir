@@ -144,3 +144,8 @@
 @media (prefers-reduced-motion:reduce) {
   .projects-page-scroll svg { transition:none; }
 }
+.projects-public-state{min-height:120px;padding:24px;display:grid;place-content:center;justify-items:center;gap:14px;color:#526174;border-block:1px solid var(--line);font-size:14px;text-align:center;line-height:1.9}
+.projects-public-state button{border:0;border-bottom:1px solid var(--blue);background:transparent;color:var(--blue);padding:10px;cursor:pointer}
+.projects-featured-picture img{width:100%;height:auto;max-height:520px;object-fit:cover}
+.projects-featured-link{display:inline-flex;gap:10px;color:var(--blue);align-items:center;padding:10px 0;border-bottom:1px solid}
+.projects-featured-heading h2,.projects-index-row h3{overflow-wrap:anywhere}

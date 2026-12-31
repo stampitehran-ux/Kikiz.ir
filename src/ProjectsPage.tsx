@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpLeft } from 'lucide-react'
+import { isProjectReviewPreview,usePublishedProjects,setProjectMeta } from './lib/project-public'
+import { publicMediaUrl,type PublicProjectSummary } from './lib/supabase'
 import './projects.css'
 
 const projects = [
@@ -54,7 +56,7 @@ function ProjectsHeader() {
   </header>
 }
 
-function ProjectsHero() {
+function ProjectsHero({count}:{count:number}) {
   return <section className="projects-page-hero">
     <div className="projects-page-meta"><span><i /> SELECTED WORK / FIELD ARCHIVE</span><span dir="ltr">THE WORK, IN CONTEXT — 003</span></div>
     <div className="projects-page-hero-grid">
@@ -84,7 +86,7 @@ function ProjectsHero() {
         <span className="projects-study-caption">A PROJECT IS MORE THAN ITS PHOTOGRAPH.</span>
       </div>
     </div>
-    <div className="projects-page-footer"><span dir="ltr">13 SELECTED PROJECT NAMES</span><span>TEHRAN · FOOD · HOSPITALITY</span><span>SCROLL TO EXPLORE ↘</span></div>
+    <div className="projects-page-footer"><span dir="ltr">{count} SELECTED PROJECT NAMES</span><span>TEHRAN · FOOD · HOSPITALITY</span><span>SCROLL TO EXPLORE ↘</span></div>
   </section>
 }
 
@@ -119,26 +121,42 @@ function FeaturedCase() {
   </section>
 }
 
-function ProjectIndex() {
+function ProjectIndex({records,state,refresh}:{records:PublicProjectSummary[];state:'loading'|'ready'|'error';refresh:()=>void}) {
+  const actual=records.map((p,index)=>({n:String(index+1).padStart(2,'0'),slug:p.slug,name:p.name,tag:p.category,featured:index===0,published:true}))
+  const preview=isProjectReviewPreview?projects.filter(p=>!records.some(r=>r.slug===p.slug)).map((p,index)=>({...p,n:String(actual.length+index+1).padStart(2,'0'),published:false})):[]
+  const rows=[...actual,...preview]
   return <section id="project-index" className="projects-index-section">
     <div className="projects-page-marker"><span>02 /</span><span>THE PROJECT INDEX</span><span dir="rtl">فهرست پروژه‌ها</span><i /></div>
     <div className="projects-index-intro">
       <h2 dir="rtl">هر اسم،<br /><em>یک مسیر مستقل.</em></h2>
       <p dir="rtl">این فهرست، نقطه‌ی شروع مرور تجربه‌هاست. پرونده‌ی هر پروژه با اطلاعات، تصاویر و جزئیاتی تکمیل می‌شود که برای انتشار بررسی و تأیید شده باشند.</p>
     </div>
+    {!isProjectReviewPreview&&state!=='ready'&&<div className="projects-public-state" role={state==='error'?'alert':'status'}>{state==='loading'?'در حال دریافت پروژه‌ها…':<>در حال حاضر پروژه‌ها در دسترس نیستند. <button type="button" onClick={refresh}>تلاش دوباره</button></>}</div>}
+    {!isProjectReviewPreview&&state==='ready'&&rows.length===0&&<div className="projects-public-state" role="status">هنوز پرونده‌ای برای نمایش عمومی منتشر نشده است.</div>}
     <div className="projects-index-list">
-      {projects.map(project => <a className={project.featured ? 'projects-index-row is-featured' : 'projects-index-row'} key={project.n} href={`/projects/${project.slug}`} aria-label={`مشاهده قالب پرونده ${project.name}`}>
+      {rows.map(project => <a className={project.featured ? 'projects-index-row is-featured' : 'projects-index-row'} key={project.slug} href={`/projects/${project.slug}`} aria-label={`مشاهده ${project.published?'پرونده':'قالب پرونده'} ${project.name}`}>
         <span className="projects-index-number">{project.n}</span>
-        <h3 dir="ltr">{project.name}</h3>
+        <h3 dir="auto">{project.name}</h3>
         <span className="projects-index-tag">{project.tag}</span>
-        <span className="projects-index-status" dir="rtl">قالب پرونده آماده است</span>
+        <span className="projects-index-status" dir="rtl">{project.published?'پرونده منتشرشده':'قالب پرونده آماده است'}</span>
         <span className="projects-index-mark" aria-hidden="true">↗</span>
       </a>)}
     </div>
-    <p className="projects-index-footnote" dir="rtl">این فهرست، همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد؛ فقط نام‌هایی را نمایش می‌دهد که برای این مرحله انتخاب شده‌اند.</p>
+    <p className="projects-index-footnote" dir="rtl">{isProjectReviewPreview?'این فهرست، همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد؛ قالب‌های پیش‌نمایش فقط برای بازبینی طراحی هستند.':'ترتیب و محتوای پرونده‌ها بر اساس انتشار در داشبورد کیکیز است.'}</p>
   </section>
 }
-
+function PublishedFeaturedCase({project}:{project:PublicProjectSummary}){
+  return <section className="projects-featured-section">
+    <div className="projects-page-marker"><span>01 /</span><span>FEATURED CASE FILE</span><span dir="rtl">پرونده‌ی منتخب</span><i /></div>
+    <div className="projects-featured-layout">
+      <div className="projects-featured-heading"><span className="projects-featured-kicker">PROJECT FILE / 001</span>
+        <h2 dir="auto">{project.name}</h2><p dir="auto">{project.intro}</p>
+        <a className="projects-featured-link" href={'/projects/'+project.slug}>خواندن پرونده <ArrowUpLeft size={16}/></a>
+      </div>
+      {project.hero_media_path?<div className="projects-featured-picture"><img src={publicMediaUrl(project.hero_media_path)} alt={project.name} loading="lazy"/></div>:<div className="projects-public-state">تصویری برای این پرونده ثبت نشده است.</div>}
+    </div>
+  </section>
+}
 function ProjectsCTA() {
   return <section className="projects-page-cta">
     <div className="projects-page-marker"><span>03 /</span><span>YOUR PROJECT, NEXT</span><span dir="rtl">گفت‌وگو را شروع کنیم</span><i /></div>
@@ -151,19 +169,16 @@ function ProjectsCTA() {
 }
 
 export default function ProjectsPage() {
-  useEffect(() => {
-    document.title = 'پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری'
-    document.documentElement.lang = 'fa'
-    document.documentElement.dir = 'rtl'
-    document.querySelector('meta[name="description"]')?.setAttribute('content', 'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.')
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', 'پروژه‌های کیکیز | KIKIZ — Food Brand Architects')
-    document.querySelector('meta[property="og:description"]')?.setAttribute('content', 'پرونده‌هایی از کار واقعی؛ هر پروژه در بستر و شرایط خودش روایت می‌شود.')
-  }, [])
+  const {records,state,reload}=usePublishedProjects()
+  const count=isProjectReviewPreview?records.length+projects.filter(p=>!records.some(r=>r.slug===p.slug)).length:records.length
+  useEffect(()=>{
+    setProjectMeta('پروژه‌های کیکیز | KIKIZ — پرونده‌های همکاری','مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.','/projects',!isProjectReviewPreview&&state==='ready'&&records.length>0)
+  },[state,records.length])
   return <main id="top" className="projects-page">
     <ProjectsHeader />
-    <ProjectsHero />
-    <FeaturedCase />
-    <ProjectIndex />
+    <ProjectsHero count={count}/>
+    {records[0]?<PublishedFeaturedCase project={records[0]}/>:isProjectReviewPreview?<FeaturedCase/>:null}
+    <ProjectIndex records={records} state={state} refresh={reload}/>
     <ProjectsCTA />
   </main>
 }
