@@ -12,3 +12,10 @@ Persian body and headings use Estedad Variable with controlled weight and natura
 
 ## QA
 Visual review remains necessary on actual Persian copy across desktop and mobile. Confirm shaping, mixed RTL/LTR punctuation, line breaks, numeral forms, font loading and layout shift on target browsers.
+
+
+## Page application
+- Estedad Variable is reserved for Persian / Arabic copy. Set direction explicitly for mixed-script content rather than relying on inherited direction.
+- Lato carries the English display hierarchy and UI. EB Garamond Italic is reserved for a few editorial emphasis words, not whole paragraphs.
+- Avoid letter-spacing compression on Persian text and allow generous line-height for readability.
+- Review actual copy on Android Chrome and iOS Safari before approving final typography; automated font-loaded checks cannot replace visual sign-off.
