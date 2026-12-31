@@ -58,3 +58,12 @@ A confident, editorial food-business studio with a human hand in the details. Th
 - Route navigation returns to homepage sections using absolute root-section URLs. The production host must serve the SPA entry point for /about (rewrite/fallback rule) before launch.
 - No portraits are fabricated. Founder names and roles only; fuller bios await owner-approved copy.
 - Verification includes direct-route rendering, 320–1440px overflow checks, mobile navigation, and reduced-motion behavior.
+
+
+## Services page — /services
+- The Services route uses a distinct "connected practice / field guide" visual narrative.
+- Six service practices are described with plain-language explanations and workstreams: concept and business direction; brand and experience; menu and product intelligence; marketing and customer growth; operations and people; cost and performance control.
+- The page explains cross-functional effects, business stages (idea, opening, operating, growing), and a practical four-step engagement process.
+- Scope is defined after understanding the business; it is not marketed as a fixed package. No performance guarantee or unverified case metric is claimed.
+- The hand-drawn system map is original SVG. Its route draws on scroll and remains understandable with reduced motion.
+- Responsive checks cover 320–1440 CSS pixels; mobile navigation has a separate route test.
