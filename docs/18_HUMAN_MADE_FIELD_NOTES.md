@@ -47,3 +47,14 @@ A confident, editorial food-business studio with a human hand in the details. Th
 - Final project imagery and detailed case-study copy await owner-approved source assets.
 - Final font approval requires visual review on actual Persian copy across desktop and mobile.
 - Final language switcher and Light / Dark / System modes are not implemented in this visual iteration.
+
+
+## About page — /about
+- An independent editorial route, not a duplicate homepage section.
+- Narrative order: point of view, business-system thinking, capability scope, practical method, founders, contact.
+- Copy explains KIKIZ's integrated view of food-business design and operations without unsupported years, project counts, client outcomes, or biographies.
+- The system sketch and process connector are original SVG annotations; paths draw with scroll progress and remain understandable without motion.
+- Persian remains the primary document language and RTL direction. English display is explicitly LTR and uses Lato, with EB Garamond italic as a restrained accent; Persian copy uses Estedad Variable.
+- Route navigation returns to homepage sections using absolute root-section URLs. The production host must serve the SPA entry point for /about (rewrite/fallback rule) before launch.
+- No portraits are fabricated. Founder names and roles only; fuller bios await owner-approved copy.
+- Verification includes direct-route rendering, 320–1440px overflow checks, mobile navigation, and reduced-motion behavior.
