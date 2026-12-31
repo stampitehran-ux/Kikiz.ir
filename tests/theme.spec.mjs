@@ -12,6 +12,75 @@ async function contrast(page,selector){return page.locator(selector).first().eva
  const fg=over(parse(getComputedStyle(el).color),bg),lum=rgb=>rgb.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),l=[lum(fg),lum(bg)].sort((a,b)=>a-b);return {ratio:(l[1]+.05)/(l[0]+.05),fg,bg};
  })}
 
+test('home process blends paper into navy and back, with readable ink and a static reduced-motion drawing', async ({page}, testInfo) => {
+  await mock(page);
+  await page.emulateMedia({colorScheme:'light', reducedMotion:'reduce'});
+  await page.goto('/');
+  const chapter = page.locator('#projects + .process-section');
+  await expect(page.locator('.process-section + #thinks')).toBeVisible();
+  await expect(chapter.locator('.process-track-draw')).toHaveCSS('stroke-dasharray', 'none');
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const mode of ['light', 'dark']) {
+    await page.emulateMedia({colorScheme:mode});
+    await current(page, mode);
+    for (const selector of ['.process-opening h2', '.process-opening em', '.process-opening p',
+      '.process-working-note em', '.process-step h3', '.process-step p', '.step-margin-note']) {
+      const sample = await contrast(page, selector);
+      expect(sample.ratio, mode + ' ' + selector).toBeGreaterThanOrEqual(4.5);
+    }
+
+    // Sample both painted margins. Checking just the computed fill would miss a hard cut.
+    const png = await chapter.screenshot({scale:'css', path:testInfo.outputPath('process-' + mode + '.png')});
+    const edges = await chapter.evaluate(async (section, data) => {
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes], {type:'image/png'}));
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, -Math.floor(bitmap.width / 2), 0);
+      bitmap.close();
+      const depth = Math.floor(parseFloat(getComputedStyle(section).paddingTop));
+      const pixels = ctx.getImageData(0, 0, 1, canvas.height).data;
+      return [0, canvas.height - 1].map(start => {
+        const channel = Array.from({length:depth}, (_, i) => pixels[4 * (start ? start - i : i)]);
+        const jumps = channel.slice(1).map((value, i) => Math.abs(value - channel[i]));
+        return {outer:channel[0], inner:channel.at(-1), maxJump:Math.max(...jumps), peak:Math.max(...channel)};
+      });
+    }, png.toString('base64'));
+    for (const edge of edges) {
+      expect(edge.inner).toBeLessThan(30);
+      expect(edge.maxJump).toBeLessThan(12);
+      if (mode === 'light') expect(edge.outer).toBeGreaterThan(230);
+      else expect(edge.peak).toBeLessThan(45);
+    }
+  }
+});
+
+test('home process stroke follows the visible drawing in both scroll directions', async ({page}) => {
+  await mock(page);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const track = page.locator('.process-track');
+  await expect(track).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
+  const position = fraction => track.evaluate((el, f) => {
+    window.scrollBy({top:el.getBoundingClientRect().top - innerHeight * f, behavior:'instant'});
+  }, fraction);
+  const drawn = () => track.locator('.process-track-draw').evaluate(el => parseFloat(getComputedStyle(el).strokeDasharray));
+  await position(0.7);
+  await expect.poll(drawn).toBeGreaterThan(0.25);
+  await expect.poll(drawn).toBeLessThan(0.65);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(track.locator('.process-track-draw')).toHaveCSS('stroke-dasharray', 'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await position(0.2);
+  await expect.poll(drawn).toBeGreaterThan(0.98);
+  await position(1.05);
+  await expect.poll(drawn).toBeLessThan(0.02);
+});
+
 test('theme selection is accessible, follows live OS in System and persists across locales and navigation',async({page},testInfo)=>{
  await mock(page);await page.emulateMedia({colorScheme:'dark'});await page.goto('/');await current(page,'dark');await expect(themeButton(page,'fa','system')).toHaveAttribute('aria-pressed','true');
  await themeButton(page,'fa','light').click();await current(page,'light');await expect(themeButton(page,'fa','light')).toHaveAttribute('aria-pressed','true');

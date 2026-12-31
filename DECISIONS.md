@@ -43,3 +43,9 @@
 - Insights branch baseline: deterministic evidence cards with validated aggregate sources, minimum volume and exact comparable windows; source-specific metrics, review thresholds not industry norms, alternative hypotheses not causal conclusions. No extra API requests; future provider ranking restricted to existing evidence IDs, no new facts or free-form prose, no model activation or spend without approval.
 
 - SEO release gate is server-authoritative: raw Vite or noncanonical cannot become indexable after hydration, even in candidate mode; canonical HTTPS + candidate marker + server route-specific index-eligible marker required. Public candidate may still expose logical metadata for QA. Sitemap archive versus detail translation eligibility aligned; blank editorial body query filter prevents malformed detail index claims. Local HTTP fixture crawl verifies every sitemap URL; no real release.
+
+## Codex development settings
+For every new KIKIZ Codex development task explicitly select `gpt-6.3-astra`. Default Reasoning is `xhigh`. Use `max` for architecture, complex work, security or major bugs, `ultra` when available for a comprehensive pre-release audit, and `medium` for simple fixes. Never use `low` for important work. Inform the owner before substituting an unavailable selection. State the confirmed model and Reasoning in each progress report. If either is unconfirmed, say so without guessing. No additional spend is authorized.
+
+## Homepage chapter 04
+The light homepage lacked the approved change of tone. Use the existing process section between Projects and KIKIZ THINKS. Keep the two gradients in separate, noninteractive margins and all writing on solid navy. Let the existing drawing follow its own viewport position. This leaves theme preference, project pinning, route semantics and published content intact.

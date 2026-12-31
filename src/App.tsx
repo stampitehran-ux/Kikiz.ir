@@ -372,28 +372,30 @@ function Projects() {
 }
 
 function Process() {
-  const {locale,dir,t,localized}=useHomeLocale()
-  const reduceMotion = useReducedMotion()
-  const ref = useRef<HTMLElement | null>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.78', 'end 0.3'] })
-  const line = useSpring(useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 65, damping: 30 })
+  const {dir,t}=useHomeLocale()
+  // Follow the drawing itself so longer translations and the colour margins
+  // can't finish the stroke before it comes into view.
+  const track = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: track, offset: ['start 0.94', 'end 0.46'] })
+  const line = useSpring(scrollYProgress, { stiffness: 150, damping: 26, restDelta: 0.001 })
   const steps = ['THINK','BUILD','GROW'] as const
   return (
-    <section ref={ref} className="process-section section-pad">
+    <section className="process-section section-pad">
+      <div className="process-wash" aria-hidden="true" />
       <SectionLabel number="04" label="HOW WE MOVE" fa={t('processLabel')} />
       <div className="process-editorial">
         <div className="process-opening">
-          <span className="process-pencil-note" lang="en">NO TWO BRIEFS START IN THE SAME PLACE.</span>
+          <span className="process-pencil-note" lang="en" dir="ltr">NO TWO BRIEFS START IN THE SAME PLACE.</span>
           <h2 dir={dir}>{t('processHead1')}<br /><em>{t('processHead2')}</em></h2>
           <p dir={dir}>{t('processBody')}</p>
         </div>
-        <div className="process-working-note">
+        <div className="process-working-note" lang="en" dir="ltr">
           <span>THE WORKING RULE</span>
           <p>LISTEN FIRST.<br /><em>CHANGE WHAT MATTERS.</em></p>
           <svg viewBox="0 0 170 62" aria-hidden="true"><path d="M5 43 C46 7 93 9 166 27" /><path d="M153 18 L167 27 L151 34" /></svg>
         </div>
       </div>
-      <div className="process-track" aria-hidden="true">
+      <div ref={track} className="process-track" aria-hidden="true">
         <svg viewBox="0 0 1000 130" preserveAspectRatio="none">
           <path className="process-track-base" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" />
           <motion.path className="process-track-draw" d="M20 88 C180 24 245 120 388 71 S640 25 760 78 S910 105 980 34" style={{ pathLength: line }} />
@@ -414,6 +416,7 @@ function Process() {
           </Reveal>
         ))}
       </div>
+      <div className="process-wash" aria-hidden="true" />
     </section>
   )
 }
