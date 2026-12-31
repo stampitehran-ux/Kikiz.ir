@@ -4,11 +4,31 @@ import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import './about.css'
 
 const capabilities = [
-  { n: '01', en: 'Concept & direction', fa: 'از صورت‌بندی ایده و شناخت بازار تا تعریف جایگاه، مدل کسب‌وکار و مسیر شروع.' },
-  { n: '02', en: 'Brand & experience', fa: 'ساخت هویت و تجربه‌ای منسجم؛ از اولین برخورد مخاطب تا لحظه‌ای که دوباره برمی‌گردد.' },
-  { n: '03', en: 'Menu & numbers', fa: 'توسعه و مهندسی منو، قیمت‌گذاری و تبدیل داده‌های فروش و هزینه به تصمیم‌های روشن.' },
-  { n: '04', en: 'Marketing & growth', fa: 'استراتژی محتوا، ارتباط با مشتری، کمپین و رشد متناسب با شخصیت و ظرفیت کسب‌وکار.' },
-  { n: '05', en: 'People & operations', fa: 'فرآیندها، استانداردها، آموزش، جذب نیرو و ساختن سیستمی که در عمل جواب بدهد.' },
+  {
+    n: '01', id: 'concept', en: 'Concept & direction',
+    fa: 'از شکل‌دادن ایده و شناخت بازار تا روشن‌کردن جایگاه، مدل کسب‌وکار و قدم اول.',
+    focus: 'THE FIRST QUESTION', note: 'اول، سؤال درست.',
+  },
+  {
+    n: '02', id: 'brand', en: 'Brand & experience',
+    fa: 'از هویت و لحن برند تا تجربه‌ای که مهمان لمس می‌کند و دلیلی که دوباره برمی‌گردد.',
+    focus: 'MAKE IT FEEL REAL', note: 'هویت باید حس شود.',
+  },
+  {
+    n: '03', id: 'menu', en: 'Menu & numbers',
+    fa: 'منو فقط فهرست آیتم‌ها نیست؛ محصول، قیمت و عددها باید در کار روزانه کنار هم جواب بدهند.',
+    focus: 'TASTE MEETS THE NUMBERS', note: 'طعم، اجرا و عددها.',
+  },
+  {
+    n: '04', id: 'marketing', en: 'Marketing & growth',
+    fa: 'کمک می‌کنیم برند صدای خودش را پیدا کند و رابطه‌اش با مشتری را ادامه‌دار نگه دارد.',
+    focus: 'FROM ATTENTION TO RELATIONSHIP', note: 'رابطه، نه فقط دیده‌شدن.',
+  },
+  {
+    n: '05', id: 'people', en: 'People & operations',
+    fa: 'از نقش‌ها و فرآیندها تا آموزش و استانداردهایی که تیم بتواند در روزهای شلوغ هم به آن‌ها تکیه کند.',
+    focus: 'MAKE THE DAILY WORK FLOW', note: 'آدم‌ها، قلبِ اجرا هستند.',
+  },
 ]
 const principles = [
   { n: '01', title: 'Look closer.', fa: 'قبل از پیشنهاد راه‌حل، جزئیات را می‌بینیم؛ آدم‌ها، فضا، محصول، عددها و محدودیت‌های واقعی.' },
@@ -115,19 +135,70 @@ function Thinking() {
   </section>
 }
 
+function CapabilitySketch({ kind }: { kind: string }) {
+  return (
+    <svg className={`about-capability-sketch about-capability-sketch-${kind}`} viewBox="0 0 150 112" aria-hidden="true" focusable="false">
+      {kind === 'concept' && <g>
+        <path d="M24 78 C40 38 68 24 96 33 C117 40 127 61 119 82 C105 104 70 101 49 85 C29 69 37 45 58 38 C79 30 98 43 99 60" />
+        <path d="M86 20 C104 12 119 13 132 22 M122 12 L134 22 L119 26" />
+        <circle cx="60" cy="68" r="4" /><path d="M65 68 C82 65 93 57 112 43" />
+      </g>}
+      {kind === 'brand' && <g>
+        <path d="M22 51 C31 20 70 15 91 37 C109 57 91 83 63 81 C37 79 25 61 37 44 C49 28 76 31 84 47" />
+        <path d="M63 27 C77 12 105 13 120 30 C135 48 124 72 106 79" />
+        <path d="M38 91 C58 100 91 100 113 88" />
+        <circle cx="119" cy="30" r="3" />
+      </g>}
+      {kind === 'menu' && <g>
+        <path d="M30 16 C54 11 94 15 119 12 L123 93 C91 99 61 93 29 99 Z" />
+        <path d="M44 34 C65 29 88 34 107 29 M43 49 C66 44 87 49 107 44 M43 65 C61 61 83 65 103 60" />
+        <path d="M81 81 C91 74 105 75 113 84" />
+        <circle cx="42" cy="81" r="3" />
+      </g>}
+      {kind === 'marketing' && <g>
+        <path d="M17 76 C32 73 34 42 54 42 C73 42 73 68 91 66 C110 64 111 27 133 22" />
+        <path d="M119 20 L136 19 L131 35" />
+        <circle cx="26" cy="72" r="5" /><circle cx="54" cy="42" r="5" /><circle cx="91" cy="66" r="5" />
+        <path d="M23 92 C50 105 96 104 127 84" />
+      </g>}
+      {kind === 'people' && <g>
+        <circle cx="43" cy="33" r="10" /><circle cx="77" cy="25" r="11" /><circle cx="111" cy="35" r="9" />
+        <path d="M23 80 C24 58 34 50 45 51 C58 51 64 63 64 80 M54 83 C56 55 68 45 79 45 C94 45 101 60 101 83 M92 81 C94 59 103 52 114 53 C127 54 132 66 132 82" />
+        <path d="M18 94 C54 104 99 102 135 91" />
+      </g>}
+    </svg>
+  );
+}
+
 function CapabilityMap() {
   return <section className="about-capabilities about-pad">
     <SectionMarker number="02" en="WHERE WE GET INVOLVED" fa="کجا وارد عمل می‌شویم" />
     <div className="about-capabilities-heading">
       <h2 dir="rtl">جایی که فکر،<br /><em>به کار روزانه می‌رسد.</em></h2>
-      <p dir="rtl">دامنه‌ی کار ما با مسئله‌ی واقعی هر کسب‌وکار تعریف می‌شود. ممکن است از یک نقطه شروع کنیم، اما همیشه اثر آن تصمیم را بر بخش‌های دیگر در نظر می‌گیریم.</p>
+      <p dir="rtl">گاهی از یک ایده شروع می‌کنیم؛ گاهی از منویی که خوب کار نمی‌کند، تجربه‌ای که یکدست نیست یا تیمی که به روش روشن‌تری نیاز دارد. نقطه‌ی شروع هر بار فرق می‌کند. ما از همان‌جا وارد می‌شویم و ارتباطش را با بقیه‌ی کسب‌وکار می‌بینیم.</p>
     </div>
-    <div className="about-capability-list">
-      {capabilities.map(item => <article className="about-capability-row" key={item.n}>
-        <span className="about-capability-number">{item.n}</span><h3 dir="ltr">{item.en}</h3><p dir="rtl">{item.fa}</p><span className="about-capability-mark" aria-hidden="true">↗</span>
-      </article>)}
+    <div className="about-capability-field-intro" dir="rtl">
+      <span>پنج حوزه، نه پنج جزیره.</span>
+      <p>هر کدام یک نقطه‌ی ورود است؛ هیچ‌کدام جدا از بقیه‌ی کار نمی‌ماند.</p>
+      <svg viewBox="0 0 190 30" aria-hidden="true"><path d="M5 18 C46 3 105 6 184 14" /><path d="M168 5 L185 14 L167 23" /></svg>
     </div>
-    <p className="about-capability-foot" dir="rtl">همه‌ی پروژه‌ها به همه‌ی این خدمات نیاز ندارند؛ دامنه‌ی همکاری با شناخت مسئله و توافق دوطرفه مشخص می‌شود.</p>
+    <div className="about-capability-list about-capability-list-fieldnotes">
+      {capabilities.map(item => (
+        <article className={`about-capability-row about-capability-note about-capability-note-${item.id}`} key={item.n} data-capability={item.id}>
+          <div className="about-capability-note-meta">
+            <span className="about-capability-number">{item.n}<i> / 05</i></span>
+            <span className="about-capability-focus">{item.focus}</span>
+          </div>
+          <div className="about-capability-note-copy">
+            <h3 dir="ltr">{item.en}</h3>
+            <p dir="rtl">{item.fa}</p>
+          </div>
+          <div className="about-capability-note-art"><CapabilitySketch kind={item.id} /></div>
+          <span className="about-capability-note-hand" dir="rtl">{item.note}</span>
+        </article>
+      ))}
+    </div>
+    <p className="about-capability-foot" dir="rtl">قرار نیست در هر پروژه همه‌ی این کارها را انجام بدهیم. اول مسئله را می‌شناسیم و بعد، با هم، محدوده‌ی همکاری را مشخص می‌کنیم.</p>
   </section>
 }
 
