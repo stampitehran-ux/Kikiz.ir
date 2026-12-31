@@ -1,0 +1,4 @@
+# The only public function is a fail-closed submission handler. There is no
+# hosted function deployment in this branch increment.
+[functions.submit-kikiz-inquiry]
+verify_jwt = false

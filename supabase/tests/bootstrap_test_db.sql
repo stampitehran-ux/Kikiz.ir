@@ -2,6 +2,7 @@
 -- on isolated PostgreSQL 17 in CI; never run against hosted Supabase.
 create role anon nologin;
 create role authenticated nologin;
+create role service_role nologin bypassrls;
 create schema auth;
 create table auth.users (id uuid primary key);
 create function auth.jwt() returns jsonb language sql stable as $$

@@ -31,6 +31,16 @@ jobs:
           cache: npm
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Verify submission handler validation and fail-closed behavior
+        run: node --test supabase/tests/submission-handler.test.mjs
+      - name: Set up Deno for Edge Runtime validation
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.10
+      - name: Verify Edge handler check and disabled HTTP smoke
+        run: |
+          deno check supabase/functions/submit-kikiz-inquiry/index.ts
+          bash supabase/tests/submission-smoke.sh
       - name: Type-check and production build
         run: npm run build
       - name: Install Chromium for browser QA
@@ -87,3 +97,22 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/editorial_media_covers.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/team_members.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/cms_least_privilege.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/secure_submissions.sql
+      - name: Verify concurrent submission rate reservations in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kikiz-rate-qa
+          pids=()
+          for i in {1..8}; do
+            psql -v ON_ERROR_STOP=1 -Atq -c "SET ROLE service_role; SELECT public.reserve_kikiz_form_slot('contact',repeat('b',64));" > "/tmp/kikiz-rate-qa/$i" &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          [ "$(grep -hxc t /tmp/kikiz-rate-qa/* | awk '{s+=$1} END{print s}')" = "3" ]
+          [ "$(grep -hxc f /tmp/kikiz-rate-qa/* | awk '{s+=$1} END{print s}')" = "5" ]
+      - name: Set up Node.js for server integration
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify submission handler with disposable PostgreSQL
+        run: node supabase/tests/submission-db-integration.mjs
