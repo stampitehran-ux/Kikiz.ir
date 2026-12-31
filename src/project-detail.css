@@ -35,3 +35,23 @@
 @media(prefers-reduced-motion:reduce){.project-detail-empty{transform:none}}
 
 .projects-index-row:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.projects-index-row:hover .projects-index-mark{color:var(--blue);transform:translate(-2px,-2px) rotate(-8deg)}
+
+.project-detail-content{max-width:980px;margin:0 auto;padding:10px 0 35px}
+.project-detail-cover{margin:0 0 55px;overflow:hidden;background:#e8e5dc}
+.project-detail-cover img{display:block;width:100%;max-height:620px;object-fit:cover}
+.project-detail-content-eyebrow{color:var(--blue);font:400 8px var(--mono);letter-spacing:.13em;text-align:right}
+.project-detail-story{max-width:760px;margin:0 0 62px auto;padding:0 0 28px;border-bottom:1px solid var(--line);text-align:right}
+.project-detail-story h2,.project-detail-services h2,.project-detail-outcomes h2,.project-detail-gallery h2{margin:0 0 18px;color:var(--ink);font:600 clamp(23px,3vw,36px)/1.5 var(--persian)}
+.project-detail-story p{margin:0;color:#606a73;font:400 13px/2.3 var(--persian)}
+.project-detail-services,.project-detail-outcomes{margin:0 0 55px;text-align:right}
+.project-detail-services ul,.project-detail-outcomes ul{margin:0;padding:0 20px 0 0;color:#606a73;font:400 12px/2.2 var(--persian)}
+.project-detail-services li,.project-detail-outcomes li{padding:5px 0}
+.project-detail-gallery{margin:0 0 60px;text-align:right}
+.project-detail-gallery>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.project-detail-gallery figure{margin:0}
+.project-detail-gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e8e5dc}
+.project-detail-gallery figcaption{margin-top:8px;color:#7e8889;font:400 9px/1.8 var(--persian)}
+.project-detail-quote{max-width:760px;margin:65px auto;padding:35px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+.project-detail-quote p{margin:0 0 15px;color:var(--blue);font:500 clamp(20px,3vw,32px)/1.8 var(--persian)}
+.project-detail-quote cite{color:#7e8889;font:400 10px var(--persian);font-style:normal}
+@media(max-width:700px){.project-detail-content{padding:0 0 20px}.project-detail-cover{margin-bottom:35px}.project-detail-story{margin-bottom:42px}.project-detail-story p{font-size:11px}.project-detail-gallery>div{grid-template-columns:1fr;gap:14px}.project-detail-quote{margin:42px auto;padding:25px 0}}
