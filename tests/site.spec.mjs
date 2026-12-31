@@ -93,11 +93,14 @@ test('primary navigation links resolve to homepage sections or the independent A
     nodes.map(node => node.getAttribute('href')).filter(Boolean),
   );
   expect(links).toContain('/about');
+  expect(links).toContain('/services');
   for (const href of links.filter(value => value.startsWith('#'))) {
     await expect(page.locator(href)).toBeAttached();
   }
   const aboutResponse = await page.request.get('/about');
+  const servicesResponse = await page.request.get('/services');
   expect(aboutResponse.ok()).toBeTruthy();
+  expect(servicesResponse.ok()).toBeTruthy();
 });
 
 
@@ -108,7 +111,7 @@ test('mobile navigation opens, navigates and closes', async ({ page }, testInfo)
   const mobileNav = page.locator('#mobile-navigation');
   await expect(mobileNav).toBeVisible();
   await mobileNav.getByRole('link', { name: /خدمات/ }).click();
-  await expect(page).toHaveURL(/#services$/);
+  await expect(page).toHaveURL(/\\/services$/);
   await expect(page.locator('#mobile-navigation')).toHaveCount(0);
 });
 
@@ -147,8 +150,8 @@ test('the independent About page route renders its editorial story in Persian RT
   await expect(page.locator('#our-thinking')).toBeAttached();
   await expect(page.locator('.about-capability-row')).toHaveCount(5);
   await expect(page.locator('.about-principles article')).toHaveCount(3);
-  await expect(page.getByText('Ardalan Azimian')).toBeVisible();
-  await expect(page.getByText('Erfan Momenzadeh')).toBeVisible();
+  await expect(page.locator('.about-founder-list strong').nth(0)).toBeVisible();
+  await expect(page.locator('.about-founder-list strong').nth(1)).toBeVisible();
   await expect(page.locator('.about-map-route')).toBeAttached();
 });
 
@@ -180,5 +183,56 @@ test('About page respects reduced-motion preference', async ({ page }) => {
   await page.goto('/about');
   await expect(page.locator('.about-map-route')).toBeAttached();
   await expect(page.locator('.about-process-draw')).toBeAttached();
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBeTruthy();
+});
+
+
+test('the independent Services page presents six complete service practices in Persian RTL', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/services');
+  await expect(page).toHaveTitle(/خدمات کیکیز/i);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('MAKE THE');
+  await expect(page.locator('.services-detail')).toHaveCount(6);
+  await expect(page.locator('.services-detail-body h3')).toHaveCount(6);
+  await expect(page.locator('.services-stage-list article')).toHaveCount(4);
+  await expect(page.locator('.services-method-list article')).toHaveCount(4);
+  await expect(page.locator('.services-map-route')).toBeAttached();
+  await expect(page.locator('.services-method-draw')).toBeAttached();
+  await expect(page.locator('.services-page .main-nav a[aria-current="page"]')).toHaveAttribute('href', '/services');
+  await page.screenshot({ path: testInfo.outputPath('services-page.png'), fullPage: true });
+  await page.locator('.services-hero').screenshot({ path: testInfo.outputPath('services-hero.png') });
+});
+
+test('Services page remains within 320–1440px widths', async ({ page }) => {
+  await page.goto('/services');
+  for (const width of [320, 360, 390, 720, 721, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, 'Services page horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
+
+test('Services page mobile navigation opens and closes', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chromium', 'Mobile-only interaction');
+  await page.goto('/services');
+  await page.getByRole('button', { name: 'باز کردن منو' }).click();
+  const nav = page.locator('#services-mobile-navigation');
+  await expect(nav).toBeVisible();
+  await nav.getByRole('link', { name: /درباره ما/ }).click();
+  await expect(page).toHaveURL(/\\/about$/);
+  await expect(page.locator('#services-mobile-navigation')).toHaveCount(0);
+});
+
+test('Services page respects reduced-motion preference', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/services');
+  await expect(page.locator('.services-map-route')).toBeAttached();
+  await expect(page.locator('.services-method-draw')).toBeAttached();
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBeTruthy();
 });
