@@ -6,6 +6,7 @@ import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
 import AdminProjectsPage from './AdminProjectsPage'
+import V8ProjectSequence from './V8ProjectSequence'
 import './styles.css'
 
 const services = [
@@ -312,33 +313,8 @@ function Projects() {
         </div>
         <p dir="rtl">به‌جای وعده‌دادن با چند تصویر زیبا، درباره‌ی مسئله، تصمیم‌ها و نتیجه‌ی هر همکاری با جزئیات و اطلاعات تأییدشده حرف می‌زنیم.</p>
       </div>
-      <div className="projects-board">
-        <article className="project-feature">
-          <div className="project-feature-top"><span>01 / CASE FILE</span><span>HOSPITALITY</span></div>
-          <div className="project-feature-main">
-            <div>
-              <h3 dir="ltr">Huqqa Lounge</h3>
-              <p dir="rtl">یک پروژه‌ی مهمان‌نوازی؛ روایت کامل خدمات، جزئیات اجرا و تصاویر پس از تأیید نهایی اینجا قرار می‌گیرد.</p>
-            </div>
-            <div className="project-feature-sketch" aria-hidden="true">
-              <svg viewBox="0 0 240 160"><path d="M25 35 C61 16 108 25 139 20 C177 14 210 31 216 55 L211 121 C174 140 72 133 29 119Z" /><path d="M44 50 C76 40 112 48 142 42 S187 50 195 62 M44 81 C85 74 120 82 153 77 S184 80 197 91 M47 108 C82 103 125 108 164 101" /><path d="M15 145 C55 151 82 141 104 132 M184 16 L212 7 L208 31" /><circle cx="49" cy="49" r="3" /><circle cx="192" cy="61" r="3" /></svg>
-              <span>SPACE / SERVICE / PEOPLE</span>
-            </div>
-          </div>
-          <div className="project-feature-bottom"><span>CASE NOTES IN PREPARATION</span><span>TEHRAN / IR</span></div>
-        </article>
-        <div className="project-small-list">
-          {projects.slice(1).map(project => (
-            <article className="project-small" key={project.n}>
-              <span className="project-small-number">{project.n} / {project.tag.toUpperCase()}</span>
-              <h3 dir="ltr">{project.name}</h3>
-              <span className="project-small-status">NOTES & VERIFIED IMAGES TO FOLLOW</span>
-              <svg viewBox="0 0 120 42" aria-hidden="true"><path d="M4 28 C31 4 55 37 82 17 S106 11 116 5" /><path d="M104 6 L117 4 L114 17" /></svg>
-            </article>
-          ))}
-        </div>
-      </div>
-      <p className="project-disclaimer" dir="rtl">تصاویر و شرح تفصیلی پروژه‌ها پس از انتخاب و تأیید نهایی اضافه خواهند شد.</p>
+      <V8ProjectSequence />
+      <p className="project-disclaimer" dir="rtl">این ترسیم‌ها صرفاً طرح‌های شماتیک هستند، نه عکس پروژه‌ها. محتوای واقعی هر پرونده پس از ثبت و تأیید از داشبورد منتشر می‌شود.</p>
       <a className="projects-view-all" href="/projects" dir="rtl">مرور پرونده‌های پروژه‌ها <ArrowUpLeft size={17} /></a>
     </section>
   )
