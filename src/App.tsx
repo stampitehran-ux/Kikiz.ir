@@ -3,6 +3,7 @@ import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import AboutPage from './AboutPage'
 import ServicesPage from './ServicesPage'
+import ProjectsPage from './ProjectsPage'
 import './styles.css'
 
 const services = [
@@ -26,11 +27,13 @@ export default function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
   const isAboutRoute = currentPath === '/about'
   const isServicesRoute = currentPath === '/services'
+  const isProjectsRoute = currentPath === '/projects'
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
   if (isAboutRoute) return <AboutPage />
   if (isServicesRoute) return <ServicesPage />
+  if (isProjectsRoute) return <ProjectsPage />
 
   return (
     <main className="site-shell">
@@ -64,7 +67,7 @@ function SiteHeader() {
   const links = [
     ['درباره ما', '/about'],
     ['خدمات', '/services'],
-    ['پروژه‌ها', '#projects'],
+    ['پروژه‌ها', '/projects'],
     ['KIKIZ THINKS', '#thinks'],
     ['شبکه استعداد', '#talent'],
     ['تیم', '#team'],
@@ -330,6 +333,7 @@ function Projects() {
         </div>
       </div>
       <p className="project-disclaimer" dir="rtl">تصاویر و شرح تفصیلی پروژه‌ها پس از انتخاب و تأیید نهایی اضافه خواهند شد.</p>
+      <a className="projects-view-all" href="/projects" dir="rtl">مرور پرونده‌های پروژه‌ها <ArrowUpLeft size={17} /></a>
     </section>
   )
 }
