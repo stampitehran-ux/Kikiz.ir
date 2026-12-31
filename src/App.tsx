@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState } from 'react'
+import AboutPage from './AboutPage'
 import './styles.css'
 
 const services = [
@@ -20,8 +21,11 @@ const projects = [
 const thinkingPillars = ['KIKIZ Perspective', 'The Why Behind', 'Trend Radar', 'Interactive Insights']
 
 export default function App() {
+  const isAboutRoute = window.location.pathname === '/about' || window.location.pathname === '/about/'
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+
+  if (isAboutRoute) return <AboutPage />
 
   return (
     <main className="site-shell">
@@ -53,7 +57,7 @@ function BrandSymbol() {
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const links = [
-    ['درباره ما', '#about'],
+    ['درباره ما', '/about'],
     ['خدمات', '#services'],
     ['پروژه‌ها', '#projects'],
     ['KIKIZ THINKS', '#thinks'],
@@ -117,7 +121,7 @@ function Hero() {
           </h1>
           <div className="hero-bottom-copy" dir="rtl">
             <p>از ایده تا افتتاح، از هویت تا عملیات و رشد. کنار کسب‌وکارهای غذایی می‌ایستیم؛ با فکر دقیق، دست‌های درگیر و توجه به جزئیات واقعی.</p>
-            <a className="text-link" href="#about">بیشتر درباره نگاه ما <ArrowUpLeft size={16} /></a>
+            <a className="text-link" href="/about">بیشتر درباره نگاه ما <ArrowUpLeft size={16} /></a>
           </div>
         </div>
 
