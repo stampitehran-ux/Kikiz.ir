@@ -11,11 +11,11 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 6 | Media safeguards, private reads, shared library | Complete | Three migrations applied; actual authenticated upload/download and access test with file pending |
 | 7 | Team CMS and profiles | Complete | Team schema staged only; owner content and hosted integration pending |
 | 8 | Candidate-facing Talent Network landing | Complete | No submissions yet |
-| 9 | Recruitment form + secure submission | Partial | Localized form and server/DB staged; real provider and final CI pending |
-| 10 | Collaboration/project inquiry form + secure submission | Partial | Localized form and server/DB staged; real provider and final CI pending |
-| 11 | Admin submission status pipeline | Partial | Admin queues and DB status-only grants/audit staged; final CI and hosted access pending |
+| 9 | Recruitment form + secure submission | Complete | Hosted schema/Edge, privacy and real CAPTCHA pending |
+| 10 | Collaboration/project inquiry form + secure submission | Complete | Hosted schema/Edge, privacy and real CAPTCHA pending |
+| 11 | Admin submission status pipeline | Complete | Hosted schema and actual manager access pending |
 | 12 | CAPTCHA, rate limiting, spam/PII protection | Partial | Staged server validation/caps; provider, privacy and real in-region verification pending |
-| 13 | Analytics and admin dashboard | Not complete | Real traffic/conversion evidence |
+| 13 | Analytics and admin dashboard | Partial | Staged operational aggregates; traffic/behavior/conversion source and real deployment pending |
 | 14 | AI insights with supported hypotheses | Not complete | No paid service changes without approval |
 | 15 | Technical/content SEO and discoverability | Partial | Metadata foundation exists; sitemap/robots/structured data/crawl/keyword QA pending |
 | 16 | Full FA/EN/AR/ZH and RTL completion | Partial | Editorial and people routes localized; remaining pages/controls |
@@ -24,7 +24,7 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 19 | Security and accessibility QA | Partial | Per-stage RLS/keyboard checks; full audit/cross-device remain |
 | 20 | Final release QA and owner acceptance | Not complete | No public deployment or main merge |
 
-**CI-verified implementation progress: 7/20 = 35%.** Latest feature commit 41c7e523d043c17e63cb2a63d55c652d120700e7, CI 197 https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52956199509: 104 review tests + 10 public tests = 114 passed, 6 intentional skips, both builds and nine staged migrations/five disposable database tests. No failure. No production changes. Auth remains an explicit open gate, not a counted completed package.
+**Historical checkpoint: 7/20 = 35%.** Latest feature commit 41c7e523d043c17e63cb2a63d55c652d120700e7, CI 197 https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52956199509: 104 review tests + 10 public tests = 114 passed, 6 intentional skips, both builds and nine staged migrations/five disposable database tests. No failure. No production changes. Auth remains an explicit open gate, not a counted completed package.
 
 Auth follow-up: CI 198 verified 114 passed / 6 intentional skips after migration reconciliation. Current branch adds server session restore and scoped logout plus a staged least-privilege/index migration; actual owner login and hosted least-privilege migration still pending; backend signup now verified disabled, so package #2 remains partial.
 
@@ -33,3 +33,5 @@ CI 200 verified 126 browser tests passed, six skips; corrective commit efd39a90c
 CI 201 verified 126 browser tests and seven server-handler tests, Deno and disposable SQL/integration. Owner disabled public signup and this was verified independently. Auth still partial while secure password recovery and the actual owner login are pending; no progress inflation.
 
 CI 202: [recovery commit 9207755](https://github.com/stampitehran-ux/Kikiz.ir/commit/9207755d5435b4c1b6f750e5973c37a796ff988b), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52962098359) verified 132 browser tests (122 review + 10 public), six intentional skips, seven handler tests, both builds, Deno and disposable SQL/integration. Actual owner password sign-in and manager draft insert/update verified in nonproduction. Logout and publish-cycle acceptance remain open. Localized forms and admin submission queues now implemented on branch; 24 related browser tests and four configured mock-provider browser tests passed locally, both builds passed. Packages 9–11 are pending full CI before counting, projected 10/20 = 50% branch-only when green. Real submissions remain disabled.
+
+**Current CI-verified implementation progress: 10/20 = 50%.** [Commit 54ba89b](https://github.com/stampitehran-ux/Kikiz.ir/commit/54ba89ba55c012fd1ff39fb9bf3becf687a3e581), [CI 203](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52963886757): 128 review + 10 public + 4 configured mock-provider browser checks = 142 passed, six intentional skips, zero failures; seven handler tests, three builds, Deno and disposable PostgreSQL role/concurrency/integration passed. Packages 9–11 complete in branch only; real provider/privacy/hosted activation remain open. No new hosted changes.

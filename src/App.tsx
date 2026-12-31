@@ -18,6 +18,7 @@ const AdminThinksPage=lazy(()=>import('./admin/AdminThinksPage'))
 const AdminEditorialPage=lazy(()=>import('./admin/AdminThinksPage').then(m=>({default:m.AdminEditorialPage})))
 const adminLoading=<main dir="rtl" style={{minHeight:'60vh',display:'grid',placeItems:'center'}}><p role="status">در حال بارگیری مدیریت…</p></main>
 const AdminRecoveryPage=lazy(()=>import('./admin/AdminRecoveryPage'))
+const AdminAnalyticsPage=lazy(()=>import('./admin/AdminAnalyticsPage'))
 const AdminSubmissionPage=lazy(()=>import('./admin/AdminSubmissionPage'))
 const SubmissionPage=lazy(()=>import('./SubmissionPage'))
 
@@ -59,6 +60,7 @@ export default function App() {
   if(currentPath==='/admin/recover') return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال آماده‌سازی بازیابی…</p></main>}><AdminRecoveryPage/></Suspense>
   if(currentPath==='/collaborate'||currentPath.startsWith('/collaborate/')||currentPath==='/apply'||currentPath.startsWith('/apply/'))return <Suspense fallback={<main className="people-content" dir="rtl"><p role="status">در حال بارگیری…</p></main>}><SubmissionPage kind={currentPath.startsWith('/collaborate')?'collaboration':'recruitment'}/></Suspense>
   if(currentPath==='/admin/inquiries'||currentPath==='/admin/recruitment')return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال بارگیری مدیریت…</p></main>}><AdminSubmissionPage kind={currentPath==='/admin/inquiries'?'collaboration':'recruitment'}/></Suspense>
+  if(currentPath==='/admin/analytics') return <Suspense fallback={adminLoading}><AdminAnalyticsPage/></Suspense>
   if(currentPath==='/admin/team') return <Suspense fallback={adminLoading}><AdminTeamPage/></Suspense>
   if(currentPath==='/team'||currentPath.startsWith('/team/')) return <PeoplePage kind="team"/>
   if(currentPath==='/talent'||currentPath.startsWith('/talent/')) return <PeoplePage kind="talent"/>

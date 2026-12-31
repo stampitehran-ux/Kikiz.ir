@@ -107,6 +107,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/team_members.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/cms_least_privilege.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/secure_submissions.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics.sql
       - name: Verify concurrent submission rate reservations in disposable PostgreSQL
         run: |
           set -euo pipefail

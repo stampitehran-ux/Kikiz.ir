@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+const reply=(route,body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
+const owner={id:'analytics-owner',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}};
+const summary=(days,empty=false)=>({
+ days,start_day:new Date(Date.UTC(2026,0,31-days)).toISOString().slice(0,10),end_exclusive:'2026-01-31',as_of:'2026-01-31T12:00:00Z',
+ content:['projects','thinks','article','news','event','team'].map(kind=>({kind,draft:kind==='projects'?2:0,published:0,archived:0,missing_seo:kind==='team'?null:0})),
+ submissions:['collaboration','recruitment'].map(kind=>({kind,total:!empty&&kind==='collaboration'?2:0,previous_total:0,new:!empty&&kind==='collaboration'?2:0,under_review:0,contacted:0,closed:0})),
+ daily:Array.from({length:days},(_,i)=>({day:new Date(Date.UTC(2026,0,31-days+i)).toISOString().slice(0,10),collaboration:!empty&&i===0?2:0,recruitment:0}))
+});
+async function login(page){await page.goto('/admin/analytics');await page.getByLabel('ایمیل کاری').fill('qa@example.test');await page.getByLabel('رمز عبور').fill('qa');await page.getByRole('button',{name:'ورود امن'}).click()}
+test('manager aggregate analytics shows zero distinct from unavailable, date range and no traffic fiction',async({page},testInfo)=>{
+ await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:owner}));
+ let periods=[];
+ await page.route('**/rest/v1/rpc/kikiz_admin_analytics',r=>{
+  expect(r.request().headers().authorization).toBe('Bearer qa-token');expect(r.request().method()).toBe('POST');
+  const days=r.request().postDataJSON().p_days;periods.push(days);return reply(r,summary(days,days===7))
+ });
+ await login(page);
+ await expect(page.getByRole('heading',{name:'آمار و تحلیل',exact:true})).toBeVisible();
+ await expect(page.locator('.analytics-cards article').first().locator('strong')).toHaveText('۲');
+ await expect(page.getByText('هنوز منبع تأییدشده', {exact:false})).toBeVisible();
+ await page.getByLabel('بازه دریافت درخواست').selectOption('7');
+ await expect(page.getByText('در این بازه هیچ درخواستی ثبت نشده است.')).toBeVisible();
+ await expect(page.locator('.analytics-cards article').first().locator('strong')).toHaveText('۰');
+ expect(periods).toEqual([30,7]);await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
+ await page.getByText('جدول دقیق روزانه').click();await expect(page.locator('.analytics-panel table').first().locator('tbody tr')).toHaveCount(7);
+ const widths=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(widths.s).toBeLessThanOrEqual(widths.w);
+ await page.screenshot({path:testInfo.outputPath('analytics-empty.png'),fullPage:true});
+});
+test('failed or malformed aggregate never shows fake zero or stale metrics',async({page})=>{
+ await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:owner}));
+ let requests=0;
+ await page.route('**/rest/v1/rpc/kikiz_admin_analytics',r=>{requests++;return requests===1?reply(r,summary(30)):requests===2?reply(r,{days:7}):reply(r,{message:'missing RPC'},404)});
+ await login(page);await expect(page.locator('.analytics-cards')).toBeVisible();
+ await page.getByLabel('بازه دریافت درخواست').selectOption('7');await expect(page.getByRole('alert')).toContainText('آمار در دسترس نیست');await expect(page.locator('.analytics-cards')).toHaveCount(0);
+ await page.getByRole('button',{name:'به‌روزرسانی'}).click();await expect(page.getByRole('alert')).toContainText('آمار در دسترس نیست');await expect(page.locator('.analytics-cards')).toHaveCount(0);
+});
+test('non-manager cannot query analytics',async({page})=>{
+ await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:{...owner,app_metadata:{},user_metadata:{role:'kikiz_admin'}}}));
+ await page.route('**/auth/v1/logout?scope=local',r=>r.fulfill({status:204}));
+ let calls=0;await page.route('**/rest/v1/rpc/kikiz_admin_analytics',r=>{calls++;return reply(r,summary(30))});
+ await login(page);await expect(page.getByRole('alert')).toContainText('این حساب دسترسی مدیریت کیکیز ندارد');expect(calls).toBe(0);
+});
