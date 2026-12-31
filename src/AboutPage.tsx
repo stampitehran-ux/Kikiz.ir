@@ -104,12 +104,12 @@ function Thinking() {
   return <section id="our-thinking" className="about-thinking about-pad">
     <SectionMarker number="01" en="WHAT WE BELIEVE" fa="باور ما" />
     <div className="about-thinking-layout">
-      <aside className="about-margin-note"><span>✳</span><p>THE DETAILS<br />ARE THE BUSINESS.</p><svg viewBox="0 0 170 36" aria-hidden="true"><path d="M5 22 C52 4 104 8 164 17" /></svg></aside>
+      <aside className="about-margin-note"><span>✳</span><p>یک تصمیم،<br />چند پیامد.</p><svg viewBox="0 0 170 36" aria-hidden="true"><path d="M5 22 C52 4 104 8 164 17" /></svg></aside>
       <div className="about-thinking-main">
-        <h2 dir="ltr">A BRAND IS<br /><em>NEVER</em> THE<br />WHOLE STORY.</h2>
+        <h2 dir="rtl">بخش‌ها<br /><em>جدا از هم</em><br />کار نمی‌کنند.</h2>
         <p dir="rtl">یک نام خوب و هویت بصری قوی مهم‌اند؛ اما به‌تنهایی تجربه‌ی خوب نمی‌سازند. آن تجربه از هماهنگی میان محصول، قیمت، فضا، سرویس، تیم، ارتباطات و کیفیت اجرا به‌وجود می‌آید.</p>
         <p dir="rtl">برای همین، به جای نگاه‌کردن به هر بخش به‌صورت جداگانه، رابطه‌ی میان آن‌ها را بررسی می‌کنیم. گاهی مسئله در منو است، گاهی در مسیر مهمان، گاهی در فرآیندهای پشت صحنه و گاهی در تعریفی که برند از خودش دارد.</p>
-        <div className="about-hand-note"><span>LOOK AT THE WHOLE PICTURE.</span><b>↙</b></div>
+        <div className="about-hand-note"><span dir="rtl">همه‌چیز به هم وصل است.</span><b>↙</b></div>
       </div>
     </div>
   </section>
@@ -119,7 +119,7 @@ function CapabilityMap() {
   return <section className="about-capabilities about-pad">
     <SectionMarker number="02" en="WHERE WE GET INVOLVED" fa="کجا وارد عمل می‌شویم" />
     <div className="about-capabilities-heading">
-      <h2 dir="ltr">FROM FIRST<br /><em>THOUGHT</em> TO<br />DAILY PRACTICE.</h2>
+      <h2 dir="rtl">جایی که فکر،<br /><em>به کار روزانه می‌رسد.</em></h2>
       <p dir="rtl">دامنه‌ی کار ما با مسئله‌ی واقعی هر کسب‌وکار تعریف می‌شود. ممکن است از یک نقطه شروع کنیم، اما همیشه اثر آن تصمیم را بر بخش‌های دیگر در نظر می‌گیریم.</p>
     </div>
     <div className="about-capability-list">
@@ -139,8 +139,8 @@ function Process() {
   return <section ref={ref} className="about-process about-pad">
     <SectionMarker number="03" en="HOW WE WORK" fa="چطور کار می‌کنیم" />
     <div className="about-process-intro">
-      <h2 dir="ltr">THINK.<br />BUILD.<br /><em>GROW.</em></h2>
-      <div><p dir="rtl">روش ما نسخه‌ی ثابت و ازپیش‌نوشته‌شده ندارد. اول گوش می‌دهیم و مسئله را روشن می‌کنیم؛ بعد راه‌حل را می‌سازیم و در اجرا یاد می‌گیریم.</p><span className="about-process-note">A PRACTICAL WAY FORWARD / NOT A FORMULA.</span></div>
+      <h2 dir="rtl">اول می‌شنویم.<br /><em>بعد باهم می‌سازیم.</em></h2>
+      <div><p dir="rtl">روش ما نسخه‌ی ثابت و ازپیش‌نوشته‌شده ندارد. اول گوش می‌دهیم و مسئله را روشن می‌کنیم؛ بعد راه‌حل را می‌سازیم و در اجرا یاد می‌گیریم.</p><span className="about-process-note" dir="rtl">روش ما فرمول نیست؛ یک همکاری واقعی است.</span></div>
     </div>
     <div className="about-process-drawing" aria-hidden="true"><svg viewBox="0 0 1000 130" preserveAspectRatio="none">
       <path className="about-process-track" d="M18 88 C166 24 247 118 389 70 S640 25 759 78 S910 104 982 34" />
@@ -156,7 +156,7 @@ function Founders() {
   return <section className="about-founders about-pad">
     <SectionMarker number="04" en="THE PEOPLE BEHIND KIKIZ" fa="آدم‌های پشت کیکیز" />
     <div className="about-founders-heading">
-      <h2 dir="ltr">BUILT WITH<br /><em>PEOPLE.</em></h2>
+      <h2 dir="rtl">آدم‌هایی که<br /><em>پشت کار هستند.</em></h2>
       <p dir="rtl">کیکیـز را اردلان عظیمیان و عرفان مومن‌زاده بنیان گذاشته‌اند. باور ما این است که کار خوب از همکاری نزدیک، مسئولیت‌پذیری و شناخت واقعی جزئیات به‌وجود می‌آید.</p>
     </div>
     <div className="about-founder-list">
@@ -171,7 +171,7 @@ function AboutContact() {
   return <section className="about-contact">
     <div className="about-contact-meta"><span>05 / WHAT'S NEXT</span><span>GOOD WORK STARTS WITH A GOOD CONVERSATION.</span></div>
     <p dir="rtl">هر کسب‌وکار از یک سؤال درست شروع می‌شود.</p>
-    <h2 dir="ltr">LET'S TALK<br /><em>ABOUT IT.</em></h2>
+    <h2 dir="rtl">از یک گفت‌وگوی خوب<br /><em>شروع کنیم.</em></h2>
     <div className="about-contact-bottom">
       <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer">شروع گفتگو با کیکیز <MoveUpRight size={17} /></a>
       <span dir="rtl">نه وعده‌ی بزرگ؛ یک گفت‌وگوی دقیق درباره‌ی مسئله‌ی واقعی.</span>
