@@ -48,7 +48,6 @@ A confident, editorial food-business studio with a human hand in the details. Th
 - Final font approval requires visual review on actual Persian copy across desktop and mobile.
 - Final language switcher and Light / Dark / System modes are not implemented in this visual iteration.
 
-
 ## About page — /about
 - An independent editorial route, not a duplicate homepage section.
 - Narrative order: point of view, business-system thinking, capability scope, practical method, founders, contact.
@@ -59,7 +58,6 @@ A confident, editorial food-business studio with a human hand in the details. Th
 - No portraits are fabricated. Founder names and roles only; fuller bios await owner-approved copy.
 - Verification includes direct-route rendering, 320–1440px overflow checks, mobile navigation, and reduced-motion behavior.
 
-
 ## Services page — /services
 - The Services route uses a distinct "connected practice / field guide" visual narrative.
 - Six service practices are described with plain-language explanations and workstreams: concept and business direction; brand and experience; menu and product intelligence; marketing and customer growth; operations and people; cost and performance control.
@@ -68,6 +66,14 @@ A confident, editorial food-business studio with a human hand in the details. Th
 - The hand-drawn system map is original SVG. Its route draws on scroll and remains understandable with reduced motion.
 - Responsive checks cover 320–1440 CSS pixels; mobile navigation has a separate route test.
 
+## Projects archive — /projects
+- A standalone Selected Work archive with its own editorial hero, featured Huqqa Lounge case file, project index and conversation CTA.
+- The current index includes 13 selected names: Huqqa Lounge, Clap Farmanieh, Azulik, Interney, Mayfair Niyavaran, Tissa, Tomo, Neptune, Violab, Zouzou, Indochine, Munchi and Puffy Patty. It explicitly does not claim to be the complete project history.
+- Huqqa's visible scope is limited to previously supplied work areas: launch/executive consulting, project management, identity, menu sales engineering, team/training and marketing. Detailed narrative and outcomes remain subject to owner review.
+- No stock or generated image is presented as an actual client project. Hand-drawn SVGs are explanatory diagrams only.
+- Each project is marked as being prepared; no unverified outcome, performance figure, staff count or project image is published.
+- The archive is data-driven and can later be connected to CMS records, but detail pages and CMS integration are not implemented yet.
+- Desktop and mobile Playwright coverage includes direct route, RTL metadata, 13 entries, mobile navigation, and 320–1440px overflow checks.
 
 ## Human texture refinement — homepage and service categories
 - The homepage now uses distinct content-led compositions instead of repeating a standard two-column heading + list pattern across sections.
