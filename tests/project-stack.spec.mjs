@@ -24,7 +24,7 @@ test('project cards remain pinned long enough to create a layered scroll sequenc
 
   expect(geometry.stageHeight - geometry.cardHeight).toBeGreaterThanOrEqual(120);
 
-  const pinStart = Math.max(0, geometry.stageTop - geometry.stickyTop + 40);
+  const pinStart = Math.max(0, geometry.stageTop + 40);
   await page.evaluate(top => window.scrollTo(0, top), pinStart);
   await page.waitForTimeout(180);
   const firstTop = await cards.nth(0).evaluate(node => node.getBoundingClientRect().top);
