@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowRight, BookOpen, Calendar, ChevronDown, FilePlus2, ImagePlus, Newspaper, ScrollText, LockKeyhole, LogOut, Settings2, Users, Inbox, Briefcase, BarChart3 } from 'lucide-react'
+import { ArrowRight, BookOpen, Calendar, ChevronDown, FilePlus2, ImagePlus, Newspaper, ScrollText, LockKeyhole, LogOut, Settings2, Users, Inbox, Briefcase, BarChart3, Languages } from 'lucide-react'
 import { readSession, restoreAdminSession, SESSION_KEY, SESSION_INVALID_EVENT, signIn, signOut, type AuthUser } from '../lib/supabase'
 import { editorialModules, type EditorialKind } from '../lib/editorial'
 import '../admin-projects.css'
@@ -88,12 +88,13 @@ export function AdminLogin({ onLogin,notice='' }: { onLogin: (user: AuthUser) =>
   </main>
 }
 
-type Module = 'projects' | 'media' | 'team' | 'inquiries' | 'recruitment' | 'analytics' | EditorialKind
+type Module = 'projects' | 'project-translations' | 'media' | 'team' | 'inquiries' | 'recruitment' | 'analytics' | EditorialKind
 export function AdminWorkspace({ section, user, onLogout, children, count, onSettings }: {
   section: Module; user: AuthUser; onLogout: () => void; children: ReactNode; count?: number; onSettings?: () => void
 }) {
   const modules = [
     { id: 'projects' as const, label: 'پروژه‌ها', route: '/admin/projects', Icon: FilePlus2 },
+    { id: 'project-translations' as const, label: 'ترجمه پروژه‌ها', route: '/admin/project-translations', Icon: Languages },
     { id: 'thinks' as const, label: 'KIKIZ THINKS', route: '/admin/thinks', Icon: BookOpen },
     { id: 'article' as const, label: 'مقالات', route: '/admin/articles', Icon: ScrollText },
     { id: 'news' as const, label: 'اخبار', route: '/admin/news', Icon: Newspaper },
@@ -124,7 +125,7 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
       <header className="admin-topbar"><div><span className="admin-breadcrumb">محتوا /</span> {current.label}</div>
         <div className="admin-topbar-right">
           <span className="admin-mode"><i /> فضای مدیریت</span>
-          <a href={section === 'projects' ? '/projects' : (section === 'media' || section === 'analytics') ? '/' : section === 'team' ? '/team' : section === 'inquiries' ? '/collaborate' : section === 'recruitment' ? '/apply' : editorialModules[section].route}>مشاهده سایت <ArrowRight size={14} /></a>
+          <a href={(section === 'projects' || section === 'project-translations') ? '/projects' : (section === 'media' || section === 'analytics') ? '/' : section === 'team' ? '/team' : section === 'inquiries' ? '/collaborate' : section === 'recruitment' ? '/apply' : editorialModules[section].route}>مشاهده سایت <ArrowRight size={14} /></a>
           <button type="button" className="admin-signout" onClick={onLogout}><LogOut size={14} /> خروج</button>
         </div>
       </header>

@@ -333,3 +333,22 @@ export async function getAdminTraffic(period:import('./analytics').AnalyticsPeri
  const {parseTraffic}=await import('./traffic')
  return parseTraffic(await request('/rest/v1/rpc/kikiz_admin_traffic',{method:'POST',body:JSON.stringify({p_days:period}),signal,cache:'no-store'},true),period)
 }
+
+// Authenticated manager workflow. The RPC locks and compares the source
+// revision in the same transaction as the write, plus optimistic copy revision.
+export async function listAdminProjectTranslations(projectId:string,signal?:AbortSignal):Promise<import('./project-translations').ProjectTranslation[]>{
+ const query=new URLSearchParams({select:'*',project_id:'eq.'+projectId,order:'locale.asc'})
+ return request('/rest/v1/project_translations?'+query.toString(),{signal},true)
+}
+export async function saveProjectTranslation(t:import('./project-translations').ProjectTranslation,parentRevision:string):Promise<import('./project-translations').ProjectTranslation>{
+ const {project_id,locale,name,category,intro,challenge,approach,services,outcomes,media_copy,quote_text,quote_attribution,quote_role,seo_title,seo_description,status,updated_at}=t
+ const row=await request('/rest/v1/rpc/save_kikiz_project_translation',{method:'POST',headers:{Accept:'application/vnd.pgrst.object+json'},body:JSON.stringify({p_project_id:project_id,p_locale:locale,p_expected_source_updated_at:parentRevision,p_expected_translation_updated_at:updated_at??null,p_fields:{name,category,intro,challenge,approach,services,outcomes,media_copy,quote_text,quote_attribution,quote_role,seo_title,seo_description,status}})},true)
+ if(!row||row.project_id!==project_id||row.locale!==locale||row.status!==status||!row.updated_at)throw new Error('ذخیره تأیید نشد؛ بازخوانی کنید.')
+ return row
+}
+export async function deleteProjectTranslation(t:import('./project-translations').ProjectTranslation){
+ if(!t.updated_at)throw new Error('ترجمه هنوز ذخیره نشده است.')
+ const q=new URLSearchParams({project_id:'eq.'+t.project_id,locale:'eq.'+t.locale,updated_at:'eq.'+t.updated_at})
+ const rows=await request('/rest/v1/project_translations?'+q.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true)
+ if(!Array.isArray(rows)||rows.length!==1||rows[0].project_id!==t.project_id||rows[0].locale!==t.locale)throw new Error('حذف تأیید نشد؛ بازخوانی کنید.')
+}
