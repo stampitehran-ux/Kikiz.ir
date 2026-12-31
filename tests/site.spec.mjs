@@ -39,7 +39,7 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
     await expect(page.getByRole('navigation', { name: 'ناوبری اصلی' })).toBeVisible();
   }
 
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => { await document.fonts.ready; });
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   const viewportHeight = page.viewportSize()?.height ?? 800;
   const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -78,7 +78,7 @@ test('editorial section markers draw in as they enter the viewport', async ({ pa
 
 test('Persian and English font families are loaded and applied', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => { await document.fonts.ready; });
 
   const typography = await page.evaluate(() => {
     const englishHeading = document.querySelector('h1');
@@ -396,6 +396,7 @@ test('homepage editorial sections use distinct content-led compositions', async 
 test('Services categories are not laid out as identical repeated rows on desktop', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop composition check');
   await page.goto('/services');
+  await expect(page.locator('.services-detail-body')).toHaveCount(6);
   const areas = await page.locator('.services-detail-body').evaluateAll(nodes =>
     nodes.slice(0, 6).map(node => getComputedStyle(node).gridTemplateAreas),
   );
@@ -408,6 +409,8 @@ test('Services categories are not laid out as identical repeated rows on desktop
 test('About capability rows keep usable text columns on mobile', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-chromium', 'Mobile layout check');
   await page.goto('/about');
+  await expect(page.locator('.about-capability-row')).toHaveCount(5);
+  await page.evaluate(async () => { await document.fonts.ready; });
   const widths = await page.locator('.about-capability-row').evaluateAll(rows =>
     rows.map(row => ({
       title: row.querySelector('h3')?.getBoundingClientRect().width ?? 0,

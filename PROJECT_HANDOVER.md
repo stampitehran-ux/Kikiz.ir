@@ -176,3 +176,6 @@ CI 207 for f78e11581cb98d7e89516a7afa1ed002af013cd7 https://github.com/stampiteh
 - Local checks: 58 review browser tests passed (six intentional skips), 18 public candidate browser tests passed, six Node SEO tests including actual candidate HTML and local HTTP passed. Eight mobile hero screenshots inspected; exact source translation coverage checked and EN/ZH tests disallow Persian copy leakage. Public candidate main entry 423.35 kB (138.48 kB gzip). Final localized route subset after accessibility/direction refinement follows; full CI required.
 
 - Final four localized core browser checks passed after direction/English language-tag refinement; final review build 427.40 kB.
+
+## 2026-12-31 — Core locale CI correction
+CI 208 for 5c79fe8158b71b5bfde1dfc6738c50bf6c1102a2 https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52972730971 failed in one existing mobile About width test. Review: 147 passed, six intentional skips, one failed because synchronous evaluateAll observed zero rows before newly lazy-loaded page mounted. Database job passed. No assertion weakened: explicitly await expected 5 rows and font readiness before measuring the same >180px and containment checks; add equivalent readiness to Services repeated-grid test. Full CI rerun via corrective commit required. No hosted changes.
