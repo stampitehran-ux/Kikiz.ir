@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import AboutPage from './AboutPage'
 import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
+import ProjectDetailPage from './ProjectDetailPage'
 import './styles.css'
 
 const services = [
@@ -28,12 +29,14 @@ export default function App() {
   const isAboutRoute = currentPath === '/about'
   const isServicesRoute = currentPath === '/services'
   const isProjectsRoute = currentPath === '/projects'
+  const isProjectDetailRoute = currentPath.startsWith('/projects/') && currentPath.split('/').filter(Boolean).length === 2
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
   if (isAboutRoute) return <AboutPage />
   if (isServicesRoute) return <ServicesPage />
   if (isProjectsRoute) return <ProjectsPage />
+  if (isProjectDetailRoute) return <ProjectDetailPage />
 
   return (
     <main className="site-shell">
