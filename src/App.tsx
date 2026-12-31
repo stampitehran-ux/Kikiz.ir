@@ -2,6 +2,7 @@ import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'fr
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import AboutPage from './AboutPage'
+import ServicesPage from './ServicesPage'
 import './styles.css'
 
 const services = [
@@ -21,11 +22,14 @@ const projects = [
 const thinkingPillars = ['KIKIZ Perspective', 'The Why Behind', 'Trend Radar', 'Interactive Insights']
 
 export default function App() {
-  const isAboutRoute = window.location.pathname === '/about' || window.location.pathname === '/about/'
+  const currentPath = window.location.pathname.replace(/\\/+$/, '') || '/'
+  const isAboutRoute = currentPath === '/about'
+  const isServicesRoute = currentPath === '/services'
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
   if (isAboutRoute) return <AboutPage />
+  if (isServicesRoute) return <ServicesPage />
 
   return (
     <main className="site-shell">
@@ -58,7 +62,7 @@ function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const links = [
     ['درباره ما', '/about'],
-    ['خدمات', '#services'],
+    ['خدمات', '/services'],
     ['پروژه‌ها', '#projects'],
     ['KIKIZ THINKS', '#thinks'],
     ['شبکه استعداد', '#talent'],
