@@ -30,10 +30,11 @@ const capabilities = [
     focus: 'MAKE THE DAILY WORK FLOW', note: 'آدم‌ها، قلبِ اجرا هستند.',
   },
 ]
-const principles = [
-  { n: '01', title: 'Look closer.', fa: 'قبل از پیشنهاد راه‌حل، جزئیات را می‌بینیم؛ آدم‌ها، فضا، محصول، عددها و محدودیت‌های واقعی.' },
-  { n: '02', title: 'Connect the dots.', fa: 'برند، منو، تجربه، عملیات و بازاریابی بخش‌های جدا از هم نیستند. تصمیم خوب، ارتباط میان آن‌ها را می‌فهمد.' },
-  { n: '03', title: 'Make it work.', fa: 'ایده وقتی ارزش دارد که بتوان آن را اجرا کرد، سنجید و با یادگیری بهترش کرد.' },
+const processSteps = [
+  { n: '01', en: 'LISTEN', title: 'اول می‌شنویم.', fa: 'قبل از هر راه‌حل، آدم‌ها، مهمان‌ها و واقعیت روزمره‌ی کسب‌وکار را می‌فهمیم.', note: 'از نزدیک، نه از دور.' },
+  { n: '02', en: 'CLARIFY', title: 'مسئله را روشن می‌کنیم.', fa: 'نشانه‌ها را کنار هم می‌گذاریم، گره اصلی را پیدا می‌کنیم و مهم‌ترین اولویت‌ها را مشخص می‌کنیم.', note: 'همه‌چیز را هم‌زمان حل نمی‌کنیم.' },
+  { n: '03', en: 'BUILD', title: 'باهم می‌سازیم.', fa: 'استراتژی را به تصمیم، تجربه و کار روزانه تبدیل می‌کنیم؛ در کنار تیم، نه فقط روی کاغذ.', note: 'ایده باید در عمل جواب بدهد.' },
+  { n: '04', en: 'LEARN', title: 'می‌سنجیم و بهتر می‌کنیم.', fa: 'بازخورد واقعی و عملکرد را می‌بینیم، یاد می‌گیریم و مسیر را با دقت اصلاح می‌کنیم.', note: 'پایان کار، شروع یادگیری است.' },
 ]
 
 function BrandSymbol() {
@@ -251,20 +252,34 @@ function CapabilityMap() {
 function Process() {
   const ref = useRef<HTMLElement | null>(null)
   const reduceMotion = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.25'] })
-  const route = useSpring(useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 65, damping: 22 })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.82', 'end 0.22'] })
+  const route = useSpring(useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0, 1]), { stiffness: 72, damping: 25, mass: 0.42 })
+  const markerOne = useTransform(route, [0.04, 0.16], reduceMotion ? [1, 1] : [0.45, 1])
+  const markerTwo = useTransform(route, [0.28, 0.4], reduceMotion ? [1, 1] : [0.45, 1])
+  const markerThree = useTransform(route, [0.56, 0.68], reduceMotion ? [1, 1] : [0.45, 1])
+  const markerFour = useTransform(route, [0.84, 0.96], reduceMotion ? [1, 1] : [0.45, 1])
   return <section ref={ref} className="about-process about-pad">
     <SectionMarker number="03" en="HOW WE WORK" fa="چطور کار می‌کنیم" />
     <div className="about-process-intro">
-      <h2 dir="rtl">اول می‌شنویم.<br /><em>بعد باهم می‌سازیم.</em></h2>
-      <div><p dir="rtl">روش ما نسخه‌ی ثابت و ازپیش‌نوشته‌شده ندارد. اول گوش می‌دهیم و مسئله را روشن می‌کنیم؛ بعد راه‌حل را می‌سازیم و در اجرا یاد می‌گیریم.</p><span className="about-process-note" dir="rtl">روش ما فرمول نیست؛ یک همکاری واقعی است.</span></div>
+      <h2 dir="rtl">اول خوب می‌فهمیم.<br /><em>بعد باهم می‌سازیم.</em></h2>
+      <div><p dir="rtl">روش ما یک فرمول ازپیش‌نوشته‌شده نیست. از شنیدن و شناختن شروع می‌شود، به یک مسیر روشن می‌رسد و در اجرا، با یادگیری و اصلاح ادامه پیدا می‌کند.</p><span className="about-process-note" dir="rtl">چهار قدم؛ یک همکاری زنده و پیوسته.</span></div>
     </div>
-    <div className="about-process-drawing" aria-hidden="true"><svg viewBox="0 0 1000 130" preserveAspectRatio="none">
-      <path className="about-process-track" d="M18 88 C166 24 247 118 389 70 S640 25 759 78 S910 104 982 34" />
-      <motion.path className="about-process-draw" d="M18 88 C166 24 247 118 389 70 S640 25 759 78 S910 104 982 34" style={{ pathLength: route }} />
-    </svg></div>
-    <div className="about-principles">{principles.map(item => <article key={item.n}>
-      <span>{item.n}</span><h3 dir="ltr">{item.title}</h3><p dir="rtl">{item.fa}</p>
+    <div className="about-process-drawing" aria-hidden="true">
+      <svg viewBox="0 0 1000 220" preserveAspectRatio="none">
+        <path className="about-process-track" d="M944 116 C866 28 784 32 704 112 C628 188 557 185 500 106 C443 28 362 30 292 112 C224 190 139 185 56 94" />
+        <motion.path className="about-process-draw" d="M944 116 C866 28 784 32 704 112 C628 188 557 185 500 106 C443 28 362 30 292 112 C224 190 139 185 56 94" style={{ pathLength: route }} />
+        <motion.circle className="about-process-marker" cx="944" cy="116" r="9" style={{ scale: markerOne, transformOrigin: '944px 116px' }} />
+        <motion.circle className="about-process-marker" cx="704" cy="112" r="9" style={{ scale: markerTwo, transformOrigin: '704px 112px' }} />
+        <motion.circle className="about-process-marker" cx="500" cy="106" r="9" style={{ scale: markerThree, transformOrigin: '500px 106px' }} />
+        <motion.circle className="about-process-marker" cx="56" cy="94" r="9" style={{ scale: markerFour, transformOrigin: '56px 94px' }} />
+        <path className="about-process-tick" d="M938 95 l-7 -8 M698 91 l-8 -8 M494 85 l-8 -8 M50 73 l-8 -8" />
+      </svg>
+    </div>
+    <div className="about-process-steps" dir="rtl">{processSteps.map(item => <article className="about-process-step" key={item.n}>
+      <div className="about-process-step-meta"><span>{item.n}</span><i>{item.en}</i></div>
+      <h3 dir="rtl">{item.title}</h3>
+      <p dir="rtl">{item.fa}</p>
+      <small dir="rtl">{item.note}</small>
     </article>)}</div>
   </section>
 }
