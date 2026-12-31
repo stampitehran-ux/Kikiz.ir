@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { ArrowUpLeft } from 'lucide-react'
 import './project-detail.css'
 
-const projectDirectory = [
+type ProjectCaseStudy = {\n  eyebrow?: string\n  intro?: string\n  challenge?: string\n  approach?: string\n  services?: string[]\n  outcomes?: string[]\n  heroImage?: { src: string; alt: string }\n  gallery?: { src: string; alt: string; caption?: string }[]\n  quote?: { text: string; attribution: string; role?: string }\n}\n\nconst projectDirectory = [
   { slug: 'huqqa-lounge', name: 'Huqqa Lounge' },
   { slug: 'clap-farmanieh', name: 'Clap Farmanieh' },
   { slug: 'azulik', name: 'Azulik' },
@@ -20,7 +20,7 @@ const projectDirectory = [
 
 export default function ProjectDetailPage() {
   const slug = window.location.pathname.replace(/\\/+$/, '').split('/').pop() || ''
-  const project = useMemo(() => projectDirectory.find(item => item.slug === slug), [slug])
+  const project = useMemo(() => projectDirectory.find(item => item.slug === slug), [slug])\n  // Deliberately empty until the dashboard-backed CMS is connected.\n  const caseStudy: ProjectCaseStudy = {}\n  const hasCaseStudyContent = Boolean(caseStudy.eyebrow || caseStudy.intro || caseStudy.challenge || caseStudy.approach || caseStudy.services?.length || caseStudy.outcomes?.length || caseStudy.heroImage || caseStudy.gallery?.length || caseStudy.quote)
 
   useEffect(() => {
     document.documentElement.lang = 'fa'
@@ -54,7 +54,7 @@ export default function ProjectDetailPage() {
         <h1 dir="ltr">{project.name}<span>.</span></h1>
         <span className="project-detail-rule" aria-hidden="true" />
       </div>
-      <div className="project-detail-empty">
+      {!hasCaseStudyContent ? <div className="project-detail-empty">
         <div className="project-detail-empty-mark" aria-hidden="true">
           <svg viewBox="0 0 240 180" fill="none">
             <path d="M37 24 C72 17 111 25 145 21 C174 18 201 27 205 44 L201 143 C166 155 79 151 38 139Z" />
@@ -71,7 +71,17 @@ export default function ProjectDetailPage() {
           <p>ساختار صفحه آماده است. اطلاعات، تصاویر و جزئیات این پروژه پس از ورود و تأیید از طریق داشبورد، در همین قالب نمایش داده می‌شوند.</p>
           <span className="project-detail-status"><i /> محتوایی برای انتشار ثبت نشده</span>
         </div>
-      </div>
+      </div> : <div className="project-detail-content">
+        {caseStudy.heroImage && <figure className="project-detail-cover"><img src={caseStudy.heroImage.src} alt={caseStudy.heroImage.alt} /></figure>}
+        {caseStudy.eyebrow && <p className="project-detail-content-eyebrow">{caseStudy.eyebrow}</p>}
+        {caseStudy.intro && <section className="project-detail-story"><h2>پروژه در یک نگاه</h2><p>{caseStudy.intro}</p></section>}
+        {caseStudy.challenge && <section className="project-detail-story"><h2>مسئله و زمینه</h2><p>{caseStudy.challenge}</p></section>}
+        {caseStudy.approach && <section className="project-detail-story"><h2>رویکرد کیکیز</h2><p>{caseStudy.approach}</p></section>}
+        {caseStudy.services?.length ? <section className="project-detail-services"><h2>حوزه‌های همکاری</h2><ul>{caseStudy.services.map(item => <li key={item}>{item}</li>)}</ul></section> : null}
+        {caseStudy.outcomes?.length ? <section className="project-detail-outcomes"><h2>نتایج و دستاوردها</h2><ul>{caseStudy.outcomes.map(item => <li key={item}>{item}</li>)}</ul></section> : null}
+        {caseStudy.gallery?.length ? <section className="project-detail-gallery"><h2>تصاویر پروژه</h2><div>{caseStudy.gallery.map((item, index) => <figure key={item.src}><img src={item.src} alt={item.alt} />{item.caption && <figcaption>{item.caption}</figcaption>}</figure>)}</div></section> : null}
+        {caseStudy.quote && <blockquote className="project-detail-quote"><p>{caseStudy.quote.text}</p><cite>{caseStudy.quote.attribution}{caseStudy.quote.role ? ` — ${caseStudy.quote.role}` : ''}</cite></blockquote>}
+      </div>}
       <div className="project-detail-bottomline"><span>NO PLACEHOLDERS. NO ASSUMPTIONS.</span><span>CONTENT CONTROLLED BY KIKIZ</span></div>
     </section>
 
