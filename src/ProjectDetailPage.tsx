@@ -24,6 +24,7 @@ export default function ProjectDetailPage() {
     let active = true
     document.documentElement.lang = 'fa'
     document.documentElement.dir = 'rtl'
+    document.title = `${directoryProject?.name || 'پرونده پروژه'} | KIKIZ — پرونده پروژه`
     getProjectBySlug(slug).then(record => {
       if (!active) return
       setProject(record)
@@ -31,7 +32,7 @@ export default function ProjectDetailPage() {
         document.title = record.seo_title || `${record.name} | KIKIZ — پرونده پروژه`
         if (record.seo_description) document.querySelector('meta[name="description"]')?.setAttribute('content', record.seo_description)
       } else {
-        document.title = 'پرونده پروژه در دسترس نیست | KIKIZ'
+        document.title = `${directoryProject?.name || 'پرونده پروژه'} | KIKIZ — پرونده پروژه`
       }
     }).catch(error => { if (active) setLoadError(error instanceof Error ? error.message : 'بارگذاری پروژه ناموفق بود.') })
       .finally(() => { if (active) setLoading(false) })
