@@ -1,0 +1,48 @@
+/* Editorial night edition, not a color inversion. Exact light art direction
+   preserved; dark paper, margins, drawings and type are independently tuned. */
+:root {color-scheme:light;--button-blue:#1554a5;--button-blue-hover:#0e3c78;--on-yellow:#202630;--theme-rule:#c9c6bc}
+:root[data-theme=dark] {
+ color-scheme:dark;
+ --paper:#111b2b;--paper-deep:#17243a;--ink:#f3f0e7;--ink-soft:#b7c3d2;
+ --blue:#a1c5ff;--blue-dark:#c4dbff;--line:rgba(193,211,235,.25);--yellow:#edc96d;
+ --button-blue:#295da5;--button-blue-hover:#1e4a86;--theme-rule:#52647e;
+ --night-copy:#ced7e5;--night-muted:#aebdcd;--night-gold:#e5ca87;--night-pencil:#92b1d1;--night-faint:#718ba8;
+ --night-sheet:#1b2b41;--night-section:#16263b;--night-deep:#1c3049;--night-note:#24364a;--night-cool:#20354e;--night-raised:#263a51;
+ --night-field:#19283b;--night-error:#ffb4ad;
+ --night-rgb:193,211,235;--night-blue-rgb:161,197,255;--night-shadow-rgb:0,0,0;
+}
+:root[data-theme=dark] body,:root[data-theme=dark]{background:var(--paper);color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) {
+ color-scheme:dark;
+ --paper:#111b2b;--paper-deep:#17243a;--ink:#f3f0e7;--ink-soft:#b7c3d2;
+ --blue:#a1c5ff;--blue-dark:#c4dbff;--line:rgba(193,211,235,.25);--yellow:#edc96d;
+ --button-blue:#295da5;--button-blue-hover:#1e4a86;--theme-rule:#52647e;
+ --night-copy:#ced7e5;--night-muted:#aebdcd;--night-gold:#e5ca87;--night-pencil:#92b1d1;--night-faint:#718ba8;
+ --night-sheet:#1b2b41;--night-section:#16263b;--night-deep:#1c3049;--night-note:#24364a;--night-cool:#20354e;--night-raised:#263a51;
+ --night-field:#19283b;--night-error:#ffb4ad;
+ --night-rgb:193,211,235;--night-blue-rgb:161,197,255;--night-shadow-rgb:0,0,0;
+}}
+
+/* Theme controls live alongside (not inside) navigation for clear semantics. */
+.site-utility-rail,.theme-rail{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(20px,5vw,82px);border-bottom:1px solid var(--line);min-height:44px;background:var(--paper);color:var(--ink)}
+.site-utility-rail .home-language-rail{border:0;padding:0;min-width:0}
+.theme-rail{justify-content:flex-end}
+.theme-switch{display:flex;gap:8px;align-items:center;min-width:0;font:500 11px/1.5 var(--persian);color:var(--ink-soft)}
+.theme-switch[lang=en]{font-family:var(--english)}
+.theme-switch[lang=zh]{font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+.theme-switch-label{white-space:nowrap}
+.theme-switch-options{display:flex;gap:2px;align-items:center}
+.theme-switch button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink-soft);padding:4px 8px;min-height:44px;min-width:44px;cursor:pointer;font:inherit;white-space:nowrap}
+.theme-switch button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:700}
+.theme-switch button:hover{color:var(--blue)}
+.theme-switch button:focus-visible,:root[data-theme=dark] :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:2px}
+@media(max-width:720px){.site-utility-rail{flex-wrap:wrap;gap:0;padding-inline:clamp(16px,5vw,24px)}.site-utility-rail .home-language-rail{width:100%;order:-1;min-height:44px}.site-utility-rail .theme-switch{justify-content:space-between;width:100%;border-top:1px solid var(--line)}.theme-rail{padding-inline:16px}.theme-rail .theme-switch{justify-content:space-between;width:100%}.theme-switch button{padding-inline:8px}}
+@media(forced-colors:active){.theme-switch button[aria-pressed=true]{border-bottom-color:Highlight;color:Highlight}.theme-switch button:focus-visible{outline-color:Highlight}}
+:root[data-theme=dark]{--night-admin-panel:#19283b;--night-admin-field:#132237;--night-admin-selected:#263b56;--night-admin-rule:#4b617c;--night-admin-good:#a8e0bc;--night-admin-good-bg:#173b33;--night-admin-error-bg:#40282e;--night-admin-warn-bg:#3a3123}
+.admin-projects .theme-rail{padding-inline:clamp(16px,4vw,60px);background:var(--night-admin-panel,#fff)}
+.admin-login-card .theme-switch{justify-content:space-between;margin-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:0}
+.admin-login-card .theme-switch button{padding-inline:6px}
+.admin-login-card>.admin-brand{margin-bottom:20px}
+:root[data-theme=dark]{--night-admin-shadow:rgba(0,0,0,.4)}
+:root[data-theme=dark] .admin-primary-button{border-color:var(--button-blue)}
+:root[data-theme=dark] .admin-fields-grid select{background:var(--night-admin-field);color:var(--ink);border:1px solid var(--night-admin-rule)}

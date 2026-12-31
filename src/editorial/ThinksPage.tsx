@@ -1,3 +1,4 @@
+import {ThemeRail} from '../lib/ThemeSwitch'
 import {homePath} from '../lib/locales'
 import {setSeo,type SeoAlternate} from '../lib/seo'
 import {ProjectMediaImage} from '../lib/ProjectMedia'
@@ -49,7 +50,7 @@ function Header({kind,locale}:{kind:EditorialKind;locale:EditorialLocale}) {
       <nav className="thinks-lang-nav" aria-label={copy.lang}>
         {editorialLocales.map(lang=><a key={lang.id} lang={lang.id} href={editorialIndexPath(kind,lang.id)} aria-current={lang.id===locale?'true':undefined} aria-label={lang.name}>{lang.id.toUpperCase()}</a>)}
       </nav>
-    </header>
+    </header><ThemeRail locale={locale}/>
   </>
 }
 function Footer({kind,locale}:{kind:EditorialKind;locale:EditorialLocale}) {

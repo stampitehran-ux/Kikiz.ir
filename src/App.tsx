@@ -1,3 +1,4 @@
+import {ThemeSwitch} from './lib/ThemeSwitch'
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState, useEffect, lazy, Suspense } from 'react'
@@ -94,12 +95,12 @@ function BrandSymbol() {
 
 function NotFound(){
  useEffect(()=>setSeo({title:'صفحه پیدا نشد | KIKIZ',description:'این صفحه در سایت کیکیز موجود نیست.',indexable:false}),[])
- return <main className="people-content" dir="rtl"><h1>این صفحه پیدا نشد.</h1><p>برای ادامه به صفحه اصلی کیکیز برگردید.</p><a href="/">بازگشت به صفحه اصلی</a></main>
+ return <main className="people-content" dir="rtl"><ThemeSwitch locale="fa"/><h1>این صفحه پیدا نشد.</h1><p>برای ادامه به صفحه اصلی کیکیز برگردید.</p><a href="/">بازگشت به صفحه اصلی</a></main>
 }
 
 function LanguageRail(){
  const {locale,t}=useHomeLocale()
- return <nav className="home-language-rail" aria-label={t('language')}><span>{t('language')}</span><div dir="ltr">{siteLocales.map(lang=><a key={lang} href={homePath(lang)} hrefLang={lang} lang={lang} aria-label={languageNames[lang]} aria-current={lang===locale?'page':undefined}>{lang.toUpperCase()}</a>)}</div></nav>
+ return <div className="site-utility-rail"><ThemeSwitch locale={locale}/><nav className="home-language-rail" aria-label={t('language')}><span>{t('language')}</span><div dir="ltr">{siteLocales.map(lang=><a key={lang} href={homePath(lang)} hrefLang={lang} lang={lang} aria-label={languageNames[lang]} aria-current={lang===locale?'page':undefined}>{lang.toUpperCase()}</a>)}</div></nav></div>
 }
 
 function SiteHeader() {

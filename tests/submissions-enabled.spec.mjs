@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 // Only the isolated configured-build CI job runs this suite. Mock widget/API
 // are not a real CAPTCHA or hosted submission.
-const widgetScript=`window.turnstile={render:function(el,o){window.qaAction=o.action;const b=document.createElement('button');b.type='button';b.textContent='Synthetic CAPTCHA pass';b.addEventListener('click',()=>o.callback('qa-only-token'));el.replaceChildren(b);return 'qa-widget'},remove:function(){}};`;
+const widgetScript=`window.turnstile={render:function(el,o){window.qaAction=o.action;window.qaTheme=o.theme;const b=document.createElement('button');b.type='button';b.textContent='Synthetic CAPTCHA pass';b.addEventListener('click',()=>o.callback('qa-only-token'));el.replaceChildren(b);return 'qa-widget'},remove:function(){}};`;
 async function mock(page,fail=false){
  let writes=[];
  await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',r=>r.fulfill({status:200,contentType:'application/javascript',body:widgetScript}));
@@ -38,4 +38,8 @@ test('configured recruitment form validates kind-specific fields and failed CAPT
  await expect(page.getByRole('button',{name:'Submit request'})).toBeDisabled();
  expect(writes[0]).toMatchObject({kind:'recruitment',discipline:'bar',experience_years:3});
  await page.screenshot({path:testInfo.outputPath('form-error-mock.png'),fullPage:true});
+});
+
+test('theme changes re-render configured synthetic challenge with matching theme and invalidate old token',async({page})=>{
+ const writes=await mock(page);await page.emulateMedia({colorScheme:'light'});await page.goto('/collaborate/en');await expect.poll(()=>page.evaluate(()=>window.qaTheme)).toBe('light');await page.getByLabel('Full name').fill('QA Applicant');await page.getByLabel('Email',{exact:true}).fill('qa@example.test');await page.getByLabel('Project inquiry details').fill('Synthetic collaboration QA fixture');await page.getByRole('checkbox').check();const submit=page.getByRole('button',{name:'Submit request'});await page.getByRole('button',{name:'Synthetic CAPTCHA pass'}).click();await expect(submit).toBeEnabled();await page.locator('.theme-switch').getByRole('button',{name:'Dark',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.qaTheme)).toBe('dark');await expect(submit).toBeDisabled();expect(writes).toHaveLength(0);await expect(page.getByLabel('Full name')).toHaveValue('QA Applicant');await page.getByRole('button',{name:'Synthetic CAPTCHA pass'}).click();await expect(submit).toBeEnabled();
 });

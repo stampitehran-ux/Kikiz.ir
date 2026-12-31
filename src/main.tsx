@@ -1,6 +1,7 @@
 import React,{lazy,Suspense} from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import './theme.css'
 import '@fontsource-variable/estedad'
 import '@fontsource/eb-garamond/400.css'
 import '@fontsource/eb-garamond/700.css'

@@ -1,3 +1,4 @@
+import {ThemeSwitch,ThemeRail} from '../lib/ThemeSwitch'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, BookOpen, Calendar, ChevronDown, FilePlus2, ImagePlus, Newspaper, ScrollText, LockKeyhole, LogOut, Settings2, Users, Inbox, Briefcase, BarChart3, Languages } from 'lucide-react'
 import { readSession, restoreAdminSession, SESSION_KEY, SESSION_INVALID_EVENT, signIn, signOut, type AuthUser } from '../lib/supabase'
@@ -56,7 +57,7 @@ function AdminBrand() {
   return <a className="admin-brand" href="/" dir="ltr"><span className="admin-brand-mark">K</span><span>KIKIZ <small>STUDIO</small></span></a>
 }
 
-export function AdminSessionCheck(){return <main className="admin-projects admin-login-shell" dir="rtl"><section className="admin-login-card"><AdminBrand/><h1>بررسی نشست مدیریت</h1><p role="status">در حال تأیید دسترسی با سرور…</p></section></main>}
+export function AdminSessionCheck(){return <main className="admin-projects admin-login-shell" dir="rtl"><section className="admin-login-card"><AdminBrand/><ThemeSwitch locale="fa"/><h1>بررسی نشست مدیریت</h1><p role="status">در حال تأیید دسترسی با سرور…</p></section></main>}
 
 export function AdminLogin({ onLogin,notice='' }: { onLogin: (user: AuthUser) => void;notice?:string }) {
   const [email, setEmail] = useState('')
@@ -66,6 +67,7 @@ export function AdminLogin({ onLogin,notice='' }: { onLogin: (user: AuthUser) =>
   return <main className="admin-projects admin-login-shell" dir="rtl">
     <section className="admin-login-card">
       <AdminBrand />
+      <ThemeSwitch locale="fa"/>
       <span className="admin-kicker">PRIVATE WORKSPACE / AUTHENTICATED ACCESS</span>
       <h1>ورود به مدیریت کیکیز</h1>
       <p>این بخش فقط برای اعضای مجاز تیم مدیریت در دسترس است.</p>
@@ -128,7 +130,7 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
           <a href={(section === 'projects' || section === 'project-translations') ? '/projects' : (section === 'media' || section === 'analytics') ? '/' : section === 'team' ? '/team' : section === 'inquiries' ? '/collaborate' : section === 'recruitment' ? '/apply' : editorialModules[section].route}>مشاهده سایت <ArrowRight size={14} /></a>
           <button type="button" className="admin-signout" onClick={onLogout}><LogOut size={14} /> خروج</button>
         </div>
-      </header>
+      </header><ThemeRail locale="fa"/>
       {children}
     </section>
   </main>

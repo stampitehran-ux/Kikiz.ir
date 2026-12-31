@@ -1,3 +1,4 @@
+import {ThemeRail,useEffectiveTheme} from './lib/ThemeSwitch'
 import {homePath} from './lib/locales'
 import {setSeo} from './lib/seo'
 import {useEffect,useRef,useState} from 'react'
@@ -23,16 +24,16 @@ function loadCaptcha():Promise<CaptchaAPI>{
  return captchaLoader
 }
 function CaptchaWidget({siteKey,action,revision,onToken,onUnavailable}:{siteKey:string;action:string;revision:number;onToken:(value:string)=>void;onUnavailable:(value:boolean)=>void}){
- const mount=useRef<HTMLDivElement>(null)
+ const mount=useRef<HTMLDivElement>(null),theme=useEffectiveTheme()
  useEffect(()=>{
   let disposed=false,id:string|undefined,api:CaptchaAPI|undefined
   onToken('');onUnavailable(false)
   loadCaptcha().then(client=>{
    if(disposed||!mount.current)return
-   api=client;id=client.render(mount.current,{sitekey:siteKey,action,language:'auto',size:window.innerWidth<400?'compact':'normal',callback:(value:string)=>{if(!disposed){onToken(value);onUnavailable(false)}},'expired-callback':()=>{if(!disposed){onToken('');onUnavailable(true)}},'error-callback':()=>{if(!disposed){onToken('');onUnavailable(true)}}})
+   api=client;id=client.render(mount.current,{sitekey:siteKey,action,language:'auto',theme,size:window.innerWidth<400?'compact':'normal',callback:(value:string)=>{if(!disposed){onToken(value);onUnavailable(false)}},'expired-callback':()=>{if(!disposed){onToken('');onUnavailable(true)}},'error-callback':()=>{if(!disposed){onToken('');onUnavailable(true)}}})
   }).catch(()=>{if(!disposed){onToken('');onUnavailable(true)}})
   return ()=>{disposed=true;if(id&&api)try{api.remove(id)}catch{}}
- },[siteKey,action,revision,onToken,onUnavailable])
+ },[siteKey,action,revision,onToken,onUnavailable,theme])
  return <div ref={mount} className="submission-captcha"/>
 }
 const copy={
@@ -66,7 +67,7 @@ export default function SubmissionPage({kind}:{kind:SubmissionKind}){
   finally{setToken('');setRevision(n=>n+1);setBusy(false)}
  }
  return <main className="thinks-public-page people-page submission-page" lang={locale} dir={rtl?'rtl':'ltr'}>
- <header className="thinks-public-header"><a className="brand-lockup" href={homePath(locale)} dir="ltr">KIKIZ</a><nav className="thinks-public-nav" aria-label="Navigation"><a href={homePath(locale)}>{t.home}</a><a href={locale==='fa'?'/talent':'/talent/'+locale}>{t.talent}</a></nav><nav className="thinks-lang-nav" aria-label="Languages">{editorialLocales.map(l=><a key={l.id} href={routeFor(kind,l.id)} lang={l.id} aria-current={l.id===locale?'page':undefined}>{l.id.toUpperCase()}</a>)}</nav></header>
+ <header className="thinks-public-header"><a className="brand-lockup" href={homePath(locale)} dir="ltr">KIKIZ</a><nav className="thinks-public-nav" aria-label="Navigation"><a href={homePath(locale)}>{t.home}</a><a href={locale==='fa'?'/talent':'/talent/'+locale}>{t.talent}</a></nav><nav className="thinks-lang-nav" aria-label="Languages">{editorialLocales.map(l=><a key={l.id} href={routeFor(kind,l.id)} lang={l.id} aria-current={l.id===locale?'page':undefined}>{l.id.toUpperCase()}</a>)}</nav></header><ThemeRail locale={locale}/>
  <section className="people-content"><div className="people-marker" dir="ltr">KIKIZ / {project?'PROJECT INQUIRY':'TALENT NETWORK'}</div><div className="people-hero"><h1>{valid?title:'404'}<span>.</span></h1><p>{intro}</p></div>
  {!valid||!cfg.ready?<div className="submission-unavailable" role="status"><h2>{t.unavailable}</h2><a className="people-contact" href={homePath(locale)+'#contact'}>{t.contact}</a></div>:
  done?<div className="submission-unavailable"><h2 ref={successRef} tabIndex={-1}>{t.success}</h2><p>{t.successText}</p><a href={homePath(locale)}>{t.home}</a></div>:

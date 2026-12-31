@@ -1,3 +1,4 @@
+import {ThemeSwitch} from '../lib/ThemeSwitch'
 import {useEffect,useRef,useState} from 'react'
 import {LockKeyhole} from 'lucide-react'
 import {beginAdminRecovery,exchangeAdminRecovery,updateRecoveredPassword,cancelAdminRecovery} from '../lib/admin-recovery'
@@ -52,6 +53,7 @@ export default function AdminRecoveryPage(){
  }
  return <main className="admin-projects admin-login-shell" dir="rtl"><section className="admin-login-card recovery-card">
   <a href={login} className="admin-brand" dir="ltr"><span className="admin-brand-mark">K</span><span>KIKIZ <small>STUDIO</small></span></a>
+  <ThemeSwitch locale="fa"/>
   <span className="admin-kicker">PRIVATE WORKSPACE / PASSWORD RECOVERY</span>
   <h1>{view==='password'?'تعیین رمز جدید':view==='complete'?'رمز تغییر کرد':'بازیابی رمز مدیریت'}</h1>
   {error&&<p role="alert" className="admin-error">{error}</p>}

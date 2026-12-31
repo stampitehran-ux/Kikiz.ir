@@ -1,3 +1,4 @@
+import {ThemeSwitch} from './ThemeSwitch'
 import {useState,type ReactNode} from 'react'
 import {ArrowUpLeft} from 'lucide-react'
 import {useHomeLocale} from './HomeLocale'
@@ -9,7 +10,7 @@ export function useCoreLocale(){
 }
 export function CoreLanguageRail({page}:{page:CorePage}){
  const {locale,t}=useCoreLocale()
- return <nav className="home-language-rail" aria-label={t('language')}><span>{t('language')}</span><div dir="ltr">{siteLocales.map(lang=><a key={lang} href={corePath('/'+page as '/about'|'/services'|'/projects',lang)} hrefLang={lang} lang={lang} aria-label={languageNames[lang]} aria-current={lang===locale?'page':undefined}>{lang.toUpperCase()}</a>)}</div></nav>
+ return <div className="site-utility-rail"><ThemeSwitch locale={locale}/><nav className="home-language-rail" aria-label={t('language')}><span>{t('language')}</span><div dir="ltr">{siteLocales.map(lang=><a key={lang} href={corePath('/'+page as '/about'|'/services'|'/projects',lang)} hrefLang={lang} lang={lang} aria-label={languageNames[lang]} aria-current={lang===locale?'page':undefined}>{lang.toUpperCase()}</a>)}</div></nav></div>
 }
 export function CoreHeader({page,brand}:{page:CorePage;brand:ReactNode}){
  const {locale,dir,t,localized,tr}=useCoreLocale()

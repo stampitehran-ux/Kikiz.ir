@@ -3,4 +3,4 @@
 .traffic-choice-panel h2{margin:0 0 4px;font-size:16px}.traffic-choice-panel p{margin:0 0 6px}.traffic-choice-panel a{color:#174caa;text-decoration:underline}.traffic-choice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .traffic-choice button{font:inherit;color:#192945;background:#f8fafc;border:1px solid #8494ae;border-radius:8px 5px 8px 6px;padding:8px 12px;cursor:pointer;min-height:44px}
 .traffic-choice-settings{pointer-events:auto;display:block;margin-inline-start:auto;box-shadow:0 3px 12px #17294520}.traffic-choice :focus-visible{outline:2px solid #174caa;outline-offset:3px}
-@media(prefers-color-scheme:dark){.traffic-choice-panel,.traffic-choice button{background:#15233d;color:#eef3ff;border-color:#7890b5}.traffic-choice-panel a{color:#accaff}.traffic-choice :focus-visible{outline-color:#accaff}}
+:root[data-theme=dark] .traffic-choice-panel,:root[data-theme=dark] .traffic-choice button{background:#15233d;color:#eef3ff;border-color:#7890b5}:root[data-theme=dark] .traffic-choice-panel a{color:#accaff}:root[data-theme=dark] .traffic-choice :focus-visible{outline-color:#accaff}

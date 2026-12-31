@@ -26,3 +26,7 @@ test('privacy signals suppress all collection even with stored opt-in',async({pa
  await page.route('**/rest/v1/**',r=>reply(r,[]));
  await page.goto('/team/ar');await expect(page.locator('.traffic-choice')).toHaveCount(0);expect(calls).toBe(0);
 });
+
+test('measurement consent styling follows explicit theme while theme changes collect nothing',async({page})=>{
+ let calls=0;await page.route('**/functions/v1/record-kikiz-traffic',r=>{calls++;return r.fulfill({status:204})});await page.route('**/rest/v1/**',r=>reply(r,[]));await page.emulateMedia({colorScheme:'light'});await page.goto('/talent/en');const panel=page.locator('.traffic-choice-panel');await expect(panel).toBeVisible();await page.locator('.theme-switch').getByRole('button',{name:'Dark',exact:true}).click();await expect(panel).toHaveCSS('background-color','rgb(21, 35, 61)');await page.emulateMedia({colorScheme:'dark'});await page.locator('.theme-switch').getByRole('button',{name:'Light',exact:true}).click();await expect(panel).toHaveCSS('background-color','rgb(255, 255, 255)');expect(calls).toBe(0);await expect(page.getByRole('heading',{name:'Privacy choices'})).toBeVisible();
+});
