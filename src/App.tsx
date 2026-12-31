@@ -137,8 +137,8 @@ function Hero() {
           <div className="hero-margin-note" dir="rtl">
             <span>از ایده تا روزهای واقعی اجرا</span>
             <svg viewBox="0 0 170 42" aria-hidden="true">
-              <path d="M5 10 C43 2 88 4 120 18 S150 28 163 19" />
-              <path d="M150 11 L164 19 L151 27" />
+              <motion.path d="M5 10 C43 2 88 4 120 18 S150 28 163 19" style={{ pathLength: sketchProgress }} />
+              <motion.path d="M150 11 L164 19 L151 27" style={{ pathLength: sketchProgress }} />
             </svg>
           </div>
           <div className="hero-bottom-copy" dir="rtl">
