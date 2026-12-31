@@ -51,6 +51,15 @@ jobs:
         run: VITE_KIKIZ_REVIEW_PREVIEW=false npm run build
       - name: Verify published-only project CMS
         run: VITE_KIKIZ_REVIEW_PREVIEW=false npm run test:e2e -- --config=playwright.public-projects.config.mjs
+      - name: Build isolated configured submission UI
+        env:
+          VITE_KIKIZ_SUBMISSIONS_ENABLED: "true"
+          VITE_KIKIZ_TURNSTILE_SITE_KEY: "qa-site-key-not-real"
+          VITE_KIKIZ_PRIVACY_VERSION: "qa-policy"
+          VITE_KIKIZ_PRIVACY_URL: "/privacy"
+        run: npm run build
+      - name: Verify configured submission routes with mocked provider/API
+        run: npm run test:e2e -- --config=playwright.submissions-enabled.config.mjs
       - name: Upload browser screenshots and traces
         if: always()
         uses: actions/upload-artifact@v4

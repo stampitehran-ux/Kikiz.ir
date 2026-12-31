@@ -1,0 +1,22 @@
+.public-submission-form{max-width:760px;margin:0 auto 30px}
+.public-submission-form fieldset{border:0;min-width:0;padding:0;margin:0}
+.public-submission-form legend{font-size:clamp(20px,3vw,30px);font-weight:600;margin-bottom:24px}
+.submission-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.submission-fields label{display:grid;gap:8px;font-size:14px;font-weight:600;min-width:0}
+.submission-fields label.full,.submission-fields .full{grid-column:1/-1}
+.submission-fields input:not([type=checkbox]),.submission-fields textarea,.submission-fields select{box-sizing:border-box;width:100%;border:1px solid var(--journal-rule);background:rgba(255,255,255,.55);color:var(--journal-ink);padding:12px;font:inherit;font-size:16px;min-height:44px;border-radius:2px}
+.submission-fields textarea{resize:vertical;min-height:100px}
+.submission-fields input:focus-visible,.submission-fields textarea:focus-visible,.submission-fields select:focus-visible,.submission-submit:focus-visible{outline:2px solid var(--journal-blue);outline-offset:3px}
+.submission-field-note{margin:-10px 0 0;font-size:12px;color:#596878;line-height:1.75}
+.submission-fields .submission-consent{display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.8}
+.submission-consent input{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.submission-consent a{text-decoration:underline;color:var(--journal-blue)}
+.submission-honeypot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.submission-security{border-top:1px solid var(--journal-rule);margin-top:24px;padding-top:20px;display:grid;gap:14px;justify-items:start}
+.submission-captcha{min-height:65px;max-width:100%;overflow:auto}
+.submission-submit{background:var(--journal-blue);color:white;min-width:160px;justify-content:center;cursor:pointer}
+.submission-submit:disabled{opacity:.55;cursor:not-allowed}
+.submission-error{color:#a12727;padding:10px;border-inline-start:3px solid currentColor;line-height:1.75}
+.submission-unavailable{max-width:700px;border-block-start:1px solid var(--journal-rule);padding:28px 0;line-height:1.9}
+.submission-unavailable h2{font-size:clamp(19px,3vw,31px);line-height:1.6}
+@media(max-width:600px){.submission-fields{grid-template-columns:minmax(0,1fr);gap:16px}.submission-submit{width:100%}}

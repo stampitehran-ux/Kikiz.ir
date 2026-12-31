@@ -4,16 +4,16 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | # | Work package | CI-verified branch milestone | Hosted/remaining gate |
 |---|---|---|---|
 | 1 | Existing architecture, six handover docs, CI audit | Complete | Update docs every stage |
-| 2 | Authentication and manager access | Partial | Owner role/email confirmed; server-checked local session and scoped logout staged; backend signup disabled and verified; safe recovery implementation and actual owner sign-in remain |
-| 3 | Project CMS and published archive | Complete | Hosted schema active, actual owner CRUD still unverified |
+| 2 | Authentication and manager access | Partial | Owner role/email confirmed; server-checked local session and scoped logout staged; backend signup disabled and verified; PKCE recovery and actual password sign-in verified; real owner logout and non-admin acceptance pending |
+| 3 | Project CMS and published archive | Complete | Hosted schema active; real manager draft insert/update verified; publish/unpublish/delete pending |
 | 4 | KIKIZ THINKS editorial CMS/readers | Complete | Hosted schema active; real owner content/write pending |
 | 5 | Articles and news/events CMS/readers | Complete | Hosted schema active; real owner content/write pending |
 | 6 | Media safeguards, private reads, shared library | Complete | Three migrations applied; actual authenticated upload/download and access test with file pending |
 | 7 | Team CMS and profiles | Complete | Team schema staged only; owner content and hosted integration pending |
 | 8 | Candidate-facing Talent Network landing | Complete | No submissions yet |
-| 9 | Recruitment form + secure submission | Partial | Staged secure server/DB; localized form and real provider pending |
-| 10 | Collaboration/project inquiry form + secure submission | Partial | Staged secure server/DB; localized form and real provider pending |
-| 11 | Admin submission status pipeline | Partial | DB states/admin column grants/audit staged; admin UI/real access pending |
+| 9 | Recruitment form + secure submission | Partial | Localized form and server/DB staged; real provider and final CI pending |
+| 10 | Collaboration/project inquiry form + secure submission | Partial | Localized form and server/DB staged; real provider and final CI pending |
+| 11 | Admin submission status pipeline | Partial | Admin queues and DB status-only grants/audit staged; final CI and hosted access pending |
 | 12 | CAPTCHA, rate limiting, spam/PII protection | Partial | Staged server validation/caps; provider, privacy and real in-region verification pending |
 | 13 | Analytics and admin dashboard | Not complete | Real traffic/conversion evidence |
 | 14 | AI insights with supported hypotheses | Not complete | No paid service changes without approval |
@@ -31,3 +31,5 @@ Auth follow-up: CI 198 verified 114 passed / 6 intentional skips after migration
 CI 200 verified 126 browser tests passed, six skips; corrective commit efd39a90c85f9adbb2b93ebacd7229700e62c01b. Secure-form backend foundation partially implements packages 9–12; the UI, provider, privacy and real deployment gates are unfinished. Progress stays 35%.
 
 CI 201 verified 126 browser tests and seven server-handler tests, Deno and disposable SQL/integration. Owner disabled public signup and this was verified independently. Auth still partial while secure password recovery and the actual owner login are pending; no progress inflation.
+
+CI 202: [recovery commit 9207755](https://github.com/stampitehran-ux/Kikiz.ir/commit/9207755d5435b4c1b6f750e5973c37a796ff988b), [run](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52962098359) verified 132 browser tests (122 review + 10 public), six intentional skips, seven handler tests, both builds, Deno and disposable SQL/integration. Actual owner password sign-in and manager draft insert/update verified in nonproduction. Logout and publish-cycle acceptance remain open. Localized forms and admin submission queues now implemented on branch; 24 related browser tests and four configured mock-provider browser tests passed locally, both builds passed. Packages 9–11 are pending full CI before counting, projected 10/20 = 50% branch-only when green. Real submissions remain disabled.

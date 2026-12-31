@@ -309,3 +309,17 @@ export async function deleteTeamMember(t:import('./team').TeamMember){
 }
 
 export function clearLocalAdminSession(){storeSession(null)}
+
+export async function listAdminSubmissions(kind:import('./submissions').SubmissionKind,status:import('./submissions').SubmissionStatus|'all',offset:number,signal?:AbortSignal):Promise<import('./submissions').SubmissionRecord[]>{
+ const filters=new URLSearchParams({select:'id,kind,locale,full_name,email,phone,city,business_name,discipline,experience_years,message,privacy_version,consent_at,status,created_at,updated_at',kind:'eq.'+kind,order:'created_at.desc,id.desc',limit:'30',offset:String(offset)})
+ if(status!=='all')filters.set('status','eq.'+status)
+ const rows=await request('/rest/v1/kikiz_submissions?'+filters.toString(),{signal},true) as import('./submissions').SubmissionRecord[]
+ return rows.filter(r=>r.kind===kind&&(status==='all'||r.status===status))
+}
+export async function updateAdminSubmissionStatus(record:import('./submissions').SubmissionRecord,status:import('./submissions').SubmissionStatus):Promise<import('./submissions').SubmissionRecord>{
+ if(!['new','under_review','contacted','closed'].includes(status))throw Error('وضعیت درخواست معتبر نیست.')
+ const filters=new URLSearchParams({id:'eq.'+record.id,kind:'eq.'+record.kind,updated_at:'eq.'+record.updated_at})
+ const rows=await request('/rest/v1/kikiz_submissions?'+filters.toString(),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status})},true) as import('./submissions').SubmissionRecord[]
+ if(!rows?.[0]||rows[0].id!==record.id||rows[0].kind!==record.kind||rows[0].status!==status)throw Error('وضعیت درخواست تأیید نشد؛ فهرست را دوباره بارگیری کنید.')
+ return rows[0]
+}

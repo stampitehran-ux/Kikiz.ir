@@ -5,17 +5,21 @@ import AboutPage from './AboutPage'
 import ServicesPage from './ServicesPage'
 import ProjectsPage from './ProjectsPage'
 import ProjectDetailPage from './ProjectDetailPage'
-import AdminProjectsPage from './AdminProjectsPage'
-import AdminMediaLibrary from './admin/MediaLibrary'
-import AdminTeamPage from './admin/AdminTeamPage'
 import PeoplePage,{usePublishedTeam} from './PeoplePage'
-import AdminThinksPage, { AdminEditorialPage } from './admin/AdminThinksPage'
 import ThinksPage from './editorial/ThinksPage'
 import V8ProjectSequence from './V8ProjectSequence'
 import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
 
+const AdminProjectsPage=lazy(()=>import('./AdminProjectsPage'))
+const AdminMediaLibrary=lazy(()=>import('./admin/MediaLibrary'))
+const AdminTeamPage=lazy(()=>import('./admin/AdminTeamPage'))
+const AdminThinksPage=lazy(()=>import('./admin/AdminThinksPage'))
+const AdminEditorialPage=lazy(()=>import('./admin/AdminThinksPage').then(m=>({default:m.AdminEditorialPage})))
+const adminLoading=<main dir="rtl" style={{minHeight:'60vh',display:'grid',placeItems:'center'}}><p role="status">در حال بارگیری مدیریت…</p></main>
 const AdminRecoveryPage=lazy(()=>import('./admin/AdminRecoveryPage'))
+const AdminSubmissionPage=lazy(()=>import('./admin/AdminSubmissionPage'))
+const SubmissionPage=lazy(()=>import('./SubmissionPage'))
 
 const services = [
   { n: '01', title: 'Concept & launch', fa: 'از شکل‌گیری ایده و مدل کسب‌وکار تا طراحی تجربه و روز افتتاح.' },
@@ -53,15 +57,17 @@ export default function App() {
   if (isProjectsRoute) return <ProjectsPage />
   if (isProjectDetailRoute) return <ProjectDetailPage />
   if(currentPath==='/admin/recover') return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال آماده‌سازی بازیابی…</p></main>}><AdminRecoveryPage/></Suspense>
-  if(currentPath==='/admin/team') return <AdminTeamPage/>
+  if(currentPath==='/collaborate'||currentPath.startsWith('/collaborate/')||currentPath==='/apply'||currentPath.startsWith('/apply/'))return <Suspense fallback={<main className="people-content" dir="rtl"><p role="status">در حال بارگیری…</p></main>}><SubmissionPage kind={currentPath.startsWith('/collaborate')?'collaboration':'recruitment'}/></Suspense>
+  if(currentPath==='/admin/inquiries'||currentPath==='/admin/recruitment')return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال بارگیری مدیریت…</p></main>}><AdminSubmissionPage kind={currentPath==='/admin/inquiries'?'collaboration':'recruitment'}/></Suspense>
+  if(currentPath==='/admin/team') return <Suspense fallback={adminLoading}><AdminTeamPage/></Suspense>
   if(currentPath==='/team'||currentPath.startsWith('/team/')) return <PeoplePage kind="team"/>
   if(currentPath==='/talent'||currentPath.startsWith('/talent/')) return <PeoplePage kind="talent"/>
-  if (currentPath === '/admin/media') return <AdminMediaLibrary />
-  if (isAdminProjectsRoute) return <AdminProjectsPage />
-  if (isAdminThinksRoute) return <AdminThinksPage />
+  if (currentPath === '/admin/media') return <Suspense fallback={adminLoading}><AdminMediaLibrary/></Suspense>
+  if (isAdminProjectsRoute) return <Suspense fallback={adminLoading}><AdminProjectsPage/></Suspense>
+  if (isAdminThinksRoute) return <Suspense fallback={adminLoading}><AdminThinksPage/></Suspense>
   if (isThinksRoute) return <ThinksPage />
   if (editorialKind) return <ThinksPage kind={editorialKind}/>
-  if (adminEditorialKind) return <AdminEditorialPage kind={adminEditorialKind}/>
+  if (adminEditorialKind) return <Suspense fallback={adminLoading}><AdminEditorialPage kind={adminEditorialKind}/></Suspense>
 
   return (
     <main className="site-shell">
@@ -486,6 +492,7 @@ function Contact() {
           <p dir="rtl">لازم نیست از قبل جواب همه‌چیز را بدانید.</p>
           <h2 dir="rtl">از یک گفت‌وگوی خوب<br /><em>شروع کنیم.</em></h2>
           <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">شروع گفتگو در اینستاگرام <ArrowUpLeft size={18} /></a>
+          <a href="/collaborate" className="team-directory-link">فرم درخواست همکاری <ArrowUpLeft size={16}/></a>
         </div>
         <aside className="contact-hand-note">
           <span>NO FORMULA.<br />NO BIG PROMISES.</span>

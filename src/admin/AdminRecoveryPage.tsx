@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {LockKeyhole} from 'lucide-react'
 import {beginAdminRecovery,exchangeAdminRecovery,updateRecoveredPassword,cancelAdminRecovery} from '../lib/admin-recovery'
+import '../admin-projects.css'
 import './admin-recovery.css'
 const login='/admin/projects/'
 type View='request'|'sent'|'checking'|'password'|'complete'
