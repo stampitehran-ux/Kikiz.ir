@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 const reply=(route,body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
 const owner={id:'analytics-owner',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}};
+test.beforeEach(async({page})=>{await page.route('**/rest/v1/rpc/kikiz_admin_search',r=>reply(r,{message:'not installed'},404));await page.route('**/rest/v1/rpc/kikiz_import_search',r=>reply(r,{message:'not installed'},404))});
 const summary=(days,empty=false)=>({
  days,start_day:new Date(Date.UTC(2026,0,31-days)).toISOString().slice(0,10),end_exclusive:'2026-01-31',as_of:'2026-01-31T12:00:00Z',
  content:['projects','thinks','article','news','event','team'].map(kind=>({kind,draft:kind==='projects'?2:0,published:0,archived:0,missing_seo:kind==='team'?null:0})),
@@ -81,5 +82,34 @@ test('mature followup cohort shows aligned contact numerator, no denominator zer
  await page.getByLabel('بازه دریافت درخواست').selectOption('7');
  await expect(panel.getByText('منبع آمار پیگیری در دسترس نیست',{exact:false})).toBeVisible();
  await expect(panel.getByText('۵۰٪',{exact:true})).toHaveCount(0);expect(requests).toBe(2);
+ const widths=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(widths.s).toBeLessThanOrEqual(widths.w);
+});
+
+
+test('Search Console import accepts only daily totals after explicit confirmation and reports partial coverage',async({page})=>{
+ await page.route('**/auth/v1/token?grant_type=password',r=>reply(r,{access_token:'qa-token',refresh_token:'qa-refresh',expires_in:3600,user:owner}));
+ await page.route('**/rest/v1/rpc/kikiz_admin_analytics',r=>reply(r,summary(r.request().postDataJSON().p_days,true)));
+ await page.route('**/rest/v1/rpc/kikiz_admin_traffic',r=>reply(r,{message:'not installed'},404));
+ await page.route('**/rest/v1/rpc/kikiz_admin_followup',r=>reply(r,{message:'not installed'},404));
+ let stored=[],writes=0,recognize=false;
+ await page.route('**/rest/v1/rpc/kikiz_admin_search',r=>{const days=r.request().postDataJSON().p_days;return reply(r,{days,start_day:new Date(Date.UTC(2026,0,24-days)).toISOString().slice(0,10),end_exclusive:'2026-01-24',source:'manager_import',timezone:'America/Los_Angeles',records:stored,imported_at:stored.length?'2026-01-24T05:00:00Z':null})});
+ await page.route('**/rest/v1/rpc/kikiz_import_search',r=>{
+  writes++;expect(r.request().headers().authorization).toBe('Bearer qa-token');
+  const body=r.request().postDataJSON();expect(body).toEqual({p_rows:[{day:'2026-01-17',clicks:2,impressions:20},{day:'2026-01-21',clicks:0,impressions:0}]});
+  if(!recognize)return reply(r,{source:'manager_import',imported:1});
+  stored=body.p_rows;return reply(r,{source:'manager_import',imported:2})
+ });
+ await page.goto('/admin/analytics');await page.getByLabel('ایمیل کاری').fill('qa@example.test');await page.getByLabel('رمز عبور').fill('qa');await page.getByRole('button',{name:'ورود امن'}).click();
+ const panel=page.getByRole('region',{name:'عملکرد جست‌وجو'});
+ await expect(panel.getByText('در بازه انتخاب‌شده داده‌ای وارد نشده',{exact:false})).toBeVisible();
+ await panel.getByText('ورود فایل روزانه Search Console').click();
+ const input=panel.getByLabel('فایل CSV روزانه');
+ const upload=async(data)=>{await input.setInputFiles({name:'qa.csv',mimeType:'text/csv',buffer:Buffer.from(data)})};
+ await upload('Date,Clicks,Impressions,Query\n2026-01-17,2,20,private');await expect(panel.getByRole('alert')).toContainText('فایل معتبر نیست');
+ await upload('Date,Clicks,Impressions\n2026-01-17,2,20\n2026-01-17,3,20');await expect(panel.getByRole('alert')).toBeVisible();expect(writes).toBe(0);
+ await upload('Date,Clicks,Impressions\n2026-01-17,2,20\n2026-01-21,0,0');
+ const save=panel.getByRole('button',{name:'ذخیره آمار واردشده'});
+ await expect(save).toBeDisabled();await panel.getByRole('checkbox').check();await save.click();await expect(panel.getByRole('alert')).toContainText('ذخیره تأیید نشد');
+ recognize=true;await save.click();await expect(panel.getByText('۲ روز با موفقیت ذخیره شد.')).toBeVisible();await expect(panel.getByText('آمار ناقص است',{exact:false})).toBeVisible();await expect(panel.getByText('۱۰٪',{exact:true})).toBeVisible();expect(writes).toBe(2);
  const widths=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(widths.s).toBeLessThanOrEqual(widths.w);
 });

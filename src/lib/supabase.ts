@@ -379,3 +379,13 @@ export async function getAdminFollowup(period:import('./analytics').AnalyticsPer
  const {parseFollowup}=await import('./analytics')
  return parseFollowup(await request('/rest/v1/rpc/kikiz_admin_followup',{method:'POST',body:JSON.stringify({p_days:period}),signal,cache:'no-store'},true),period)
 }
+
+export async function getAdminSearch(period:import('./analytics').AnalyticsPeriod,signal?:AbortSignal):Promise<import('./search-console').SearchSummary>{
+ const {parseSearchSummary}=await import('./search-console')
+ return parseSearchSummary(await request('/rest/v1/rpc/kikiz_admin_search',{method:'POST',body:JSON.stringify({p_days:period}),signal,cache:'no-store'},true),period)
+}
+export async function importAdminSearch(rows:import('./search-console').SearchDay[],signal?:AbortSignal):Promise<number>{
+ const result=await request('/rest/v1/rpc/kikiz_import_search',{method:'POST',body:JSON.stringify({p_rows:rows}),signal,cache:'no-store'},true)
+ if(!result||result.source!=='manager_import'||result.imported!==rows.length)throw Error('ذخیره آمار جست‌وجو تأیید نشد.')
+ return result.imported
+}

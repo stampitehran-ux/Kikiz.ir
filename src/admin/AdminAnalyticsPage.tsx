@@ -6,6 +6,7 @@ import {analyticsPeriods,contentKinds,intakeKinds,type AnalyticsPeriod,type Anal
 import './admin-analytics.css'
 import TrafficReport from './TrafficReport'
 import FollowupReport from './FollowupReport'
+import SearchReport from './SearchReport'
 const fmt=new Intl.NumberFormat('fa-IR')
 const date=(v:string)=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeZone:'Asia/Tehran'}).format(new Date(v.length===10?v+'T12:00:00Z':v))
 const contentLabels={projects:'پروژه‌ها',thinks:'KIKIZ THINKS',article:'مقالات',news:'اخبار',event:'رویدادها',team:'معرفی اعضای تیم'}
@@ -45,6 +46,6 @@ export default function AdminAnalyticsPage(){
    <section className="analytics-panel"><h2>سلامت محتوای سایت</h2><p>موارد فاقد عنوان یا توضیح SEO صریح؛ این عدد معیار رتبه گوگل نیست.</p><div className="analytics-table-wrap"><table><thead><tr><th scope="col">نوع محتوا</th><th scope="col">پیش‌نویس</th><th scope="col">منتشر</th><th scope="col">آرشیو</th><th scope="col">متادیتای ناقص</th></tr></thead><tbody>{contentKinds.map(kind=>{const c=data.content.find(x=>x.kind===kind)!;return <tr key={kind}><th scope="row">{contentLabels[kind]}</th><td>{n(c.draft)}</td><td>{n(c.published)}</td><td>{n(c.archived)}</td><td>{c.missing_seo===null?'—':n(c.missing_seo)}</td></tr>})}</tbody></table></div></section>
    <p className="analytics-caption">آخرین دریافت از دیتابیس: {date(data.as_of)}. وضعیت درخواست‌ها در زمان گزارش است؛ مسیر تاریخی تغییر وضعیت یا استخدام موفق را نشان نمی‌دهد.</p>
   </>}
-  <FollowupReport period={period} revision={revision}/><TrafficReport period={period} revision={revision}/><section className="analytics-panel analytics-unavailable"><h2>داده جست‌وجو، نرخ تبدیل و AI Insights</h2><p>هنوز منبع تأییدشده برای داده جست‌وجو و نرخ تبدیل وصل نشده است. بنابراین عددی برای این شاخص‌ها نمایش داده نمی‌شود و نتیجه‌گیری هوش مصنوعی فعال نیست.</p></section>
+  <FollowupReport period={period} revision={revision}/><TrafficReport period={period} revision={revision}/><SearchReport period={period} revision={revision}/><section className="analytics-panel analytics-unavailable"><h2>داده جست‌وجو، نرخ تبدیل و AI Insights</h2><p>هنوز منبع تأییدشده برای اتصال مستقیم جست‌وجو و نرخ تبدیل بازدیدکننده وصل نشده است. نتیجه‌گیری هوش مصنوعی فعال نیست.</p></section>
  </div></AdminWorkspace>
 }

@@ -25,3 +25,5 @@ Local traffic verification: four Node handler tests, 13 migrations/9 disposable 
 
 ## Mature intake-to-contact measurement
 The branch adds a manager-only bounded mature cohort report (each intake has a fixed 168-hour observation window and a genuine stored contact audit event). It is explicitly not visitor-to-lead conversion or successful hire/sale. The independent database-owner-only traffic retention function preserves the original 90-full-day policy including while collection is off, but hosted scheduling remains unapproved/uninstalled. See docs/31_ANALYTICS_FOLLOWUP.md for definition, authorization and acceptance.
+
+Optional staged manager-supplied Search Console daily aggregate CSV import uses exact PT dates, partial coverage and weighted CTR only over imported days. No API connection or actual imported data. See docs/32_SEARCH_CONSOLE_IMPORT.md.

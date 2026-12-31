@@ -12,3 +12,5 @@ Migration supplies `private.purge_kikiz_traffic()` (database owner only, SECURIT
 
 ## Local evidence
 Both review and release-candidate builds pass. 12 desktop/mobile analytics browser checks passed (mocked backend); initial system Chromium launcher unavailable and fallback isolated Chromium succeeded. New populated admin analytics state audited with pinned axe 4.10.3: two light/mobile and dark/desktop states, zero detected violations. 12 server actual HTTP/HTML/security/budget tests pass. Disposable PGlite loaded all 16 unmodified migrations including pgcrypto and 12 regression scripts (plus bootstrap): all passed; exact 168h boundary, duplicate/late contact, closed=no inference, empty and immature cohort, forged role, retention/idempotency and grants tested. CI with actual PostgreSQL and full browser suites follows. No hosted writes, schedule, cost or deployment.
+
+CI 217 green (https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52987004013): 218 browser passes, six intentional skips, 23 Node, four builds, actual PostgreSQL/Deno and 42 axe states with zero detected violations. No actual hosted analytics activation; package 13 partial, progress 70%.
