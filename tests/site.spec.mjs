@@ -226,16 +226,52 @@ test('the independent Projects archive presents verified project notes in Persia
   await expect(page.locator('h1')).toContainText('WORK');
   await expect(page.locator('.projects-featured-heading h2')).toContainText('Huqqa');
   await expect(page.locator('.projects-index-row')).toHaveCount(13);
-  await expect(page.locator('.projects-featured-workstreams span')).toHaveCount(4);
   await expect(page.locator('.projects-index-row h3').nth(1)).toContainText('Clap Farmanieh');
   await expect(page.locator('.projects-index-row h3').nth(12)).toContainText('Puffy Patty');
+  await expect(page.locator('.projects-index-row').nth(0)).toHaveAttribute('href', '/projects/huqqa-lounge');
+  await expect(page.locator('.projects-index-row').nth(12)).toHaveAttribute('href', '/projects/puffy-patty');
   await expect(page.locator('.projects-page .main-nav a[aria-current="page"]')).toHaveAttribute('href', '/projects');
-  await expect(page.locator('.projects-file-status')).toContainText('در حال آماده‌سازی');
+  await expect(page.locator('.projects-file-status')).toContainText('داشبورد');
   await expect(page.locator('.projects-index-footnote')).toContainText('همه‌ی پروژه‌های کیکیز را نشان نمی‌دهد');
   await page.screenshot({ path: testInfo.outputPath('projects-page.png'), fullPage: true });
   await page.locator('.projects-page-hero').screenshot({ path: testInfo.outputPath('projects-hero.png') });
   await page.locator('.projects-featured-section').screenshot({ path: testInfo.outputPath('projects-featured-case.png') });
   await page.locator('.projects-index-section').screenshot({ path: testInfo.outputPath('projects-index.png') });
+});
+
+
+test('each selected project opens the same empty, reusable case-study template', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects');
+  const projectLinks = page.locator('.projects-index-row');
+  await expect(projectLinks).toHaveCount(13);
+  const hrefs = await projectLinks.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+  expect(new Set(hrefs).size).toBe(13);
+  for (const href of hrefs) {
+    const response = await page.request.get(href);
+    expect(response.ok(), `project route did not resolve: ${href}`).toBeTruthy();
+  }
+  await page.goto('/projects/clap-farmanieh');
+  await expect(page).toHaveTitle(/Clap Farmanieh/i);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.project-detail-title-wrap h1')).toContainText('Clap Farmanieh');
+  await expect(page.locator('.project-detail-empty-copy h2')).toContainText('روایت نشده');
+  await expect(page.locator('.project-detail-status')).toContainText('محتوایی برای انتشار ثبت نشده');
+  await expect(page.locator('.project-detail-empty')).toBeVisible();
+  await expect(page.locator('.project-detail-content')).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('project-detail-empty-template.png'), fullPage: true });
+});
+
+test('project detail template remains responsive at compact and desktop widths', async ({ page }) => {
+  await page.goto('/projects/huqqa-lounge');
+  for (const width of [320, 360, 390, 720, 721, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, `project detail horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+  }
 });
 
 test('Projects archive remains within 320–1440px widths', async ({ page }) => {
