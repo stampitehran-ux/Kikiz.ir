@@ -1,0 +1,8 @@
+# Project handover — 2026-12-31
+Repository: https://github.com/stampitehran-ux/Kikiz.ir
+Branch: design/human-made-fieldnotes-v1
+Baseline: ec3fa1de928be6f5f85f6f79ab43417ea03a9c02
+CI: https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52927776292 — 52 passed, 6 viewport-specific skips, zero failures; build/typecheck passed. Artifact: https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52927776292/artifacts/18314696917
+Domain kikiz.ir; hosting/DNS/deployment not authorized.
+Implemented: homepage editorial sections, independent About, Services, Projects archive, reusable project detail, sticky project sequence, /admin/projects, Supabase project CMS and media integration. Inspect src/App.tsx, src/V8ProjectSequence.tsx, src/AdminProjectsPage.tsx, src/ProjectDetailPage.tsx, src/lib/supabase.ts, supabase/migrations and tests. Existing database project ref dzjsohctkwqswbqcjdth; 13 empty project records, published-only public reads, project-media bucket, admin role kikiz_admin. Prior database checks are historical, reverify before relying on them. Real admin bootstrap remains pending; owner must create/invite account and authorize role assignment. Never request password. Browser tests do not establish full live admin end-to-end readiness.
+Pending: central CMS beyond projects, editorial, news, talent, team, forms, security, analytics, SEO, localization, theme completeness and release QA. Verify actual implementation rather than assume planned features exist. Next: inventory existing docs/schema, design shared CMS architecture, implement editorial module in small tested increments. No fake content. No production changes.

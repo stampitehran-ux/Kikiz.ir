@@ -1,0 +1,9 @@
+# Roadmap
+1. Revalidate branch, existing docs, schema and admin bootstrap; central CMS navigation and shared authorization.
+2. Editorial CMS: KIKIZ THINKS (Perspective, The Why Behind, Trend Radar, Interactive Insights), articles, News & Events; draft/publish/archive/delete, media, SEO, public published-only pages.
+3. Team management and Talent Network; recruitment and project inquiry forms; secure status tracking New / Under Review / Contacted / Closed.
+4. CAPTCHA, server validation, rate limiting, privacy, RLS and storage security; evaluate accessibility and Iran connectivity.
+5. Analytics: traffic, behavior, SEO, content, leads/conversion; AI insights with supporting metrics and hypotheses, not causal certainty. No paid services without approval.
+6. Technical SEO, metadata, canonical URLs, sitemap, robots, structured data based on verified facts; Persian/EN/AR/ZH and Light/Dark/System completion.
+7. Performance, accessibility, mobile/desktop and security QA; owner acceptance, deployment only after explicit approval.
+Each milestone: inspect, implement, test, commit, verify CI, document blockers. Scope/order is proposed implementation sequencing, not evidence of completion.

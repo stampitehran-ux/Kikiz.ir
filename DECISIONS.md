@@ -1,0 +1,11 @@
+# Decision register
+- Preserve existing branch and codebase; no rebuild, main merge, deployment, DNS or paid changes without owner approval.
+- KIKIZ is a food-brand architecture and consulting studio, not a generic agency. Founders: Ardalan Azimian (اردلان عظیمیان), Erfan Momenzadeh (عرفان مومن‌زاده).
+- Talent Network supports KIKIZ restaurant staffing and hospitality talent, not a public job board or employer dashboard.
+- Projects CMS: create/edit/publish/unpublish/reorder/delete; up to three uploaded project images per approved requirement (verify current enforcement). Empty templates until real content provided.
+- Project spellings: Azulik, Puffy Patty. Do not invent portfolio data.
+- KIKIZ THINKS is a core editorial pillar with four categories; all editorial content manageable without developer involvement.
+- Project inquiries and recruitment are separate workflows with status tracking.
+- AI analytics explanations are hypotheses supported by metrics.
+- Persian RTL first; EN/AR/ZH and three theme modes required.
+- Existing Supabase admin role uses app_metadata, not user-editable metadata. Verify RLS and migration state before changes.
