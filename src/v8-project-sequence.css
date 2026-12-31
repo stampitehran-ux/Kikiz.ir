@@ -4,8 +4,8 @@
 }
 .v8-project-stage {
   position: relative;
-  height: min(88vh, 820px);
-  min-height: 690px;
+  height: min(100vh, 940px);
+  min-height: 760px;
 }
 .v8-project-card {
   position: sticky;
@@ -130,14 +130,14 @@
 .v8-project-card-foot span:first-child { color: var(--blue); }
 .v8-project-card-foot span:nth-child(2) { text-align: center; }
 @media (max-width: 900px) {
-  .v8-project-stage { height: 82vh; min-height: 660px; }
+  .v8-project-stage { height: 92vh; min-height: 720px; }
   .v8-project-card { height: 72vh; min-height: 570px; }
   .v8-project-card-body { gap: 25px; }
   .v8-project-copy h3 { font-size: clamp(42px,7vw,70px); }
 }
 @media (max-width: 720px) {
   .v8-project-sequence { padding-top: 2px; }
-  .v8-project-stage { height: 82vh; min-height: 650px; }
+  .v8-project-stage { height: 92vh; min-height: 700px; }
   .v8-project-card {
     top: 78px !important;
     height: 72vh;
