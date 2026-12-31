@@ -132,3 +132,50 @@ test('hero marker stays inside its headline line and does not collide with ABOUT
   });
   expect(geometry.markerBottom).toBeLessThanOrEqual(geometry.nextLineTop + 1);
 });
+
+ 
+test('the independent About page route renders its editorial story in Persian RTL', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page).toHaveTitle(/درباره کیکیز/i);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('WE CARE');
+  await expect(page.locator('#our-thinking')).toBeAttached();
+  await expect(page.locator('.about-capability-row')).toHaveCount(5);
+  await expect(page.locator('.about-principles article')).toHaveCount(3);
+  await expect(page.getByText('Ardalan Azimian')).toBeVisible();
+  await expect(page.getByText('Erfan Momenzadeh')).toBeVisible();
+  await expect(page.locator('.about-map-route')).toBeAttached();
+});
+
+test('About page remains within 320–1440px widths', async ({ page }) => {
+  await page.goto('/about');
+  for (const width of [320, 360, 390, 720, 721, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, 'About page horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
+
+test('About page mobile navigation opens and closes', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chromium', 'Mobile-only interaction');
+  await page.goto('/about');
+  await page.getByRole('button', { name: 'باز کردن منو' }).click();
+  const nav = page.locator('#about-mobile-navigation');
+  await expect(nav).toBeVisible();
+  await nav.getByRole('link', { name: /خدمات/ }).click();
+  await expect(page).toHaveURL(/#services$/);
+  await expect(page.locator('#about-mobile-navigation')).toHaveCount(0);
+});
+
+test('About page respects reduced-motion preference', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/about');
+  await expect(page.locator('.about-map-route')).toBeAttached();
+  await expect(page.locator('.about-process-draw')).toBeAttached();
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBeTruthy();
+});
