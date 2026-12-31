@@ -137,7 +137,7 @@ function ReviewProjectSequence(){
 }
 function PublishedProjectSequence(){
   const {t,locale}=useHomeLocale()
-  const {records,state,reload,translationError}=usePublishedProjects(locale)
+  const {records,state,reload,translationError}=usePublishedProjects(locale,true)
   const selected=records.slice(0,3).map((record,index)=>({number:String(index+1).padStart(2,'0'),slug:record.slug,name:record.name,category:record.category,note:record.intro,caption:'',diagram:'real',photo:record.hero_media_path,translated:record.translated,heroAlt:record.heroAlt}))
   if(state!=='ready'||selected.length===0)return <div className="v8-project-public-state" role={state==='error'?'alert':'status'}>{state==='loading'?t('projectLoading'):state==='error'?<>{t('projectError')} <button onClick={reload}>{t('retry')}</button></>:t('projectEmpty')}</div>
   return <div className="v8-project-sequence" aria-label="Selected published KIKIZ projects">{translationError&&locale!=='fa'&&<p className="v8-project-public-state" role="status">{t('projectTranslationError')} <button onClick={reload}>{t('retry')}</button></p>}{selected.map((project,index)=><ProjectStackCard key={project.slug} project={project} index={index} total={selected.length} preview={false}/>)}</div>

@@ -152,3 +152,5 @@
 .projects-featured-heading h2,.projects-index-row h3{overflow-wrap:anywhere}
 .projects-page-copy h1 .projects-title-second>span{display:inline}
 @media(max-width:720px){.projects-page-copy .projects-title-second{font-size:.93em}}
+
+.projects-featured-picture .project-media-state{width:100%;aspect-ratio:16/9;max-height:520px;background:var(--night-sheet,#eeece4)}

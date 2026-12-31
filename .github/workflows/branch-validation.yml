@@ -52,7 +52,7 @@ jobs:
       - name: Build default public project mode
         run: VITE_KIKIZ_REVIEW_PREVIEW=false VITE_KIKIZ_RELEASE_CANDIDATE=true npm run build
       - name: Verify real candidate HTML and sitemap adapter
-        run: node --test server/tests/seo-build.test.mjs
+        run: node --test server/tests/seo-build.test.mjs server/tests/bundle-budget.test.mjs
       - name: Verify published-only project CMS
         run: VITE_KIKIZ_REVIEW_PREVIEW=false npm run test:e2e -- --config=playwright.public-projects.config.mjs
       - name: Build isolated configured submission UI

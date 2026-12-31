@@ -2,17 +2,18 @@ import {ThemeSwitch} from './lib/ThemeSwitch'
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpLeft, MoveUpRight } from 'lucide-react'
 import { useRef, useState, useEffect, lazy, Suspense } from 'react'
-import PeoplePage,{usePublishedTeam} from './PeoplePage'
-import ThinksPage from './editorial/ThinksPage'
+import {usePublishedTeam} from './lib/usePublishedTeam'
 import V8ProjectSequence from './V8ProjectSequence'
 import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
 import {homeMetaFor,setSeo} from './lib/seo'
-import {homeLocale,homePath,languageNames,siteLocales,localeDirection,coreLocaleRoute,corePath,projectLocaleRoute} from './lib/locales'
+import {homeLocale,homePath,languageNames,siteLocales,localeDirection,coreLocaleRoute,corePath,projectLocaleRoute,isSiteLocale} from './lib/locales'
 import {HomeLocaleProvider,useHomeLocale} from './lib/HomeLocale'
 import type {HomeKey} from './lib/home-copy'
 import './home-locales.css'
 
+const PeoplePage=lazy(()=>import('./PeoplePage'))
+const ThinksPage=lazy(()=>import('./editorial/ThinksPage'))
 const ProjectsPage=lazy(()=>import('./ProjectsPage'))
 const ProjectDetailPage=lazy(()=>import('./ProjectDetailPage'))
 const AboutPage=lazy(()=>import('./AboutPage'))
@@ -42,26 +43,28 @@ export default function App() {
   const isAdminThinksRoute = currentPath === '/admin/thinks'
   const isThinksRoute = currentPath === '/thinks' || currentPath.startsWith('/thinks/')
   const editorialKind = ([['/articles','article'],['/news','news'],['/events','event']] as const).find(([route]) => currentPath === route || currentPath.startsWith(route+'/'))?.[1]
+  const routeLocale=currentPath.split('/')[2],fallbackLocale=isSiteLocale(routeLocale)?routeLocale:'fa'
+  const publicLoading=<RouteLoading locale={fallbackLocale}/>
   const adminEditorialKind = ({'/admin/articles':'article','/admin/news':'news','/admin/events':'event'} as const)[currentPath as '/admin/articles'|'/admin/news'|'/admin/events']
   useEffect(()=>{if(locale)setSeo(homeMetaFor(locale))},[currentPath,locale])
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
-  if(core)return <HomeLocaleProvider locale={core.locale}><Suspense fallback={<main className="people-content" lang={core.locale} dir={localeDirection(core.locale)}><p role="status">{({fa:'در حال بارگیری…',en:'Loading…',ar:'جارٍ التحميل…',zh:'正在加载…'})[core.locale]}</p></main>}>{core.page==='about'?<AboutPage/>:<ServicesPage/>}</Suspense></HomeLocaleProvider>
-  if(projectRoute)return <HomeLocaleProvider locale={projectRoute.locale}><Suspense fallback={<main className="people-content" lang={projectRoute.locale} dir={localeDirection(projectRoute.locale)}><p role="status">{({fa:'در حال بارگیری…',en:'Loading…',ar:'جارٍ التحميل…',zh:'正在加载…'})[projectRoute.locale]}</p></main>}>{projectRoute.slug?<ProjectDetailPage slug={projectRoute.slug}/>:<ProjectsPage/>}</Suspense></HomeLocaleProvider>
+  if(core)return <HomeLocaleProvider locale={core.locale}><Suspense fallback={<RouteLoading locale={core.locale}/>}>{core.page==='about'?<AboutPage/>:<ServicesPage/>}</Suspense></HomeLocaleProvider>
+  if(projectRoute)return <HomeLocaleProvider locale={projectRoute.locale}><Suspense fallback={<RouteLoading locale={projectRoute.locale}/>}>{projectRoute.slug?<ProjectDetailPage slug={projectRoute.slug}/>:<ProjectsPage/>}</Suspense></HomeLocaleProvider>
   if(currentPath==='/admin/recover') return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال آماده‌سازی بازیابی…</p></main>}><AdminRecoveryPage/></Suspense>
-  if(currentPath==='/collaborate'||currentPath.startsWith('/collaborate/')||currentPath==='/apply'||currentPath.startsWith('/apply/'))return <Suspense fallback={<main className="people-content" dir="rtl"><p role="status">در حال بارگیری…</p></main>}><SubmissionPage kind={currentPath.startsWith('/collaborate')?'collaboration':'recruitment'}/></Suspense>
+  if(currentPath==='/collaborate'||currentPath.startsWith('/collaborate/')||currentPath==='/apply'||currentPath.startsWith('/apply/'))return <Suspense fallback={publicLoading}><SubmissionPage kind={currentPath.startsWith('/collaborate')?'collaboration':'recruitment'}/></Suspense>
   if(currentPath==='/admin/inquiries'||currentPath==='/admin/recruitment')return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال بارگیری مدیریت…</p></main>}><AdminSubmissionPage kind={currentPath==='/admin/inquiries'?'collaboration':'recruitment'}/></Suspense>
   if(currentPath==='/admin/analytics') return <Suspense fallback={adminLoading}><AdminAnalyticsPage/></Suspense>
   if(currentPath==='/admin/project-translations') return <Suspense fallback={adminLoading}><AdminProjectTranslationsPage/></Suspense>
   if(currentPath==='/admin/team') return <Suspense fallback={adminLoading}><AdminTeamPage/></Suspense>
-  if(currentPath==='/team'||currentPath.startsWith('/team/')) return <PeoplePage kind="team"/>
-  if(currentPath==='/talent'||currentPath.startsWith('/talent/')) return <PeoplePage kind="talent"/>
+  if(currentPath==='/team'||currentPath.startsWith('/team/')) return <Suspense fallback={publicLoading}><PeoplePage kind="team"/></Suspense>
+  if(currentPath==='/talent'||currentPath.startsWith('/talent/')) return <Suspense fallback={publicLoading}><PeoplePage kind="talent"/></Suspense>
   if (currentPath === '/admin/media') return <Suspense fallback={adminLoading}><AdminMediaLibrary/></Suspense>
   if (isAdminProjectsRoute) return <Suspense fallback={adminLoading}><AdminProjectsPage/></Suspense>
   if (isAdminThinksRoute) return <Suspense fallback={adminLoading}><AdminThinksPage/></Suspense>
-  if (isThinksRoute) return <ThinksPage />
-  if (editorialKind) return <ThinksPage kind={editorialKind}/>
+  if (isThinksRoute) return <Suspense fallback={publicLoading}><ThinksPage/></Suspense>
+  if (editorialKind) return <Suspense fallback={publicLoading}><ThinksPage kind={editorialKind}/></Suspense>
   if (adminEditorialKind) return <Suspense fallback={adminLoading}><AdminEditorialPage kind={adminEditorialKind}/></Suspense>
 
   if(!locale)return <NotFound/>
@@ -93,9 +96,10 @@ function BrandSymbol() {
   )
 }
 
+function RouteLoading({locale}:{locale:typeof siteLocales[number]}){return <main className="route-loading" lang={locale} dir={localeDirection(locale)}><p role="status">{({fa:"در حال بارگیری…",en:"Loading…",ar:"جارٍ التحميل…",zh:"正在加载…"})[locale]}</p></main>}
 function NotFound(){
  useEffect(()=>setSeo({title:'صفحه پیدا نشد | KIKIZ',description:'این صفحه در سایت کیکیز موجود نیست.',indexable:false}),[])
- return <main className="people-content" dir="rtl"><ThemeSwitch locale="fa"/><h1>این صفحه پیدا نشد.</h1><p>برای ادامه به صفحه اصلی کیکیز برگردید.</p><a href="/">بازگشت به صفحه اصلی</a></main>
+ return <main className="route-loading" dir="rtl"><ThemeSwitch locale="fa"/><h1>این صفحه پیدا نشد.</h1><p>برای ادامه به صفحه اصلی کیکیز برگردید.</p><a href="/">بازگشت به صفحه اصلی</a></main>
 }
 
 function LanguageRail(){
@@ -468,7 +472,7 @@ function Talent() {
 
 function Team() {
   const {locale,dir,t,localized}=useHomeLocale()
-  const {rows,state}=usePublishedTeam(locale)
+  const {rows,state}=usePublishedTeam(locale,true,true)
   return (
     <section id="team" className="team-section section-pad">
       <SectionLabel number="07" label="THE PEOPLE BEHIND KIKIZ" fa={t('teamLabel')} />

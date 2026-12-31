@@ -113,6 +113,7 @@ test('public archive and homepage respect CMS order and exclude review, draft an
   await page.goto('/');
   await expect(page.locator('.v8-project-card')).toHaveCount(2);
   await expect(page.locator('.v8-project-card h3').first()).toContainText('QA first');
+  expect(publicRequests.at(-1).limit).toBe('3');
   await expect(page.locator('.v8-project-drawing svg')).toHaveCount(0);
 });
 test('public project archive error is distinct from empty and review placeholders are not shown',async({page})=>{
@@ -151,4 +152,12 @@ test('published project pages and homepage stay usable at compact and wide width
       expect(size.scroll,path+' overflow at '+width).toBeLessThanOrEqual(size.view);
     }
   }
+});
+
+test('below-fold project media defers network download until near the viewport and stays anonymous',async({page})=>{
+ const p={...record('qa-deferred','QA deferred','published',1),hero_media_path:'qa-deferred/cover.png'};
+ await mockProjects(page,[p]);let reads=0;
+ await page.route('**/storage/v1/object/authenticated/project-media/qa-deferred/cover.png',r=>{reads++;expect(r.request().headers().authorization).not.toContain('qa-project-token');return r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=','base64')})});
+ await page.goto('/');await expect(page.locator('.v8-project-card h3')).toContainText('QA deferred');await expect(page.locator('.v8-project-card .project-media-state')).toBeAttached();expect(reads).toBe(0);
+ await page.locator('.v8-project-card').scrollIntoViewIfNeeded();await expect(page.getByAltText('QA deferred')).toHaveAttribute('src',/^blob:/);expect(reads).toBe(1);
 });

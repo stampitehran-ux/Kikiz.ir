@@ -56,3 +56,6 @@
 .project-detail-quote cite{color:var(--night-muted,#7e8889);font:400 10px var(--persian);font-style:normal}
 @media(max-width:700px){.project-detail-content{padding:0 0 20px}.project-detail-cover{margin-bottom:35px}.project-detail-story{margin-bottom:42px}.project-detail-story p{font-size:11px}.project-detail-gallery>div{grid-template-columns:1fr;gap:14px}.project-detail-quote{margin:42px auto;padding:25px 0}}
 .project-detail-title-wrap h1,.project-detail-story p{overflow-wrap:anywhere}
+
+.project-detail-gallery .project-media-state{width:100%;aspect-ratio:4/3;background:var(--night-sheet,#e8e5dc)}
+.project-detail-cover .project-media-state{width:100%;aspect-ratio:16/9;max-height:620px}

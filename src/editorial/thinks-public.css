@@ -146,3 +146,5 @@
 .thinks-hero-composition>*,.thinks-sketch-wrap>*{min-width:0}
 .thinks-public-nav a,.thinks-public-issue span{overflow-wrap:anywhere;min-width:0}
 @media(max-width:440px){.thinks-public-header{grid-template-columns:minmax(0,1fr) auto}.thinks-sketch-wrap{grid-template-columns:minmax(0,1fr) auto}.thinks-public-issue span{max-width:45%}}
+
+.thinks-detail-cover .project-media-state{width:100%;aspect-ratio:16/9;max-height:620px}

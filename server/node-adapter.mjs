@@ -8,6 +8,14 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createSeoHandler,origin} from './seo-handler.mjs';
 import {createPublicSeoSource} from './public-seo-data.mjs';
 const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.avif':'image/avif'};
+// Negotiate only static, precompressed JS/CSS. Explicit q=0 always excludes
+// an encoding, including when a wildcard is also present. Dynamic HTML remains
+// uncompressed/no-store and no protected response or user data is cached.
+function encodings(header){
+ const q=new Map();for(const part of String(header??'').toLowerCase().split(',')){const [name,...params]=part.trim().split(';');if(!name)continue;const quality=params.find(x=>x.trim().startsWith('q='));const value=quality?Number(quality.trim().slice(2)):1;q.set(name,Number.isFinite(value)&&value>=0&&value<=1?value:0)}
+ const quality=name=>q.has(name)?q.get(name):name==='identity'?(q.get('*')===0?0:1):(q.get('*')??0);
+ return ['br','gzip','identity'].map(name=>({name,q:quality(name)})).filter(x=>x.q>0).sort((a,b)=>b.q-a.q).map(x=>x.name);
+}
 export function createNodeSeoServer({html,source,releaseEnabled=false,dist}){
  const handler=createSeoHandler({html,source,releaseEnabled}),assets=resolve(dist,'assets');
  return createServer(async(req,res)=>{
@@ -22,8 +30,14 @@ export function createNodeSeoServer({html,source,releaseEnabled=false,dist}){
     const name=decodeURIComponent(u.pathname.slice(8));
     // Vite emits flat hashed assets. Refuse all traversal and directory listing.
     if(!/^[A-Za-z0-9._-]+$/.test(name)||name==='.'||name==='..'){res.writeHead(404);res.end();return}
-    const path=resolve(assets,name);if(!path.startsWith(assets+sep)){res.writeHead(404);res.end();return}
-    try{if(!(await stat(path)).isFile())throw Error('not a file');const bytes=await readFile(path);res.writeHead(200,{'Content-Type':types[extname(path)]??'application/octet-stream','Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:bytes)}catch{res.writeHead(404);res.end()}
+    const path=resolve(assets,name),type=types[extname(path)];if(!path.startsWith(assets+sep)||!type){res.writeHead(404);res.end();return}
+    try{
+     if(!(await stat(path)).isFile())throw Error('not a file');const compressible=/\.(js|css)$/.test(name),choices=compressible?encodings(req.headers['accept-encoding']):['identity'];
+     let bytes,encoding;for(const choice of choices){try{bytes=await readFile(choice==='identity'?path:path+(choice==='br'?'.br':'.gz'));encoding=choice;break}catch{/* Older build may not contain the variant. */}}
+     if(!bytes){res.writeHead(406,{'Vary':'Accept-Encoding','Cache-Control':'no-store'});res.end();return}
+     res.writeHead(200,{'Content-Type':type,'Content-Length':String(bytes.length),'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff',...(compressible?{'Vary':'Accept-Encoding'}:{}),...(encoding==='identity'?{}:{'Content-Encoding':encoding})});
+     res.end(req.method==='HEAD'?undefined:bytes)
+    }catch{res.writeHead(404);res.end()}
     return
    }
    const response=await handler(new Request(u,{method:req.method}));

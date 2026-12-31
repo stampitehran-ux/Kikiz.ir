@@ -154,10 +154,12 @@ export async function getProjects(includeArchived = false): Promise<ProjectRecor
   return request('/rest/v1/projects?' + query, {}, includeArchived) as Promise<ProjectRecord[]>
 }
 export type PublicProjectSummary = Pick<ProjectRecord,'id'|'slug'|'name'|'category'|'intro'|'status'|'sort_order'|'hero_media_path'|'updated_at'>
-export async function getPublishedProjects(signal?:AbortSignal):Promise<PublicProjectSummary[]>{
+export async function getPublishedProjects(signal?:AbortSignal,homeOnly=false):Promise<PublicProjectSummary[]>{
   const filters=new URLSearchParams({select:'id,slug,name,category,intro,status,sort_order,hero_media_path,updated_at',status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
+  if(homeOnly)filters.set('limit','3')
   const rows=await request('/rest/v1/projects?'+filters.toString(),{signal,cache:'no-store'}) as PublicProjectSummary[]
-  return rows.filter(row=>row.status==='published'&&!!row.intro?.trim()).sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
+  const published=rows.filter(row=>row.status==='published'&&!!row.intro?.trim()).sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
+  return homeOnly?published.slice(0,3):published
 }
 export async function getProjectBySlug(slug:string,signal?:AbortSignal):Promise<ProjectRecord|null>{
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return null
@@ -286,11 +288,13 @@ export async function listProjectMedia(folder:string,offset=0,search='',signal?:
 export async function listTeamMembers(signal?:AbortSignal):Promise<import('./team').TeamMember[]>{
   return request('/rest/v1/team_members?select=*&order=locale.asc,sort_order.asc,name.asc,slug.asc',{signal},true)
 }
-export async function getPublishedTeam(locale:EditorialLocale,signal?:AbortSignal):Promise<import('./team').TeamMember[]>{
+export async function getPublishedTeam(locale:EditorialLocale,signal?:AbortSignal,homeOnly=false):Promise<import('./team').TeamMember[]>{
   const filters=new URLSearchParams({select:'id,slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status',locale:'eq.'+locale,status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
-  const rows=await request('/rest/v1/team_members?'+filters.toString(),{signal}) as import('./team').TeamMember[]
-  return rows.filter(t=>t.locale===locale&&t.status==='published'&&!!t.name?.trim()&&!!t.role_title?.trim())
+  if(homeOnly)filters.set('limit','6')
+  const rows=await request('/rest/v1/team_members?'+filters.toString(),{signal,cache:'no-store'}) as import('./team').TeamMember[]
+  const published=rows.filter(t=>t.locale===locale&&t.status==='published'&&!!t.name?.trim()&&!!t.role_title?.trim())
     .sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)||a.slug.localeCompare(b.slug))
+  return homeOnly?published.slice(0,6):published
 }
 export async function saveTeamMember(t:import('./team').TeamMember):Promise<import('./team').TeamMember>{
   const {id,slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status,updated_at}=t
@@ -355,17 +359,18 @@ export async function deleteProjectTranslation(t:import('./project-translations'
 
 // Public API only: use publishable key even for a signed-in manager. Restrict
 // each bounded request to explicitly fetched, valid published project IDs.
-export async function listPublicProjectTranslations(ids:string[],detail=false,signal?:AbortSignal):Promise<import('./project-translations').PublicTranslation[]>{
+export async function listPublicProjectTranslations(ids:string[],detail=false,signal?:AbortSignal,onlyLocale?:'en'|'ar'|'zh'):Promise<import('./project-translations').PublicTranslation[]>{
  const valid=[...new Set(ids.filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))];
  const result:import('./project-translations').PublicTranslation[]=[]
  const select='project_id,locale,name,category,intro,status,source_updated_at,seo_title,seo_description,media_copy'+(detail?',challenge,approach,services,outcomes,quote_text,quote_attribution,quote_role':'')
  for(let i=0;i<valid.length;i+=40){const batch=valid.slice(i,i+40),q=new URLSearchParams({select,project_id:'in.('+batch.join(',')+')',status:'eq.published',order:'project_id.asc,locale.asc',limit:String(batch.length*3)})
+  if(onlyLocale)q.set('locale','eq.'+onlyLocale)
   const controller=new AbortController(),abort=()=>controller.abort()
   if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true})
   const timer=setTimeout(abort,6000)
   let rows:unknown;try{rows=await request('/rest/v1/project_translations?'+q.toString(),{signal:controller.signal,cache:'no-store'})}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   if(!Array.isArray(rows)||rows.length>batch.length*3)throw new Error('پاسخ ترجمه‌ها نامعتبر است.')
-  result.push(...rows.filter(x=>x&&batch.includes(x.project_id)))
+  result.push(...rows.filter(x=>x&&batch.includes(x.project_id)&&(!onlyLocale||x.locale===onlyLocale)))
  }
  return result
 }

@@ -51,7 +51,7 @@ test('team management supports draft, validation, publish, reorder, unpublish an
  await page.getByLabel('توضیح جایگزین تصویر').fill('QA portrait');
  await page.getByRole('button',{name:'انتشار',exact:true}).click();await expect(page.getByRole('status')).toContainText('پرونده منتشر شد');
  expect(writes.at(-1).sort_order).toBe(4);
- await page.goto('/team');await expect(page.getByRole('heading',{name:'QA profile'})).toBeVisible();await expect(page.getByAltText('QA portrait')).toHaveAttribute('src',/^blob:/);
+ await page.goto('/team');await expect(page.getByRole('heading',{name:'QA profile'})).toBeVisible();await page.locator('.people-profile figure').scrollIntoViewIfNeeded();await expect(page.getByAltText('QA portrait')).toHaveAttribute('src',/^blob:/);
  await page.goto('/admin/team');await page.getByRole('button',{name:'لغو انتشار'}).click();await expect(page.getByRole('status')).toContainText('پیش‌نویس ذخیره شد');
  await page.goto('/team');await expect(page.getByRole('heading',{name:'QA profile'})).toHaveCount(0);
  await page.goto('/admin/team');await page.screenshot({path:testInfo.outputPath('team-admin.png')});

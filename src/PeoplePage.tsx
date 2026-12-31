@@ -1,11 +1,11 @@
 import {ThemeRail} from './lib/ThemeSwitch'
 import {homePath} from './lib/locales'
-import {useEffect,useState} from 'react'
+import {useEffect} from 'react'
 import {setSeo,robots,alternatesFor} from './lib/seo'
 import {ArrowUpLeft,ArrowUpRight,RefreshCw} from 'lucide-react'
-import {getPublishedTeam} from './lib/supabase'
+import {usePublishedTeam} from './lib/usePublishedTeam'
 import {editorialLocales,type EditorialLocale} from './lib/editorial'
-import {teamRoute,type TeamMember} from './lib/team'
+import {teamRoute} from './lib/team'
 import {ProjectMediaImage} from './lib/ProjectMedia'
 import {submissionConfig} from './lib/submissions'
 import './editorial/thinks-public.css'
@@ -17,16 +17,6 @@ const peopleCopy={
  zh:{team:'KIKIZ 团队',talent:'KIKIZ 人才网络',home:'首页',teamHeadline:'工作由人创造。',teamIntro:'认识 KIKIZ 背后的团队与专业能力。',loading:'正在加载成员…',empty:'此语言尚无已发布的团队成员。',error:'无法加载团队成员。',retry:'重试',talentHeadline:'人才是餐饮服务的核心。',talentIntro:'连接餐饮与酒店服务行业的专业人才，而非公开招聘广告平台。',disciplines:'专业领域',roles:['厨房与烹饪','服务与前厅','饮品与吧台','管理与运营','营销与创意','人力资源、财务与支持'],note:'加入联系网络不保证获得工作机会。在线申请表尚未开放。',contact:'联系 KIKIZ'}
 } as const
 function peopleRoute(kind:'team'|'talent',locale:EditorialLocale){return kind==='team'?teamRoute(locale):locale==='fa'?'/talent':'/talent/'+locale}
-export function usePublishedTeam(locale:EditorialLocale,enabled=true){
- const [rows,setRows]=useState<TeamMember[]>([]),[state,setState]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0)
- useEffect(()=>{
-  if(!enabled)return
-  const controller=new AbortController();setState('loading')
-  getPublishedTeam(locale,controller.signal).then(result=>{if(!controller.signal.aborted){setRows(result);setState('ready')}}).catch(()=>{if(!controller.signal.aborted){setRows([]);setState('error')}})
-  return ()=>controller.abort()
- },[locale,enabled,retry])
- return {rows,state,reload:()=>setRetry(n=>n+1)}
-}
 function TeamDirectory({locale}:{locale:EditorialLocale}){
  const {rows,state,reload}=usePublishedTeam(locale)
  const copy=peopleCopy[locale]
