@@ -13,6 +13,7 @@ test('homepage renders the redesigned editorial sections in RTL', async ({ page 
   await expect(headerMark).toBeVisible();
   expect(await headerMark.evaluate(node => node.tagName.toLowerCase())).toBe('svg');
   await expect(page.locator('.sketch-route')).toBeAttached();
+  await expect(page.locator('.hero-margin-note')).toContainText('از ایده تا روزهای واقعی اجرا');
   await expect(page.locator('#about')).toBeAttached();
   await expect(page.locator('.about-system-sketch')).toBeAttached();
   await expect(page.locator('#services')).toBeAttached();
