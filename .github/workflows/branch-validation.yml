@@ -17,6 +17,9 @@ jobs:
   build:
     name: Lockfile, TypeScript, production build and browser QA
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://dzjsohctkwqswbqcjdth.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_PBrAaBWXl_li9RXMS6qWXA_i49rCUvB
     steps:
       - name: Checkout
         uses: actions/checkout@v4
