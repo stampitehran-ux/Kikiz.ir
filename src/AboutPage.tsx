@@ -146,11 +146,9 @@ function CapabilitySketch({ kind }: { kind: string }) {
     useTransform(scrollYProgress, [0, 0.82], [0, 1]),
     { stiffness: 112, damping: 27, mass: 0.38 },
   )
-  const draw = reduceMotion ? 1 : progress
-  const revealProgress = useTransform(scrollYProgress, [0, 0.2], [0.35, 1])
-  const dotScaleProgress = useTransform(scrollYProgress, [0.08, 0.34], [0.55, 1])
-  const reveal = reduceMotion ? 1 : revealProgress
-  const dotScale = reduceMotion ? 1 : dotScaleProgress
+  const draw = progress
+  const reveal = useTransform(scrollYProgress, [0, 0.2], reduceMotion ? [1, 1] : [0.35, 1])
+  const dotScale = useTransform(scrollYProgress, [0.08, 0.34], reduceMotion ? [1, 1] : [0.55, 1])
   const pathStyle = { pathLength: draw }
 
   return (
