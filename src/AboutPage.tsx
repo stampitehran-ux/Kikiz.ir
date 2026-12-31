@@ -170,7 +170,7 @@ function CapabilitySketch({ kind }: { kind: string }) {
             <motion.path d="M28 103 C48 111 63 108 77 96 C92 84 106 65 132 51" style={pathStyle} />
             <motion.path d="M43 48 C34 38 29 30 31 19 M26 23 L31 17 L37 23" style={pathStyle} />
             <motion.circle cx="77" cy="73" r="5" style={{ scale: dotScale, opacity: reveal, transformOrigin: '77px 73px' }} />
-            <motion.circle cx="77" cy="73" r="10" style={{ scale: dotScale, opacity: reveal }} fill="none" stroke="#F4C928" strokeWidth="1.2" />
+            <motion.circle cx="77" cy="73" r="10" style={{ scale: dotScale, opacity: reveal, fill: 'none', stroke: '#F4C928', strokeWidth: 1.2 }} />
             <path d="M15 43 L20 39 M151 91 L159 95 M117 113 L123 118" className="cap-sketch-ticks" />
           </>}
           {kind === 'brand' && <>
