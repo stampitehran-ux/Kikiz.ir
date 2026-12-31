@@ -7,3 +7,8 @@
 6. Technical SEO, metadata, canonical URLs, sitemap, robots, structured data based on verified facts; Persian/EN/AR/ZH and Light/Dark/System completion.
 7. Performance, accessibility, mobile/desktop and security QA; owner acceptance, deployment only after explicit approval.
 Each milestone: inspect, implement, test, commit, verify CI, document blockers. Scope/order is proposed implementation sequencing, not evidence of completion.
+
+## Current delivery checkpoint (2026-12-31)
+- Phase 1 audit complete; public project-access regression fixed in a staged migration (not applied to hosted Supabase). Role tests added.
+- Phase 2 started: editorial schema and RLS/audit contract staged; next increment is central admin navigation + THINKS editor and public reader, followed by media and news/event workflows.
+- Production remains untouched. CI and live integration are distinct gates; green browser mocks are not proof of actual publish behaviour.

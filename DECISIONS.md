@@ -9,3 +9,4 @@
 - AI analytics explanations are hypotheses supported by metrics.
 - Persian RTL first; EN/AR/ZH and three theme modes required.
 - Existing Supabase admin role uses app_metadata, not user-editable metadata. Verify RLS and migration state before changes.
+- Editorial CMS uses one normalized lifecycle model with separate kind and THINKS pillar; locale variants have their own publication status. Use plain text body until a safe rich/interactive block model is implemented. No fake content. Public read policies must not call authenticated-only helpers for anonymous traffic. Test database roles with disposable fixtures rather than touching hosted records.
