@@ -131,5 +131,11 @@ test('only actual canonical server-approved HTML retains index eligibility after
   await expect(page.locator('meta[name=kikiz-index-policy]')).toHaveCount(0);await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
   await page.goto('http://127.0.0.1:'+server.address().port+'/en/about');await expect(page.locator('.theme-switch').first()).toBeVisible();
   await expect(page.locator('meta[name=kikiz-index-policy]')).toHaveAttribute('content','blocked');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');
- }finally{await new Promise(r=>server.close(r))}
+ }finally{
+  await new Promise(resolve=>{
+   server.close(resolve);
+   // Chromium can leave a speculative connection open after the last assertion.
+   server.closeAllConnections();
+  });
+ }
 });
