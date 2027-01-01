@@ -121,9 +121,19 @@ jobs:
         run: |
           set -euo pipefail
           psql -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap_test_db.sql
+          test "$PGHOST" = localhost
+          test "$PGDATABASE" = kikiz_test
+          prefix_seen=false
           for migration in supabase/migrations/*.sql; do
             psql -v ON_ERROR_STOP=1 -f "$migration"
+            if [[ "$migration" == supabase/migrations/20261231112709_editorial_media_covers.sql ]]; then
+              psql -v ON_ERROR_STOP=1 -v seed_prefix=true -f supabase/tests/upgrade_prefix.sql
+              prefix_seen=true
+            fi
           done
+          test "$prefix_seen" = true
+          psql -v ON_ERROR_STOP=1 -v seed_prefix=false -f supabase/tests/upgrade_prefix.sql
+          echo "PASS disposable upgrade from 20261231112709 with preserved synthetic data and anonymous denials"
           psql -v ON_ERROR_STOP=1 -f supabase/tests/editorial_rls.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/project_media_guards.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/private_project_media.sql
