@@ -8,6 +8,8 @@ import V8ProjectSequence from './V8ProjectSequence'
 import { isProjectReviewPreview } from './lib/project-public'
 import './styles.css'
 import {homeMetaFor,setSeo} from './lib/seo'
+import { defaultSocial, primarySocial, usePublicWebsite, type PublicWebsite } from './lib/public-website'
+import { WebsiteContactLinks } from './lib/WebsiteContactLinks'
 import {homeLocale,homePath,languageNames,siteLocales,localeDirection,coreLocaleRoute,corePath,projectLocaleRoute,isSiteLocale} from './lib/locales'
 import {HomeLocaleProvider,useHomeLocale} from './lib/HomeLocale'
 import type {HomeKey} from './lib/home-copy'
@@ -22,6 +24,7 @@ const ServicesPage=lazy(()=>import('./ServicesPage'))
 const AdminProjectsPage=lazy(()=>import('./AdminProjectsPage'))
 const AdminMediaLibrary=lazy(()=>import('./admin/MediaLibrary'))
 const AdminProjectTranslationsPage=lazy(()=>import('./admin/AdminProjectTranslationsPage'))
+const AdminWebsiteSettingsPage=lazy(()=>import('./admin/AdminWebsiteSettingsPage'))
 const AdminTeamPage=lazy(()=>import('./admin/AdminTeamPage'))
 const AdminThinksPage=lazy(()=>import('./admin/AdminThinksPage'))
 const AdminEditorialPage=lazy(()=>import('./admin/AdminThinksPage').then(m=>({default:m.AdminEditorialPage})))
@@ -48,11 +51,17 @@ export default function App() {
   const routeLocale=currentPath.split('/')[2],fallbackLocale=isSiteLocale(routeLocale)?routeLocale:'fa'
   const publicLoading=<RouteLoading locale={fallbackLocale}/>
   const adminEditorialKind = ({'/admin/articles':'article','/admin/news':'news','/admin/events':'event'} as const)[currentPath as '/admin/articles'|'/admin/news'|'/admin/events']
-  useEffect(()=>{if(locale)setSeo(homeMetaFor(locale))},[currentPath,locale])
+  const website=usePublicWebsite(locale??core?.locale??null)
+  useEffect(()=>{
+    if(!locale)return
+    const meta=homeMetaFor(locale)
+    setSeo({...meta,title:website.settings?.seo_title.trim()||meta.title,
+      description:website.settings?.seo_description.trim()||meta.description})
+  },[currentPath,locale,website.settings])
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
-  if(core)return <HomeLocaleProvider locale={core.locale}><Suspense fallback={<RouteLoading locale={core.locale}/>}>{core.page==='about'?<AboutPage/>:<ServicesPage/>}</Suspense></HomeLocaleProvider>
+  if(core)return <HomeLocaleProvider locale={core.locale}><Suspense fallback={<RouteLoading locale={core.locale}/>}>{core.page==='about'?<AboutPage website={website}/>:<ServicesPage website={website}/>}</Suspense></HomeLocaleProvider>
   if(projectRoute)return <HomeLocaleProvider locale={projectRoute.locale}><Suspense fallback={<RouteLoading locale={projectRoute.locale}/>}>{projectRoute.slug?<ProjectDetailPage slug={projectRoute.slug}/>:<ProjectsPage/>}</Suspense></HomeLocaleProvider>
   if(currentPath==='/admin/recover') return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال آماده‌سازی بازیابی…</p></main>}><AdminRecoveryPage/></Suspense>
   if(/^\/privacy(?:\/(?:fa|ar|en|zh))?$/.test(currentPath))return <Suspense fallback={publicLoading}><PrivacyPage locale={fallbackLocale}/></Suspense>
@@ -60,6 +69,7 @@ export default function App() {
   if(currentPath==='/admin/inquiries'||currentPath==='/admin/recruitment')return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال بارگیری مدیریت…</p></main>}><AdminSubmissionPage kind={currentPath==='/admin/inquiries'?'collaboration':'recruitment'}/></Suspense>
   if(currentPath==='/admin/analytics') return <Suspense fallback={adminLoading}><AdminAnalyticsPage/></Suspense>
   if(currentPath==='/admin/project-translations') return <Suspense fallback={adminLoading}><AdminProjectTranslationsPage/></Suspense>
+  if(currentPath==='/admin/settings') return <Suspense fallback={adminLoading}><AdminWebsiteSettingsPage/></Suspense>
   if(currentPath==='/admin/team') return <Suspense fallback={adminLoading}><AdminTeamPage/></Suspense>
   if(currentPath==='/team'||currentPath.startsWith('/team/')) return <Suspense fallback={publicLoading}><PeoplePage kind="team"/></Suspense>
   if(currentPath==='/talent'||currentPath.startsWith('/talent/')) return <Suspense fallback={publicLoading}><PeoplePage kind="talent"/></Suspense>
@@ -84,7 +94,7 @@ export default function App() {
       <Thinks />
       <Talent />
       <Team />
-      <Contact />
+      <Contact website={website}/>
     </main></HomeLocaleProvider>
   )
 }
@@ -505,8 +515,9 @@ function Team() {
   )
 }
 
-function Contact() {
+function Contact({website}:{website:PublicWebsite}) {
   const {locale,dir,t,localized}=useHomeLocale()
+  const social=primarySocial(website)
   return (
     <section id="contact" className="contact-section contact-section-human">
       <div className="contact-topline"><span>08 / THE NEXT GOOD THING</span><span>A GOOD CONVERSATION IS A GOOD START.</span></div>
@@ -514,7 +525,8 @@ function Contact() {
         <div className="contact-conversation-main">
           <p dir={dir}>{t('contactPre')}</p>
           <h2 dir={dir}>{t('contactHead1')}<br /><em>{t('contactHead2')}</em></h2>
-          <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer" className="contact-cta">{t('instagram')} <ArrowUpLeft size={18} /></a>
+          <a href={social?.destination??defaultSocial} target="_blank" rel="noreferrer" className="contact-cta">{social?.label??t('instagram')} <ArrowUpLeft size={18} /></a>
+          <WebsiteContactLinks contacts={website.contacts} owner="brand" exclude={social?.contact_key}/>
           <a href={localized('/collaborate')} className="team-directory-link">{t('collaborate')} <ArrowUpLeft size={16}/></a>
         </div>
         <div role="note" className="contact-hand-note">
@@ -524,8 +536,8 @@ function Contact() {
         </div>
       </div>
       <footer className="site-footer" dir={dir}>
-        <a className="footer-brand" href="#home"><BrandSymbol /> KIKIZ</a>
-        <span>{t('footer')}</span>
+        <a className="footer-brand" href="#home"><BrandSymbol /> {website.settings?.brand_name??'KIKIZ'}</a>
+        <span>{website.settings?.brand_copy.trim()||t('footer')}</span>
         <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
         <a href="#home" className="back-top">{t('backTop')} <ArrowUpLeft size={14} /></a>
       </footer>

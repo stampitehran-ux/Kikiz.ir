@@ -12,6 +12,7 @@ const adminRoutes = new Set([
   'src/admin/AdminRecoveryPage.tsx',
   'src/admin/AdminSubmissionPage.tsx',
   'src/admin/AdminTeamPage.tsx',
+  'src/admin/AdminWebsiteSettingsPage.tsx',
   'src/admin/AdminThinksPage.tsx',
   'src/admin/MediaLibrary.tsx',
 ]);

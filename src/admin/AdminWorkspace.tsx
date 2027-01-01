@@ -91,7 +91,7 @@ export function AdminLogin({ onLogin,notice='' }: { onLogin: (user: AuthUser) =>
   </main>
 }
 
-type Module = 'projects' | 'project-translations' | 'media' | 'team' | 'inquiries' | 'recruitment' | 'analytics' | EditorialKind
+type Module = 'projects' | 'project-translations' | 'media' | 'team' | 'inquiries' | 'recruitment' | 'analytics' | 'settings' | EditorialKind
 export function AdminWorkspace({ section, user, onLogout, children, count, onSettings }: {
   section: Module; user: AuthUser; onLogout: () => void; children: ReactNode; count?: number; onSettings?: () => void
 }) {
@@ -106,6 +106,7 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
     { id: 'inquiries' as const, label: 'درخواست همکاری', route: '/admin/inquiries', Icon: Inbox },
     { id: 'recruitment' as const, label: 'درخواست استخدام', route: '/admin/recruitment', Icon: Briefcase },
     { id: 'analytics' as const, label: 'آمار و تحلیل', route: '/admin/analytics', Icon: BarChart3 },
+    { id: 'settings' as const, label: 'تنظیمات وب‌سایت', route: '/admin/settings', Icon: Settings2 },
     { id: 'media' as const, label: 'کتابخانه رسانه', route: '/admin/media', Icon: ImagePlus },
   ]
   const current = modules.find(module => module.id === section)!
@@ -128,7 +129,7 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
       <header className="admin-topbar"><div><span className="admin-breadcrumb">محتوا /</span> {current.label}</div>
         <div className="admin-topbar-right">
           <span className="admin-mode"><i /> فضای مدیریت</span>
-          <a href={(section === 'projects' || section === 'project-translations') ? '/projects' : (section === 'media' || section === 'analytics') ? '/' : section === 'team' ? '/team' : section === 'inquiries' ? '/collaborate' : section === 'recruitment' ? '/apply' : editorialModules[section].route}>مشاهده سایت <ArrowRight size={14} /></a>
+          <a href={(section === 'projects' || section === 'project-translations') ? '/projects' : (section === 'media' || section === 'analytics' || section === 'settings') ? '/' : section === 'team' ? '/team' : section === 'inquiries' ? '/collaborate' : section === 'recruitment' ? '/apply' : editorialModules[section].route}>مشاهده سایت <ArrowRight size={14} /></a>
           <button type="button" className="admin-signout" onClick={onLogout}><LogOut size={14} /> خروج</button>
         </div>
       </header><ThemeRail locale="fa"/>

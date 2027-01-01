@@ -19,7 +19,7 @@ async function browserReader(fetcher) {
   // Execute the actual TypeScript transport with synthetic Vite configuration.
   // No global fetch or environment change, and no external request.
   const modules = {};
-  for (const name of ['project-media', 'supabase', 'project-translations']) {
+  for (const name of ['project-media', 'website-settings', 'supabase', 'project-translations']) {
     const source = (await readFile(new URL('src/lib/' + name + '.ts', root), 'utf8'))
       .replaceAll('import.meta.env', 'fixtureEnv');
     const { outputText } = ts.transpileModule(source, {
@@ -28,8 +28,8 @@ async function browserReader(fetcher) {
     const exports = {};
     compileFunction(outputText, ['exports', 'require', 'fixtureEnv', 'fetch'])(
       exports, path => {
-        assert.equal(path, './project-media');
-        return modules['project-media'];
+        assert.ok(['./project-media', './website-settings'].includes(path));
+        return modules[path.slice(2)];
       }, { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key }, fetcher);
     modules[name] = exports;
   }

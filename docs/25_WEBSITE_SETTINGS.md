@@ -1,0 +1,29 @@
+# Website settings foundation (package 25)
+
+## Acceptance and definition of done
+
+- Keep one brand settings record per locale and state. Reuse the four current locales and existing manager role. Store separately editable contact entries for the brand and both founder identifiers, Ardalan and Erfan. Use only owner-verified business contact details when actual entries are populated.
+- Keep drafts private. Only published data and explicit public fields may be read anonymously. Ordinary users cannot edit either state. Audit manager writes without capturing message or contact values. Establish these guarantees in disposable PostgreSQL.
+- Validate four locales, text limits and social, email and phone destinations. Draft edits must leave the last published row intact. The manager UI must save drafts, publish an explicit revision and withdraw a published record with conflict handling.
+- Complete management UI and localized public integration with current approved fallback copy. Verify manager and nonmanager CRUD paths and protected draft preview, including noindex, no-store, expired session denial and absence from public cache or sitemap. Test both founder entries through the actual UI. Verify the integrated branch CI before awarding package credit.
+
+## Access and publication
+
+The staged migration `20270101140000_website_settings.sql` has no seed data. Keys are locale and state for settings, plus owner and contact key for contacts. Authenticated managers use the existing trusted app metadata role. The database checks that role independently of the UI. Public readers request named fields and filter by locale and published state. RLS hides drafts. Anonymous clients cannot read timestamps or audit records. Ordinary authenticated users can read published rows including their revision timestamps, but cannot read drafts or audit rows or make changes. Audit records carry actor, operation, time and row identity. Contact keys must be nonpersonal identifiers.
+
+The editor at `/admin/settings` saves drafts separately. Neither direct inserts nor direct updates can write published content through the manager role. The old unmerged approach could publish browser-held text after another manager changed or removed it. The revised publish RPC accepts only identity and expected source and target timestamps. Its public invoker delegates to a private, fixed-search-path function that requires a manager and authenticated subject. No other module gains privileges.
+
+Publication updates and locks the matching source revision, then copies its stored values. A missing expected destination permits only a new insert. A specified destination must still match. A conflict raises PT409 and rolls back the entire operation. Success returns the refreshed draft revision and publication. Consuming the draft revision prevents an old initial publish request from recreating a publication after withdrawal. The audit records the revision update as well as the publication. Publishing does not delete the draft. Withdrawal and draft deletion use separate manager DELETE requests filtered by full key, state and expected revision. A zero-row result signals conflict. A fresh, explicit publication after withdrawal remains possible.
+
+## Public site and preview
+
+Home, About and Services retain the approved fallback copy and social link when settings are absent or unavailable. About displays the founders' published entries independently. Links accept validated email, telephone or HTTPS destinations. Destination ownership still needs human verification. The localized homepage title and description have a bounded optional Node lookup and a client reader. Existing canonical, alternate, structured data and index policy remain in place.
+
+Private preview requires revalidation at the Auth server and fresh manager draft reads with no-store. It renders inert text inside the workspace and closes on reload, language change or mutation. It has no public preview switch. The Node adapter returns no-store and noindex for the admin route. The workflow uses a synthetic API origin and publishable fixture for browser builds to avoid requests to the development service.
+
+## Focused review evidence and remaining gates
+
+- Checked the private input against review base `775c8ea855e5462b773be91b069b8cb465ae6132`. Applied the revised staged migration to an isolated copy of the PostgreSQL 17.12 fixture with the 19 earlier migrations intact. The original fixture was retained. SQL role, audit, publication, direct-write denial, spoofing, stale source and target, withdrawal and deletion assertions passed. Two psql sessions competing for one draft yielded one success and one conflict.
+- Local PostgREST 18.0 with disposable signed identities exercised the TypeScript transport over loopback HTTP for Arabic brand settings and both founder contacts. It tested save, edit, stale conflict, publish, replace, withdraw, stale delete, draft removal, replay, anonymous projections, audit denial and forged user metadata. The harness mapped the gateway prefix locally. No hosted Auth or gateway participated.
+- TypeScript and Vite build passed. The import check found zero issues in 63 modules. Six targeted Node tests passed including translation contracts. Eight desktop and emulated mobile Chromium cases passed with intercepted Auth and REST responses. These browser fixtures do not demonstrate a hosted session. The CI workflow includes the role, race, Node and browser tests. The local PostgREST rehearsal is separate.
+- Review scope was the settings boundary and concurrency. The requested runtime was Astra High Standard. Independent metering was unavailable. Keep package 25 open at 17/27 pending integrated evidence, approved content and final acceptance. Hosted migration, gateway and cache behavior, real manager session lifecycle, real device and assistive technology verification remain separate release checks.

@@ -21,9 +21,9 @@ export function detailPath(r){return paths[r.kind]+'/'+r.locale+'/'+r.slug}
 export function createPublicSeoSource({url,key,fetcher=fetch}){
  const base=new URL(url);
  if(base.protocol!=='https:'||base.username||base.password||base.search||base.hash||base.pathname!=='/'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))throw Error('public SEO source requires HTTPS and publishable key');
- async function list(table,select,filters,limit=1000){
+ async function list(table,select,filters,limit=1000,timeout=6000){
   const q=new URLSearchParams({select,status:'eq.published',order:'id.asc',limit:String(limit),...filters});
-  const result=await fetcher(base.origin+'/rest/v1/'+table+'?'+q,{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(6000)});
+  const result=await fetcher(base.origin+'/rest/v1/'+table+'?'+q,{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(timeout)});
   if(!result.ok)throw Error('public content unavailable');
   const data=await result.json();if(!Array.isArray(data)||data.length>limit)throw Error('invalid content response');return data;
  }
@@ -40,6 +40,10 @@ export function createPublicSeoSource({url,key,fetcher=fetch}){
  const editorialBody={body:'match.[^[:space:]]'};
  const t='id,slug,locale,name,role_title,bio,status,sort_order';
  return {
+  websiteMeta:async locale=>{
+   const [row]=await list('website_settings','locale,status,seo_title,seo_description',{locale:'eq.'+locale},1,1500);
+   return row?.locale===locale&&row.status==='published'?row:null;
+  },
   projects:()=>all('projects',p,{},publicProject),
   projectsIndex:async()=>(await list('projects',p,{order:'sort_order.asc,name.asc,slug.asc'},1000)).filter(publicProject),
   project:async(slug)=>(await list('projects',pd,{slug:'eq.'+slug},1)).find(r=>publicProject(r)&&r.slug===slug)??null,

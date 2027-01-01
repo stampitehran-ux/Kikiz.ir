@@ -40,8 +40,8 @@ The last verified development count was **zero published projects**. The column 
 | 21 | Dependency inventory and self-hosting | Open | Demonstrate disposable deployment and outage handling. |
 | 22 | Advanced security | Partial | Public CMS column remediation staged. Hosted verification, OWASP review, session/MFA and sensitive-action checks remain. |
 | 23 | Backup and recovery | Complete on green CI | [Synthetic PostgreSQL and media restore](docs/RECOVERY_DRILL.md), integrity, role and rollback checks passed locally. Hosted procedures, targets, keys and rehearsal remain owner-gated. |
-| 24 | Architecture and API documentation | Open | Map contracts, dependencies and tested debt fixes. |
-| 25 | CMS settings and authorized preview | Open | Verify missing settings, translations, access and CRUD. |
+| 24 | Architecture and API documentation | Complete | CI 232 verified contracts and disposable upgrade. Hosted release verification remains separate. |
+| 25 | CMS settings and authorized preview | Open | [Settings, publication and private preview](docs/25_WEBSITE_SETTINGS.md) tested locally. Integrated acceptance pending. |
 | 26 | Design refinement | Open | Document specific gaps and visual, contrast and motion regressions. |
 | 27 | Expanded QA | Open | Complete browser, device, connectivity, accessibility and journey evidence. |
 | 28 | Monitoring and maintenance | Open | Exercise redaction, health checks and failure handling locally. |

@@ -119,3 +119,7 @@ Use the single branch validation run on this commit to verify the disposable SQL
 See [the dependency register and acceptance criteria](docs/PORTABILITY.md). The candidate CI step runs `server/tests/portability.test.mjs` alongside the existing crawl and budget checks. A disposable Node process serves the built assets without npm runtime dependencies. A separate loopback fixture holds and interrupts a published-only response. The adapter must return a noindex 503, discard the partial body, and distinguish a clean retry returning no record as a 404. Full self-host acceptance remains open.
 
 Local verification on Node 24.24.0 passed all eight targeted candidate tests with the synthetic API configuration, including the existing 59-path crawl. The interrupted fixture was held for 350 ms before disconnecting. No container runtime was available for a disposable full backend stack.
+
+## Package 25 · website settings acceptance
+
+The [website settings contract](docs/25_WEBSITE_SETTINGS.md) records role boundaries, publication semantics and local results. In disposable CI run `supabase/tests/site_settings.sql` with ON_ERROR_STOP and then `bash supabase/tests/site_settings_concurrency.sh`. Require one winner and one conflict. Run the website validators, public contract and SEO metadata suites, plus both settings Playwright specs. Keep hosted verification separate from fixtures.

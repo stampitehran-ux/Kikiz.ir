@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_KIKIZ_REVIEW_PREVIEW: "true"
-      VITE_SUPABASE_URL: https://dzjsohctkwqswbqcjdth.supabase.co
-      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_PBrAaBWXl_li9RXMS6qWXA_i49rCUvB
+      VITE_SUPABASE_URL: https://qa.kikiz.invalid
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_synthetic
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,7 +36,7 @@ jobs:
           node scripts/check-architecture.mjs
           node --test scripts/check-architecture.test.mjs
       - name: Verify browser and SEO public read contracts
-        run: node --test server/tests/public-data-contract.test.mjs
+        run: node --experimental-strip-types --test server/tests/public-data-contract.test.mjs scripts/website-settings.test.mjs server/tests/website-meta.test.mjs
       - name: Verify submission handler validation and fail-closed behavior
         run: node --experimental-strip-types --test supabase/tests/submission-handler.test.mjs supabase/tests/traffic-handler.test.mjs server/tests/seo-handler.test.mjs tests/insights-rules.test.mjs
       - name: Set up Deno for Edge Runtime validation
@@ -148,6 +148,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/search_console_import.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/project_translations.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/project_translation_editor.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/site_settings.sql
+          bash supabase/tests/site_settings_concurrency.sh
       - name: Verify concurrent submission rate reservations in disposable PostgreSQL
         run: |
           set -euo pipefail

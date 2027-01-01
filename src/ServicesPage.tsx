@@ -1,4 +1,6 @@
 import {coreMetaFor,setSeo} from './lib/seo'
+import { defaultSocial, primarySocial, type PublicWebsite } from './lib/public-website'
+import { WebsiteContactLinks } from './lib/WebsiteContactLinks'
 import {CoreHeader,useCoreLocale} from './lib/CoreLocale'
 import './core-locales.css'
 import { useEffect, useRef, useState } from 'react'
@@ -281,23 +283,25 @@ function WorkingMethod() {
   )
 }
 
-function ServicesContact() {
+function ServicesContact({website}:{website:PublicWebsite}) {
   const {locale,dir,home,tr}=useCoreLocale()
+  const social=primarySocial(website)
   return <section className="services-contact">
     <div className="services-contact-meta"><span>05 / THE NEXT STEP</span><span>START WITH A CONVERSATION.</span></div>
     <p dir={dir}>{tr("هنوز مطمئن نیستید از کجا باید شروع کرد؟")}</p>
     <h2 dir="ltr">LET'S FIND<br /><em>THE START.</em></h2>
-    <div className="services-contact-bottom"><a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer">{tr("درباره مسئله‌تان گفتگو کنیم")} <MoveUpRight size={17} /></a><span dir={dir}>{tr("اول مسئله را می‌فهمیم؛ بعد درباره‌ی مسیر همکاری تصمیم می‌گیریم.")}</span></div>
+    <div className="services-contact-bottom"><a href={social?.destination??defaultSocial} target="_blank" rel="noreferrer">{social?.label??tr("درباره مسئله‌تان گفتگو کنیم")} <MoveUpRight size={17} /></a><span dir={dir}>{tr("اول مسئله را می‌فهمیم؛ بعد درباره‌ی مسیر همکاری تصمیم می‌گیریم.")}</span></div>
+    <WebsiteContactLinks contacts={website.contacts} owner="brand" exclude={social?.contact_key}/>
     <footer className="services-footer" dir={dir}>
-      <a className="footer-brand" href={home}><BrandSymbol /> KIKIZ</a><span>{tr("طراحی، ساخت و رشد برندهای غذایی")}</span>
+      <a className="footer-brand" href={home}><BrandSymbol /> {website.settings?.brand_name??'KIKIZ'}</a><span>{website.settings?.brand_copy.trim()||tr("طراحی، ساخت و رشد برندهای غذایی")}</span>
       <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
       <a href="#top" className="services-back-top">{tr("بازگشت به بالا")} <ArrowUpLeft size={14} /></a>
     </footer>
   </section>
 }
 
-export default function ServicesPage() {
+export default function ServicesPage({website}:{website:PublicWebsite}) {
   const {locale,dir,home,tr}=useCoreLocale()
   useEffect(()=>setSeo(coreMetaFor('services',locale)),[locale])
-  return <main id="top" className="services-page core-localized" data-locale={locale} lang={locale} dir={dir}><ServicesHeader /><ServicesHero /><ConnectedThinking /><ServiceIndex /><BusinessStages /><WorkingMethod /><ServicesContact /></main>
+  return <main id="top" className="services-page core-localized" data-locale={locale} lang={locale} dir={dir}><ServicesHeader /><ServicesHero /><ConnectedThinking /><ServiceIndex /><BusinessStages /><WorkingMethod /><ServicesContact website={website}/></main>
 }

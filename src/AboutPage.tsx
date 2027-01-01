@@ -1,4 +1,6 @@
 import {coreMetaFor,setSeo} from './lib/seo'
+import { defaultSocial, primarySocial, type PublicWebsite } from './lib/public-website'
+import { WebsiteContactLinks } from './lib/WebsiteContactLinks'
 import {CoreHeader,useCoreLocale} from './lib/CoreLocale'
 import './core-locales.css'
 import { useEffect, useRef, useState } from 'react'
@@ -273,7 +275,7 @@ function Process() {
   </section>
 }
 
-function Founders() {
+function Founders({website}:{website:PublicWebsite}) {
   const {locale,dir,home,tr}=useCoreLocale()
   return <section className="about-founders about-pad">
     <SectionMarker number="04" en="THE PEOPLE BEHIND KIKIZ" fa={tr("آدم‌های پشت کیکیز")} />
@@ -285,30 +287,34 @@ function Founders() {
       <div><span>01</span><strong>Ardalan Azimian</strong><small>{tr("FOUNDER")}</small><i>↗</i></div>
       <div><span>02</span><strong>Erfan Momenzadeh</strong><small>{tr("CO-FOUNDER")}</small><i>↗</i></div>
     </div>
+    {website.contacts.some(row=>row.owner_key==='ardalan')&&<section aria-label="Ardalan Azimian"><p>Ardalan Azimian</p><WebsiteContactLinks contacts={website.contacts} owner="ardalan"/></section>}
+    {website.contacts.some(row=>row.owner_key==='erfan')&&<section aria-label="Erfan Momenzadeh"><p>Erfan Momenzadeh</p><WebsiteContactLinks contacts={website.contacts} owner="erfan"/></section>}
     <p className="about-founder-note" dir={dir}>{tr("معرفی حرفه‌ای و سوابق هر یک از اعضا پس از بازبینی و تأیید متن نهایی تکمیل می‌شود.")}</p>
   </section>
 }
 
-function AboutContact() {
+function AboutContact({website}:{website:PublicWebsite}) {
   const {locale,dir,home,tr}=useCoreLocale()
+  const social=primarySocial(website)
   return <section className="about-contact">
     <div className="about-contact-meta"><span>05 / WHAT'S NEXT</span><span>GOOD WORK STARTS WITH A GOOD CONVERSATION.</span></div>
     <p dir={dir}>{tr("هر کسب‌وکار از یک سؤال درست شروع می‌شود.")}</p>
     <h2 dir={dir}>{tr("از یک گفت‌وگوی خوب")}<br /><em>{tr("شروع کنیم.")}</em></h2>
     <div className="about-contact-bottom">
-      <a href="https://www.instagram.com/kikiz.fam/" target="_blank" rel="noreferrer">{tr("شروع گفتگو با کیکیز")} <MoveUpRight size={17} /></a>
+      <a href={social?.destination??defaultSocial} target="_blank" rel="noreferrer">{social?.label??tr("شروع گفتگو با کیکیز")} <MoveUpRight size={17} /></a>
       <span dir={dir}>{tr("نه وعده‌ی بزرگ؛ یک گفت‌وگوی دقیق درباره‌ی مسئله‌ی واقعی.")}</span>
     </div>
+    <WebsiteContactLinks contacts={website.contacts} owner="brand" exclude={social?.contact_key}/>
     <footer className="about-footer" dir={dir}>
-      <a className="footer-brand" href={home}><BrandSymbol /> KIKIZ</a><span>{tr("طراحی، ساخت و رشد برندهای غذایی")}</span>
+      <a className="footer-brand" href={home}><BrandSymbol /> {website.settings?.brand_name??'KIKIZ'}</a><span>{website.settings?.brand_copy.trim()||tr("طراحی، ساخت و رشد برندهای غذایی")}</span>
       <span dir="ltr">© KIKIZ — ARDALAN AZIMIAN / ERFAN MOMENZADEH</span>
       <a className="about-back-top" href="#top">{tr("بازگشت به بالا")} <ArrowUpLeft size={14} /></a>
     </footer>
   </section>
 }
 
-export default function AboutPage() {
+export default function AboutPage({website}:{website:PublicWebsite}) {
   const {locale,dir,home,tr}=useCoreLocale()
   useEffect(()=>setSeo(coreMetaFor('about',locale)),[locale])
-  return <main id="top" className="about-page core-localized" data-locale={locale} lang={locale} dir={dir}><AboutHeader /><AboutHero /><Thinking /><CapabilityMap /><Process /><Founders /><AboutContact /></main>
+  return <main id="top" className="about-page core-localized" data-locale={locale} lang={locale} dir={dir}><AboutHeader /><AboutHero /><Thinking /><CapabilityMap /><Process /><Founders website={website}/><AboutContact website={website}/></main>
 }

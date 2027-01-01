@@ -1,3 +1,4 @@
+import { publicContactFields, publicSettingsFields, readWebsiteContact, readWebsiteSettings, type SettingsLocale, type WebsiteContact, type WebsiteSettings } from './website-settings'
 import { validateImageFile,validateProjectMedia } from './project-media'
 import type { EditorialEntry, EditorialKind, EditorialLocale, EditorialSummary, EditorialTranslation } from './editorial'
 
@@ -112,6 +113,9 @@ async function revokeLocalToken(token:string):Promise<boolean>{
   try{const {url,key}=config();const response=await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token}});return response.ok}
   catch{return false}
 }
+class SupabaseRequestError extends Error {
+  constructor(message:string, readonly status:number) { super(message) }
+}
 async function request(path: string, init: RequestInit = {}, requireAuth = false) {
   const { url, key } = config()
   const token = requireAuth ? await currentAccessToken() : null
@@ -129,7 +133,7 @@ async function request(path: string, init: RequestInit = {}, requireAuth = false
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
     if(requireAuth&&response.status===401&&readSession()?.access_token===token)storeSession(null)
-    throw new Error(data.message || data.msg || data.error || 'درخواست به سرور ناموفق بود.')
+    throw new SupabaseRequestError(data.message || data.msg || data.error || 'درخواست به سرور ناموفق بود.',response.status)
   }
   return data
 }
@@ -405,4 +409,96 @@ export async function importAdminSearch(rows:import('./search-console').SearchDa
  const result=await request('/rest/v1/rpc/kikiz_import_search',{method:'POST',body:JSON.stringify({p_rows:rows}),signal,cache:'no-store'},true)
  if(!result||result.source!=='manager_import'||result.imported!==rows.length)throw Error('ذخیره آمار جست‌وجو تأیید نشد.')
  return result.imported
+}
+
+export type WebsiteEntry = WebsiteSettings | WebsiteContact
+export type VersionedWebsiteEntry<T extends WebsiteEntry = WebsiteEntry> = T & {updated_at:string}
+export const settingsConflict = 'نسخه در سرور تغییر کرده است. متن خود را نگه دارید و پیش از تلاش دوباره بازخوانی کنید.'
+
+function websiteTable(entry:WebsiteEntry) {
+  return 'owner_key' in entry ? 'website_contacts' : 'website_settings'
+}
+function websiteProjection(table:'website_contacts'|'website_settings') {
+  return (table==='website_contacts' ? publicContactFields : publicSettingsFields) + ',updated_at'
+}
+function parseWebsiteVersion(row:unknown, table:'website_contacts'|'website_settings'):VersionedWebsiteEntry {
+  if (!row || typeof row!=='object' || !('status' in row) || !('updated_at' in row) ||
+      (row.status!=='draft' && row.status!=='published') || typeof row.updated_at!=='string' ||
+      !Number.isFinite(Date.parse(row.updated_at))) throw new Error('پاسخ تنظیمات معتبر نیست.')
+  const entry=table==='website_contacts' ? readWebsiteContact(row,row.status) : readWebsiteSettings(row,row.status)
+  if (!entry) throw new Error('پاسخ تنظیمات معتبر نیست.')
+  return {...entry,updated_at:row.updated_at}
+}
+function websiteIdentity(entry:WebsiteEntry) {
+  const keys={locale:'eq.'+entry.locale,status:'eq.'+entry.status}
+  return 'owner_key' in entry ? {...keys,owner_key:'eq.'+entry.owner_key,contact_key:'eq.'+entry.contact_key} : keys
+}
+export async function listWebsiteVersions(locale:SettingsLocale,signal?:AbortSignal,only?:WebsiteEntry['status']) {
+  const tables=['website_settings','website_contacts'] as const
+  const groups=await Promise.all(tables.map(async table=>{
+    const q=new URLSearchParams({locale:'eq.'+locale,select:websiteProjection(table)})
+    if(only)q.set('status','eq.'+only)
+    const rows:unknown=await request('/rest/v1/'+table+'?'+q,{signal,cache:'no-store'},true)
+    if (!Array.isArray(rows)) throw new Error('پاسخ تنظیمات معتبر نیست.')
+    return rows.map(row=>parseWebsiteVersion(row,table))
+  }))
+  return groups.flat()
+}
+
+async function writeWebsiteVersion(entry:WebsiteEntry, revision:string|null, remove=false) {
+  const table=websiteTable(entry)
+  const q=new URLSearchParams({select:websiteProjection(table)})
+  if (revision) {
+    for (const [key,value] of Object.entries(websiteIdentity(entry))) if(value) q.set(key,value)
+    q.set('updated_at','eq.'+revision)
+  }
+  const validated='owner_key' in entry ? readWebsiteContact(entry,entry.status) : readWebsiteSettings(entry,entry.status)
+  if (!validated) throw new Error('عنوان، متن یا نشانی تماس معتبر نیست.')
+  // Identity and publication state belong to the row key and cannot be PATCHed.
+  const changes='owner_key' in validated
+    ? {label:validated.label,channel:validated.channel,destination:validated.destination}
+    : {brand_name:validated.brand_name,brand_copy:validated.brand_copy,seo_title:validated.seo_title,seo_description:validated.seo_description}
+  try {
+    const rows:unknown=await request('/rest/v1/'+table+'?'+q,{
+      method: remove ? 'DELETE' : revision ? 'PATCH' : 'POST',
+      headers:{Prefer:'return=representation'},cache:'no-store',
+      ...(remove ? {} : {body:JSON.stringify(revision ? changes : validated)})
+    },true)
+    if (!Array.isArray(rows)) throw new Error('پاسخ ذخیره‌سازی معتبر نیست.')
+    if (rows.length===0) throw new Error(settingsConflict)
+    if (rows.length!==1) throw new Error('پاسخ ذخیره‌سازی معتبر نیست.')
+    return parseWebsiteVersion(rows[0],table)
+  } catch(error) {
+    if(error instanceof SupabaseRequestError && error.status===409) throw new Error(settingsConflict)
+    throw error
+  }
+}
+export function saveWebsiteDraft(entry:WebsiteEntry,revision:string|null) {
+  return writeWebsiteVersion({...entry,status:'draft'},revision)
+}
+export async function publishWebsiteVersion(draft:VersionedWebsiteEntry,publication:VersionedWebsiteEntry|null) {
+  if (draft.status!=='draft') throw new Error('ابتدا پیش‌نویس را ذخیره کنید.')
+  try {
+    const result=await request('/rest/v1/rpc/publish_website_version',{
+      method:'POST',cache:'no-store',
+      body:JSON.stringify({
+        p_locale:draft.locale,
+        p_owner_key:'owner_key' in draft ? draft.owner_key : null,
+        p_contact_key:'contact_key' in draft ? draft.contact_key : null,
+        p_draft_revision:draft.updated_at,p_published_revision:publication?.updated_at??null
+      })
+    },true)
+    const table=websiteTable(draft)
+    const published=parseWebsiteVersion(result?.publication,table)
+    if(published.status!=='published'||published.locale!==draft.locale||
+      ('owner_key' in draft && (!('owner_key' in published)||published.owner_key!==draft.owner_key||
+        published.contact_key!==draft.contact_key))) throw new Error('پاسخ انتشار معتبر نیست.')
+    return {published,draft:parseWebsiteVersion({...draft,updated_at:result.draft_revision},table)}
+  } catch(error) {
+    if(error instanceof SupabaseRequestError && error.status===409) throw new Error(settingsConflict)
+    throw error
+  }
+}
+export function removeWebsiteVersion(row:VersionedWebsiteEntry) {
+  return writeWebsiteVersion(row,row.updated_at,true)
 }

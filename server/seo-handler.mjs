@@ -78,7 +78,13 @@ function alternateMarkup(o){
 export async function resolvePage(path,source,query=''){
  if(path==='/'||/^\/(fa|en|ar|zh)$/.test(path)){
   const locale=path==='/'?'fa':path.slice(1),m=homeLocales[locale],nav=['/about','/services','/projects','/thinks','/articles','/news','/events','/team','/talent'];
-  return page({...m,alternates:locales.map(l=>({locale:l,path:homeLocales[l].path})),schema:locale==='fa'?m.schema:{'@context':'https://schema.org','@graph':[brand,{...website,inLanguage:locales}]},body:nav.map((base,i)=>'<p>'+link(i<3?corePath(base.slice(1),locale):pathFor(base,locale),homeNav[locale][i])+'</p>').join('')+locales.map(l=>'<p>'+link(homeLocales[l].path,l.toUpperCase())+'</p>').join('')});
+  let settings;
+  try{settings=await source?.websiteMeta?.(locale)}catch{/* Keep approved metadata when settings are unavailable. */}
+  const title=clean(settings?.seo_title),description=clean(settings?.seo_description);
+  const published=settings?.locale===locale&&settings.status==='published';
+  return page({...m,title:published&&title&&[...title].length<=160?title:m.title,
+   description:published&&description&&[...description].length<=320?description:m.description,
+   alternates:locales.map(l=>({locale:l,path:homeLocales[l].path})),schema:locale==='fa'?m.schema:{'@context':'https://schema.org','@graph':[brand,{...website,inLanguage:locales}]},body:nav.map((base,i)=>'<p>'+link(i<3?corePath(base.slice(1),locale):pathFor(base,locale),homeNav[locale][i])+'</p>').join('')+locales.map(l=>'<p>'+link(homeLocales[l].path,l.toUpperCase())+'</p>').join('')});
  }
  const core=path.match(/^\/(?:(fa|en|ar|zh)\/)?(about|services)$/);
  if(core){const locale=core[1]??'fa',kind=core[2],m=coreLocales[kind][locale],nav=['/about','/services','/projects','/thinks','/articles','/news','/events','/team','/talent'];
