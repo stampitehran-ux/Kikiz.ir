@@ -59,3 +59,7 @@ Accept #2 on owner-assisted nonproduction evidence. Manager draft create/edit/de
 For #22 use explicit column grants alongside RLS. Publication controls row visibility. The API also needs a column boundary because anyone can choose their own REST projection. Keep the current tables and trusted role model. Managers retain necessary lifecycle fields, write attribution and restricted audit access. The translation validator reads only parent status, revision, quote, cover and gallery with invoker privileges. Explicit mutation responses preserve revision checks without requesting actor IDs. This avoids a new API surface or elevated function privileges.
 
 The development database last had zero published projects. The client and migration must pass the hosted acceptance sequence in PROJECT_HANDOVER.md before controlled publication. No hosted change, release approval or #22 completion follows from this decision.
+
+## 2027-01-01 · Package 23 recovery boundary
+
+Use a disposable PostgreSQL source and an independent empty restore target with synthetic data. Authenticate a versioned manifest, a database archive and separate private media files. Verify checksums, role behavior and rollback before accepting the exercise. Do not accept arbitrary targets or existing dumps. Discard the per-run encryption key on exit. No hosted backup, retention operation, provider key, schedule or production recovery has been authorized. The [recovery runbook](docs/RECOVERY_DRILL.md) records proposed owner decisions and escalation steps.

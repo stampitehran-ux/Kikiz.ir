@@ -7,3 +7,15 @@ playwright-report/
 .env.*
 !.env.example
 supabase/.temp/
+
+# Recovery artifacts and credentials stay outside the repository.
+backups/
+kikiz-recovery-*/
+*.dump
+*.pgdump
+*.backup
+*.sql.gz
+*.sql.enc
+*.dump.enc
+.pgpass
+*.pgpass

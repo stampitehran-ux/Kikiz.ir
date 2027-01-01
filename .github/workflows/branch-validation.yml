@@ -152,3 +152,9 @@ jobs:
         run: node supabase/tests/traffic-db-integration.mjs
       - name: Verify translation revision invalidation across actual database transactions
         run: node supabase/tests/project-translation-revision.mjs
+      - name: Verify isolated synthetic database and media recovery
+        run: |
+          set -euo pipefail
+          pg_bin=$(find /usr/lib/postgresql -path '*/bin/initdb' -executable -printf '%h\n' | sort -Vr | sed -n '1p')
+          test -x "$pg_bin/pg_restore"
+          PATH="$pg_bin:$PATH" node scripts/recovery-drill.mjs

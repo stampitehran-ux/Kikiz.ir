@@ -3,7 +3,7 @@
 
 The owner approved the expanded [roadmap](ROADMAP.md#expanded-owner-approved-roadmap--2026-12-31-2041-tehran) on 2026-12-31 at 20:46 Tehran. The appendix was prepared at 20:41. Earlier entries below describe their own checkpoints.
 
-- **Development Completion is 15/27 (55.6%).** Count #1–19 and #21–28 equally. Packages #1–11 and #16–19 have credit. Each partial package earns zero. #12–15 include their expanded scope once. Workstream A addresses one part of #22 and adds no credit.
+- **Development Completion moves from 15/27 (55.6%) to 16/27 (59.3%) once this revision passes branch CI.** Count #1–19 and #21–28 equally. Packages #1–11 and #16–19 have prior credit. The isolated backup and recovery exercise earns #23 on green CI. Partial packages earn zero. #12–15 include their expanded scope once. Workstream A's earlier public-column fix addressed one part of #22.
 - **The original plan reached 15/20 (75%)** after owner-assisted nonproduction Auth acceptance. Keep this as historical context.
 - **Production Readiness has 0/12 final gates certified.** The final candidate and host remain unidentified. Assessment is pending. #20 tracks release and explicit owner acceptance separately.
 - For every package, record acceptance criteria and the Definition of Done in [QA_PROTOCOL.md](QA_PROTOCOL.md) before implementation. Require review, documentation, relevant executable evidence and verified CI on the exact commit. Keep hosted approval gates separate.
@@ -38,7 +38,7 @@ The last verified development count was **zero published projects**. The column 
 | 20 | Final release QA and owner acceptance | Separate gate | No deployment or main merge authorized. |
 | 21 | Dependency inventory and self-hosting | Open | Demonstrate disposable deployment and outage handling. |
 | 22 | Advanced security | Partial | Public CMS column remediation staged. Hosted verification, OWASP review, session/MFA and sensitive-action checks remain. |
-| 23 | Backup and recovery | Open | Prove isolated database and media restore, integrity, roles and rollback. |
+| 23 | Backup and recovery | Complete on green CI | [Synthetic PostgreSQL and media restore](docs/RECOVERY_DRILL.md), integrity, role and rollback checks passed locally. Hosted procedures, targets, keys and rehearsal remain owner-gated. |
 | 24 | Architecture and API documentation | Open | Map contracts, dependencies and tested debt fixes. |
 | 25 | CMS settings and authorized preview | Open | Verify missing settings, translations, access and CRUD. |
 | 26 | Design refinement | Open | Document specific gaps and visual, contrast and motion regressions. |
