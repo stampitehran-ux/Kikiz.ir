@@ -47,3 +47,13 @@ Shared transport is a potential coupling hotspot: direct examination of `src/lib
 ## Evidence and outstanding work
 
 Inspected targeted current source entry points and existing domain docs: `src/App.tsx`, `src/lib/supabase.ts`, `src/admin/AdminWorkspace.tsx`, `src/lib/submissions.ts`, `server/node-adapter.mjs`, `server/public-seo-data.mjs`, `server/seo-handler.mjs`, the ALTCHA migration, package manifest and linked docs. No full repository scan. CI 228 applies to the application baseline; this documentation-only increment changes no executable code and avoids redundant heavy tests. Dependency-graph/cycle check, exact migration-wide contract inventory and evidence-based targeted debt fix/regression still open. Record actual model and test evidence for subsequent code work. Development completion stays 16/27; no release gate earned.
+
+## Application import check
+
+Run `node scripts/check-architecture.mjs` after `npm ci`. Add `--graph` to print the source, target, line and kind of each local reference. Run `node --test scripts/check-architecture.test.mjs` for the fixtures. The branch workflow runs both after installing dependencies.
+
+The check uses TypeScript resolution with `tsconfig.app.json`. It walks application modules in `src/` and follows runtime imports, re-exports, literal dynamic imports and the local worker pattern. Type-only edges and assets are excluded. An import into `src/admin/`, `src/AdminProjectsPage.tsx` or `src/lib/admin-recovery.ts` from public or shared code fails. The explicit exception is the list of lazy admin page entry points in `src/App.tsx`. Reported cycles include a concrete path. Nonliteral dynamic imports and unresolved relative code imports fail the check.
+
+Verified against `f3a6ccb` on Node 24.24.0. The graph contains 59 application modules and 152 local references, including 22 lazy imports and the local submission worker. There were zero cycles and zero boundary violations. Three fixtures passed, covering the accepted lazy route, type-only imports, a lazy cycle through shared code, eager admin access and unresolvable imports. The shared Supabase transport has 17 incoming references. It remains a candidate for contract testing before any extraction. No application refactor was needed.
+
+The graph records calls to the external-to-`src/` proof module without walking its internals. It does not cover package internals, arbitrary bundler plugins or generated chunks. It checks module boundaries, while authorization and published visibility remain covered by their runtime and database tests. Client and server DTO parity and a migration-wide contract inventory are still open. No package credit is added.
