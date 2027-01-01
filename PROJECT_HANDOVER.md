@@ -331,3 +331,7 @@ Reconciled the isolated change with [2f6bcc1](https://github.com/stampitehran-ux
 ### Integration review · 2027-01-01
 
 The dedicated security review was explicitly assigned to `gpt-6.3-astra` with `high` reasoning for the change to public submission authorization, proof reuse and quotas. Standard routing was requested and no speed override was selected. Independent runtime metering was unavailable. The review found no blocker to merging into the review branch with both submission switches off. The quota reservation caveat in [the form contract](docs/23_SECURE_FORMS.md) needs owner acceptance or correction before activation. Check the integrated commit's branch validation and [focused evidence](QA_PROTOCOL.md#2027-01-01--integrated-altcha-verification). Keep development at 16/27. Production readiness remains unassessed.
+
+## Package 21 · Portable serving increment
+
+The dependency register and local runbook are in [docs/PORTABILITY.md](docs/PORTABILITY.md). The disposable candidate served HTML and a local JavaScript asset with preview indexing disabled. The tested HTTP adapter returned 503 for an interrupted CMS read and 404 for a clean retry with no record. See QA_PROTOCOL.md for test scope. Independent backend parity and regional acceptance remain open. Development remains at 16/27.

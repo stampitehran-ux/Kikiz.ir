@@ -71,3 +71,7 @@ A loop over existing tags can silently pass when every tag disappears. Derive th
 ## 2027-01-01 · Form privacy and abuse controls
 
 Use the locally bundled open-source ALTCHA library with a cancellable worker, dedicated server signing secret, short lifetime and atomic PostgreSQL claim. Require explicit consent and deliberate initiation. Keep the external CAPTCHA disabled. Limit contact to the request and restrict reads to authorized managers. The agreed retention periods are 180 days after the later of closure or substantive follow-up and 90 days for separately opted-in anonymous aggregates. [Operational controls and session isolation](docs/23_SECURE_FORMS.md) require further review before any activation. No Auth change or deletion schedule is included.
+
+## Portable frontend verification
+
+Keep the existing Node adapter as the fallback frontend server. Rehearse it with the same built artifact and the release switch off. Treat frontend serving and recovery of dependent Auth, REST, Storage and Edge services as separate acceptance checks. See [the dependency register](docs/PORTABILITY.md).

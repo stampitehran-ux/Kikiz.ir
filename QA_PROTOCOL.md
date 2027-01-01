@@ -113,3 +113,9 @@ In four separate disposable copies, suppress the schema emission, omit the alter
 The preserved B patch (`5acdceef5dcd66454c86db230e6419c17648384fa6b03270a392d009f8266a51`) matched all 34 preimages or new paths on `ba667ae`. Only AGENTS.md had changed since `2f6bcc1`. All 34 resulting Git blob IDs matched B before these integration notes. The original evidence remains separate. The focused Node 24.24.0 run passed 17/17, zero skips, with `node --test supabase/tests/submission-handler.test.mjs server/tests/seo-handler.test.mjs`. It checks consent, issuance, context binding, malformed input, quota and error responses, redirect refusal, CSP and preview controls.
 
 Use the single branch validation run on this commit to verify the disposable SQL and Deno race, role denials, independent quotas and configured forms in both Chromium profiles. These checks use psql in place of PostgREST and synthetic browser storage responses. Recheck the actual gateway, private deletion process, regional network, device and assistive technology before activation.
+
+## Package 21 · Portable serving and dependency interruption
+
+See [the dependency register and acceptance criteria](docs/PORTABILITY.md). The candidate CI step runs `server/tests/portability.test.mjs` alongside the existing crawl and budget checks. A disposable Node process serves the built assets without npm runtime dependencies. A separate loopback fixture holds and interrupts a published-only response. The adapter must return a noindex 503, discard the partial body, and distinguish a clean retry returning no record as a 404. Full self-host acceptance remains open.
+
+Local verification on Node 24.24.0 passed all eight targeted candidate tests with the synthetic API configuration, including the existing 59-path crawl. The interrupted fixture was held for 350 ms before disconnecting. No container runtime was available for a disposable full backend stack.
