@@ -85,3 +85,11 @@ The public translation contract now checks exact summary and detail projections,
 The last documented development checkpoint covers eight migrations through `20261231112709_editorial_media_covers`. CI starts from its disposable bootstrap, seeds a synthetic draft and actor at that checkpoint, applies the eleven later migrations, verifies persistence and anonymous row/actor-column denials, and then runs the existing role and translation tests. It checks a reproducible upgrade from the repository's historical prefix. The exact installed hosted schema, provider defaults and any drift still require release authorization and separate validation. The recovery procedure remains in [RECOVERY_DRILL.md](RECOVERY_DRILL.md).
 
 The dependency graph, contract and migration inventory, targeted editorial eligibility fix, translation fixtures and disposable upgrade provide the package's development acceptance evidence when this commit's branch validation succeeds. This increment changes no application behavior or migration. Release readiness and approval gates remain separate.
+
+### Verified development acceptance
+
+[CI 232](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53136945326) passed on [07117ff](https://github.com/stampitehran-ux/Kikiz.ir/commit/07117ff8451c5195f744dd7eda84e15709513895). All three public-contract tests passed and the disposable PostgreSQL 17.12 upgrade preserved its synthetic draft and denied anonymous access to its unpublished row and actor columns. The job passed the existing authorization, translation and Deno regressions.
+
+The two earlier browser timeouts were addressed in the tests. Locale coverage is split into one test per locale and page, retaining six widths, all assertions and the screenshot for each case. The SEO fixture closes remaining HTTP connections after its assertions. Fifty-four focused Chromium runs passed locally, with three repetitions per desktop and mobile scenario. Integrated CI passed 252 browser cases with six intentional skips, 40 Node cases and 42 automated accessibility states without detected violations. There were no browser test timeouts in that run.
+
+Package 24 has development credit. Actual hosted schema and release upgrade verification remain part of release acceptance.
