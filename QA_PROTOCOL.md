@@ -88,3 +88,20 @@ Workstream A recorded these criteria before implementation on 2027-01-01 against
 The documented [recovery drill](docs/RECOVERY_DRILL.md) passed on Debian 13, Node 24.24.0 and PostgreSQL 17.12. A file-based Unix socket was unavailable, so the final implementation binds only to authenticated loopback. A second clean run refused a supplied target argument and succeeded with intentionally invalid inherited database settings. The final run took approximately 3.2 seconds on tiny fixtures. This is a runtime observation only.
 
 Verified one test identity, two project rows, two audit entries, the private bucket and two distinct PNG objects after an actual custom-format dump and transactional restore. Corrupted manifest, dump, object, missing and substituted media and a transactionally altered metadata key were rejected. Anonymous and ordinary reads, manager-only writes, withdrawal, audit and row-level rollback were checked. Both temporary clusters stopped and the test directory was removed. Hosted recovery, key custody, real provider login and capacity remain untested. The database CI job runs this exercise alongside the existing branch gates.
+
+## Package 15 · C15 crawl acceptance before integration · 2027-01-01
+
+Workstream A is integrating the test-only patch from C on [d45a364](https://github.com/stampitehran-ux/Kikiz.ir/commit/d45a3649f8b0a5c808bba47a65257d208db3ef20) after [CI 224](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53070927554).
+
+1. Match the supplied patch digest and original test blob. Require a clean application to the single crawl test. Preserve application code, published-only policies, preview blocking and all other workflow checks.
+2. Build a local public candidate with a synthetic key and reserved invalid API host. Exercise the actual Node HTTP adapter on loopback with synthetic CMS records. Require the exact 59-URL sitemap, complete alternates for the fixture's language groups and the expected JSON-LD and editorial text. Keep private, draft, missing and outage responses outside the index.
+3. With four independent fault injections in disposable server copies, prove the previous test accepts each fault and the strengthened test rejects each by assertion. Cover missing JSON-LD, missing hreflang, a wrong structured headline and news mislabeled as a generic article.
+4. Definition of Done for this increment requires local build, SEO, security and bundle tests, the four negative controls and successful branch CI including browser, accessibility, PostgreSQL and Deno checks on the exact commit. Keep #15 open for owner-approved content, canonical hosting and Search Console verification.
+
+### C15 integration evidence · 2027-01-01
+
+The incoming patch matched SHA-256 `1843a1ccd4e8771c35a8911cc214fa3f149bb7fbadb970332bb4521b3063f6e1`. The original test blob was `349569712e9ecd05cb7e92ad4f54c0addc7bb264`. The integrated test matched the supplied result byte for byte. No runtime or workflow changes.
+
+On Node 24.24.0, `npm run build` passed with review, forms and traffic disabled, release candidate enabled and a synthetic publishable key on an invalid test domain. All 15 tests passed with zero skips using `node --test server/tests/*.test.mjs`. Initial Brotli sizes were 117,339 bytes of JavaScript and 21,608 bytes of CSS. The HTTP crawl used 127.0.0.1 with the canonical Host header and synthetic CMS fixtures. It checked all 59 expected URLs, including complete alternate sets on 39 pages, visible text on 16 stories and exact structured data or its expected absence on each page.
+
+In four separate disposable copies, suppress the schema emission, omit the alternate markup, substitute a wrong schema headline or emit Article for news. Run the crawl with the original and then the integrated test in each copy. All four mutations passed the original test and triggered assertions in the integrated test. These local negative controls were kept outside the branch. The existing candidate CI step runs the unmodified server against the stronger crawl. Hosted behavior and actual content remain unverified.

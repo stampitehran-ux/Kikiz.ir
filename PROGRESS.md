@@ -3,7 +3,8 @@
 
 The owner approved the expanded [roadmap](ROADMAP.md#expanded-owner-approved-roadmap--2026-12-31-2041-tehran) on 2026-12-31 at 20:46 Tehran. The appendix was prepared at 20:41. Earlier entries below describe their own checkpoints.
 
-- **Development Completion moves from 15/27 (55.6%) to 16/27 (59.3%) once this revision passes branch CI.** Count #1–19 and #21–28 equally. Packages #1–11 and #16–19 have prior credit. The isolated backup and recovery exercise earns #23 on green CI. Partial packages earn zero. #12–15 include their expanded scope once. Workstream A's earlier public-column fix addressed one part of #22.
+- **Development Completion remains 16/27 (59.3%).** Count #1–19 and #21–28 equally. Packages #1–11, #16–19 and #23 have credit after [CI 224](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53070927554). Partial packages earn zero. #12–15 include their expanded scope once. Workstream A's earlier public-column fix addressed one part of #22.
+- **#15 remains partial.** The stronger C15 crawl covers 59 synthetic routes and detects four previously missed metadata faults. Approved content, actual host validation and Search Console remain open. See [QA evidence](QA_PROTOCOL.md#c15-integration-evidence--2027-01-01).
 - **The original plan reached 15/20 (75%)** after owner-assisted nonproduction Auth acceptance. Keep this as historical context.
 - **Production Readiness has 0/12 final gates certified.** The final candidate and host remain unidentified. Assessment is pending. #20 tracks release and explicit owner acceptance separately.
 - For every package, record acceptance criteria and the Definition of Done in [QA_PROTOCOL.md](QA_PROTOCOL.md) before implementation. Require review, documentation, relevant executable evidence and verified CI on the exact commit. Keep hosted approval gates separate.

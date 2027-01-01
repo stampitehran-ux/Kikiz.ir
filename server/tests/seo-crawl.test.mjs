@@ -23,10 +23,61 @@ async function withServer(src,fn){
  try{await fn(call)}finally{await new Promise(r=>server.close(r))}
 }
 const matches=(str,re)=>[...str.matchAll(re)].map(x=>x[1]);
+// This fixture has known route families. Checking only the links and schema
+// blocks that happen to exist would let a whole missing group pass unnoticed.
+const expectedUrls=new Set(),expectedAlternates=new Map(),expectedStories=new Map();
+function languageGroup(pathFor,eligible=locales){
+ const links=eligible.map(locale=>({locale,url:origin+pathFor(locale)}));
+ for(const link of links){
+  expectedUrls.add(link.url);
+  expectedAlternates.set(link.url,[...links,{locale:'x-default',url:origin+pathFor('fa')}]);
+ }
+}
+const prefix=locale=>locale==='fa'?'':'/'+locale;
+languageGroup(l=>prefix(l)||'/');
+for(const section of ['about','services','projects'])languageGroup(l=>prefix(l)+'/'+section);
+languageGroup(l=>prefix(l)+'/projects/'+project.slug,['fa','en','zh']);
+languageGroup(l=>'/talent'+prefix(l));
+for(const l of locales)expectedUrls.add(origin+'/team'+prefix(l));
+for(const [kind,section] of Object.entries({thinks:'thinks',article:'articles',news:'news',event:'events'})){
+ const storyPath=l=>'/'+section+'/'+l+'/qa-'+kind+'-'+l;
+ languageGroup(storyPath);
+ for(const l of locales){
+  expectedUrls.add(origin+'/'+section+prefix(l));
+  expectedStories.set(origin+storyPath(l),editorial.find(r=>r.locale===l&&r.kind===kind));
+ }
+}
+function checkEvidence(url,body,alts){
+ const sorted=links=>[...links].sort((a,b)=>a.locale.localeCompare(b.locale));
+ if(expectedAlternates.has(url))assert.deepEqual(sorted(alts),sorted(expectedAlternates.get(url)),url+' full locale set');
+ const schemas=matches(body,/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi).map(raw=>JSON.parse(raw));
+ const story=expectedStories.get(url),home=locales.find(l=>url===origin+(prefix(l)||'/'));
+ const context='https://schema.org',publisher={'@type':'Organization',name:'KIKIZ',url:origin+'/'};
+ if(home){
+  const id=origin+'/#organization';
+  assert.deepEqual(schemas,[{'@context':context,'@graph':[
+   {'@context':context,...publisher,'@id':id},
+   {'@context':context,'@type':'WebSite',name:'KIKIZ',url:origin+'/',inLanguage:home==='fa'?'fa':locales,publisher:{'@id':id}}
+  ]}],url);
+  return;
+ }
+ if(story){
+  assert.ok(body.includes('<h1>'+story.title+'</h1>')&&body.includes('<p>'+story.summary+'</p>')&&body.includes('<p>'+story.body+'</p>'),url+' visible evidence');
+  if(story.kind!=='event'){
+   assert.deepEqual(schemas,[{'@context':context,'@type':story.kind==='news'?'NewsArticle':'Article',
+    headline:story.title,description:story.summary,inLanguage:story.locale,datePublished:story.published_at,
+    mainEntityOfPage:url,publisher}],url);
+   return;
+  }
+ }
+ // No verified Event, JobPosting, reviews or other structured facts in these fixtures.
+ assert.deepEqual(schemas,[],url+' unexpected structured data');
+}
 test('actual built candidate HTTP crawl: every sitemap URL is canonical index-eligible, correctly localized and has reciprocal alternatives',async()=>{
  await withServer(source,async call=>{
   const sitemap=await call('/sitemap.xml');assert.equal(sitemap.status,200);assert.match(sitemap.headers['content-type'],/application\/xml/);
   const urls=matches(sitemap.body,/<loc>([^<]+)<\/loc>/g);assert.equal(urls.length,59);assert.equal(new Set(urls).size,59);
+  assert.deepEqual(new Set(urls),expectedUrls);
   assert.ok(urls.includes(origin+'/ar/projects'));assert.ok(!urls.includes(origin+'/ar/projects/qa-crawl'));assert.doesNotMatch(sitemap.body,/qa-draft|qa-archived|qa-empty-body|\/admin|\/apply|\/collaborate/);
   const records=new Map();
   for(const url of urls){
@@ -40,7 +91,7 @@ test('actual built candidate HTTP crawl: every sitemap URL is canonical index-el
    assert.equal(lang[2],['fa','ar'].includes(lang[1])?'rtl':'ltr',url);
    const parts=u.pathname.split('/').filter(Boolean),expected=locales.includes(parts[0])?parts[0]:locales.includes(parts[1])?parts[1]:'fa';assert.equal(lang[1],expected,url);
    const alts=[...r.body.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(x=>({locale:x[1],url:x[2]}));records.set(url,{locale:lang[1],alts});
-   for(const schema of matches(r.body,/<script type="application\/ld\+json" data-kikiz-seo="true">([^<]+)<\/script>/g))assert.doesNotThrow(()=>JSON.parse(schema));
+   checkEvidence(url,r.body,alts);
   }
   for(const [url,r] of records)for(const alt of r.alts){
    assert.ok(records.has(alt.url),url+' -> '+alt.url);

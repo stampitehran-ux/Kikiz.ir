@@ -63,3 +63,7 @@ The development database last had zero published projects. The client and migrat
 ## 2027-01-01 · Package 23 recovery boundary
 
 Use a disposable PostgreSQL source and an independent empty restore target with synthetic data. Authenticate a versioned manifest, a database archive and separate private media files. Verify checksums, role behavior and rollback before accepting the exercise. Do not accept arbitrary targets or existing dumps. Discard the per-run encryption key on exit. No hosted backup, retention operation, provider key, schedule or production recovery has been authorized. The [recovery runbook](docs/RECOVERY_DRILL.md) records proposed owner decisions and escalation steps.
+
+## 2027-01-01 · C15 crawl expectations
+
+A loop over existing tags can silently pass when every tag disappears. Derive the complete sitemap and required language groups from the known fixture families, then check the returned HTML and structured data against their expected text and types. Require no unsupported schema on the other fixture pages. Review these expectations when approved content or route rules change. This decision adds regression coverage only.

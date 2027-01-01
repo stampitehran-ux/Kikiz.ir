@@ -317,3 +317,9 @@ The [parent a1ee21f](https://github.com/stampitehran-ux/Kikiz.ir/commit/a1ee21fa
 Run `node scripts/recovery-drill.mjs` as documented in [RECOVERY_DRILL.md](docs/RECOVERY_DRILL.md). The independent database CI step exercises a synthetic, encrypted backup and restoration with actual PostgreSQL and local PNG files. Test-only SQL under `supabase/tests/recovery/` is guarded by the disposable paths. See QA_PROTOCOL.md for evidence and fixture boundaries. The normal run removes all generated artifacts outside the checkout. The script supports no hosted target, no persistent keys and no external inputs.
 
 Owner decisions still required for loss and downtime targets, data residency, cost, credential/key recovery, retention and deletion, provider-supported procedures, a representative rehearsal and any operational change. No hosted data, infrastructure, API, deployment or schedule was touched. Workstream A used `gpt-6.3-astra` with `max` reasoning. Only the database job gained a step. Existing browser, CAPTCHA and analytics steps are unchanged.
+
+## 2027-01-01 · C15 SEO regression
+
+Workstream A integrated C's test in `server/tests/seo-crawl.test.mjs` on top of [d45a364](https://github.com/stampitehran-ux/Kikiz.ir/commit/d45a3649f8b0a5c808bba47a65257d208db3ef20). The [local evidence](QA_PROTOCOL.md#c15-integration-evidence--2027-01-01) covers the HTTP crawl and four negative controls. The existing branch workflow already runs the test. Verify CI on the integration commit. Model selection was `gpt-6.3-astra` with `max` reasoning.
+
+Keep #15 open. Compare the schema and visible copy with approved multilingual content, then verify the authorized canonical host, TLS, redirects, crawl, Search Console and URL Inspection when allowed. No live indexing, deployment or production change was performed. #21 remains separate.
