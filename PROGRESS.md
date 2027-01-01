@@ -1,5 +1,7 @@
-# KIKIZ progress register — 2027-01-01
+# KIKIZ progress register — 2027-01-02
 ## Current checkpoint
+
+[Phase A database evidence](docs/NONPRODUCTION_MIGRATIONS_2027-01-02.md) records the 12 nonproduction migrations from [CI 234](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53168935622). The existing private preview remains unchanged pending phase B.
 
 The owner approved the expanded [roadmap](ROADMAP.md#expanded-owner-approved-roadmap--2026-12-31-2041-tehran) on 2026-12-31 at 20:46 Tehran. The appendix was prepared at 20:41. Earlier entries below describe their own checkpoints.
 
@@ -13,35 +15,35 @@ The owner approved the expanded [roadmap](ROADMAP.md#expanded-owner-approved-roa
 
 A real manager created, edited and deleted a synthetic private draft and uploaded a cover during the private draft exercise. Anonymous reads of the draft and object metadata were denied. After owner logout there were zero sessions and zero unrevoked refresh tokens for that account. A confirmed ordinary account recorded a real sign-in at 16:55 UTC, was refused the manager UI and had zero remaining sessions and zero unrevoked refresh tokens. Earlier role SQL also denied nonmanager access. Retain remaining test records and accounts pending authorization.
 
-The last verified development count was **zero published projects**. The column restriction is staged in `20261231201913_public_cms_read_columns.sql`. Hosted application, verification of the effective grants and a separately approved publication cycle remain open. [CI 222](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53006430836) verified the parent `561877a`. The post-change run belongs to the implementing commit.
+On 2027-01-02 the test database contained 15 draft projects and zero published projects. The hosted column fix denied both project actor identifiers. Controlled publication and withdrawal still require explicit approval.
 
 | # | Work package | CI-verified branch milestone | Hosted/remaining gate |
 |---|---|---|---|
 | 1 | Existing architecture, six handover docs, CI audit | Complete | Update docs every stage |
 | 2 | Authentication and manager access | Complete | Owner login/logout, ordinary-account denial and revocation evidence recorded above. Advanced session and MFA work remains in #22. |
-| 3 | Project CMS and published archive | Complete | Real private draft create/edit/delete verified. Keep hosted publish/unpublish gated on the column fix and owner approval. |
+| 3 | Project CMS and published archive | Complete | Real private draft create/edit/delete verified. Keep hosted publish/unpublish gated on compatible client verification and owner approval. |
 | 4 | KIKIZ THINKS editorial CMS/readers | Complete | Hosted schema active; real owner content/write pending |
 | 5 | Articles and news/events CMS/readers | Complete | Hosted schema active; real owner content/write pending |
 | 6 | Media safeguards, private reads, shared library | Complete | Private cover upload and anonymous metadata denial verified. Recheck actual media access across an approved publication cycle. |
-| 7 | Team CMS and profiles | Complete | Team schema staged only; owner content and hosted integration pending |
+| 7 | Team CMS and profiles | Complete | Team schema applied in test. Owner content and manager checks pending. |
 | 8 | Candidate-facing Talent Network landing | Complete | No submissions yet |
-| 9 | Recruitment form + secure submission | Complete | Hosted schema/Edge, privacy and real CAPTCHA pending |
-| 10 | Collaboration/project inquiry form + secure submission | Complete | Hosted schema/Edge, privacy and real CAPTCHA pending |
-| 11 | Admin submission status pipeline | Complete | Hosted schema and actual manager access pending |
+| 9 | Recruitment form + secure submission | Complete | Test schema applied. Edge, privacy and real CAPTCHA checks pending. |
+| 10 | Collaboration/project inquiry form + secure submission | Complete | Test schema applied. Edge, privacy and real CAPTCHA checks pending. |
+| 11 | Admin submission status pipeline | Complete | Test schema applied. Actual manager queue access pending. |
 | 12 | CAPTCHA, rate limiting, spam/PII protection | Partial | Local ALTCHA open-source core approved. Keep Turnstile off. Privacy, replay controls and in-region acceptance remain open. |
-| 13 | Analytics and admin dashboard | Partial | Staged operational/opt-in traffic, mature intake-to-contact and manager-imported Search Console totals; actual visitor attribution, verified source imports, approved retention and activation pending |
+| 13 | Analytics and admin dashboard | Partial | Test schema applied. Collection remains disabled. Verified imports, retention and activation pending. |
 | 14 | AI insights with supported hypotheses | Partial | Staged deterministic evidence cards and strict evidence-ID ranking contract; actual model/provider/cost/privacy approval and real test pending |
 | 15 | Technical/content SEO and discoverability | Partial | Staged guarded HTML-first adapter, published-only sitemap and full synthetic crawl matrix; actual host, approved locale/content, Search Console and real crawl pending |
-| 16 | Full FA/EN/AR/ZH and RTL completion | Complete | Four-locale UI and project locale workflow/SEO reader CI verified; hosted migration, actual approved content and device QA remain |
+| 16 | Full FA/EN/AR/ZH and RTL completion | Complete | Four-locale UI and project locale workflow/SEO reader CI verified; test migration applied. Approved content and device QA remain |
 | 17 | Light/Dark/System | Complete | Public four-language and private CMS theme, contrast and controls CI verified; actual device acceptance remains |
 | 18 | Performance optimization | Complete | Initial artifact budgets, route/media lazy loading, compressed adapter and local lab CI verified; field measurements remain |
 | 19 | Security and accessibility QA | Complete | Automated branch audit/CSP CI green; manual contrast, hosted security and physical-device/assistive technology acceptance remain |
 | 20 | Final release QA and owner acceptance | Separate gate | No deployment or main merge authorized. |
 | 21 | Dependency inventory and self-hosting | Open | Demonstrate disposable deployment and outage handling. |
-| 22 | Advanced security | Partial | Public CMS column remediation staged. Hosted verification, OWASP review, session/MFA and sensitive-action checks remain. |
+| 22 | Advanced security | Partial | Hosted test CMS column denial verified. OWASP review, session/MFA and sensitive-action checks remain. |
 | 23 | Backup and recovery | Complete on green CI | [Synthetic PostgreSQL and media restore](docs/RECOVERY_DRILL.md), integrity, role and rollback checks passed locally. Hosted procedures, targets, keys and rehearsal remain owner-gated. |
 | 24 | Architecture and API documentation | Complete | CI 232 verified contracts and disposable upgrade. Hosted release verification remains separate. |
-| 25 | CMS settings and authorized preview | Open | [Settings, publication and private preview](docs/25_WEBSITE_SETTINGS.md) tested locally. Integrated acceptance pending. |
+| 25 | CMS settings and authorized preview | Implemented — Pending Operational Verification | [Settings and private preview](docs/25_WEBSITE_SETTINGS.md) passed CI 234. Test database upgraded. Private preview, real sessions and device verification pending. |
 | 26 | Design refinement | Open | Document specific gaps and visual, contrast and motion regressions. |
 | 27 | Expanded QA | Open | Complete browser, device, connectivity, accessibility and journey evidence. |
 | 28 | Monitoring and maintenance | Open | Exercise redaction, health checks and failure handling locally. |
