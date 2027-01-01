@@ -1,5 +1,5 @@
 import {SkipLink} from './lib/SkipLink'
-import {ThemeRail,useEffectiveTheme} from './lib/ThemeSwitch'
+import {ThemeRail} from './lib/ThemeSwitch'
 import {homePath} from './lib/locales'
 import {setSeo} from './lib/seo'
 import {useEffect,useRef,useState} from 'react'
@@ -8,35 +8,13 @@ import {submissionConfig,submitPublicInquiry,SubmissionError,submissionDisciplin
 import './editorial/thinks-public.css'
 import './people.css'
 import './submission.css'
-type CaptchaAPI={render:(element:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void}
-declare global{interface Window{turnstile?:CaptchaAPI}}
-let captchaLoader:Promise<CaptchaAPI>|null=null
-function loadCaptcha():Promise<CaptchaAPI>{
- if(window.turnstile)return Promise.resolve(window.turnstile)
- if(captchaLoader)return captchaLoader
- captchaLoader=new Promise<CaptchaAPI>((resolve,reject)=>{
-  const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.defer=true
-  let timer=0
-  const fail=()=>{window.clearTimeout(timer);script.remove();captchaLoader=null;reject(Error('captcha unavailable'))}
-  script.onerror=fail
-  script.onload=()=>{window.clearTimeout(timer);if(window.turnstile)resolve(window.turnstile);else fail()}
-  timer=window.setTimeout(fail,15000);document.head.appendChild(script)
- })
- return captchaLoader
-}
-function CaptchaWidget({siteKey,action,revision,onToken,onUnavailable}:{siteKey:string;action:string;revision:number;onToken:(value:string)=>void;onUnavailable:(value:boolean)=>void}){
- const mount=useRef<HTMLDivElement>(null),theme=useEffectiveTheme()
- useEffect(()=>{
-  let disposed=false,id:string|undefined,api:CaptchaAPI|undefined
-  onToken('');onUnavailable(false)
-  loadCaptcha().then(client=>{
-   if(disposed||!mount.current)return
-   api=client;id=client.render(mount.current,{sitekey:siteKey,action,language:'auto',theme,size:window.innerWidth<400?'compact':'normal',callback:(value:string)=>{if(!disposed){onToken(value);onUnavailable(false)}},'expired-callback':()=>{if(!disposed){onToken('');onUnavailable(true)}},'error-callback':()=>{if(!disposed){onToken('');onUnavailable(true)}}})
-  }).catch(()=>{if(!disposed){onToken('');onUnavailable(true)}})
-  return ()=>{disposed=true;if(id&&api)try{api.remove(id)}catch{}}
- },[siteKey,action,revision,onToken,onUnavailable,theme])
- return <div ref={mount} className="submission-captcha"/>
-}
+import {useSubmissionProof} from './lib/useSubmissionProof'
+const proofCopy={
+ fa:{start:'شروع بررسی امنیتی',idle:'این فرم ممکن است از زیرساخت Supabase استفاده کند. پس از رضایت، بررسی روی دستگاه شما اجرا می‌شود.',checking:'در حال بررسی امنیتی…',slow:'بررسی روی این دستگاه کمی طول می‌کشد. می‌توانید لغو کنید و دوباره تلاش کنید.',verified:'بررسی امنیتی انجام شد. اکنون درخواست را ارسال کنید.',expired:'زمان بررسی به پایان رسید. دوباره بررسی کنید.',failed:'بررسی کامل نشد. اتصال و پشتیبانی مرورگر را بررسی و دوباره تلاش کنید.',cancel:'لغو بررسی'},
+ en:{start:'Start security check',idle:'This form may use Supabase infrastructure. After you consent, start the check on your device.',checking:'Checking security…',slow:'This is taking longer on your device. You can cancel and try again.',verified:'Check complete. You can submit your request now.',expired:'The check expired. Please run it again.',failed:'Check incomplete. Check your connection and browser support, then try again.',cancel:'Cancel check'},
+ ar:{start:'بدء التحقق الأمني',idle:'قد يستخدم النموذج بنية Supabase. بعد الموافقة ابدأ التحقق على جهازك.',checking:'جارٍ التحقق الأمني…',slow:'يستغرق التحقق وقتًا أطول على جهازك. يمكنك الإلغاء والمحاولة مجددًا.',verified:'اكتمل التحقق. يمكنك الآن إرسال الطلب.',expired:'انتهت صلاحية التحقق. يرجى إعادته.',failed:'لم يكتمل التحقق. تحقق من الاتصال ودعم المتصفح ثم أعد المحاولة.',cancel:'إلغاء التحقق'},
+ zh:{start:'开始安全验证',idle:'本表单可能使用 Supabase 基础设施。同意后请在您的设备上启动验证。',checking:'正在进行安全验证…',slow:'您的设备可能需要更长时间。您可以取消后重试。',verified:'验证完成，现在可以提交申请。',expired:'验证已过期，请重新验证。',failed:'验证未完成，请检查网络连接及浏览器兼容性后重试。',cancel:'取消验证'}
+} as const
 const copy={
  fa:{project:'درخواست همکاری',recruit:'درخواست ارتباط با شبکه استعداد',projectIntro:'از مسئله واقعی کسب‌وکار شروع کنیم. اطلاعات اولیه را برای بررسی همکاری ارسال کنید.',recruitIntro:'برای معرفی تخصص و تجربه‌ات به تیم جذب کیکیز؛ ارسال درخواست به معنی تضمین استخدام نیست.',home:'خانه',talent:'شبکه استعداد',unavailable:'ثبت آنلاین در حال حاضر فعال نیست. اطلاعات شخصی شما دریافت نمی‌شود.',contact:'راه‌های ارتباط با کیکیز',name:'نام و نام خانوادگی',email:'ایمیل',phone:'شماره تماس',contactNote:'حداقل یکی از ایمیل یا شماره تماس را وارد کنید.',city:'شهر (اختیاری)',business:'نام کسب‌وکار (اختیاری)',message:'شرح درخواست همکاری',note:'توضیحات تکمیلی (اختیاری)',role:'حوزه تخصص',select:'انتخاب کنید',experience:'سال تجربه (اختیاری)',consent:'اطلاعیه حریم خصوصی را خوانده‌ام و با بررسی درخواست موافقم.',privacy:'اطلاعیه حریم خصوصی',submit:'ارسال درخواست',sending:'در حال ارسال…',success:'درخواست ثبت شد.',successText:'در صورت امکان، تیم کیکیز با شما تماس خواهد گرفت.',captcha:'تأیید امنیتی برای ارسال الزامی است.',retry:'تلاش دوباره',invalid:'اطلاعات واردشده را بررسی کنید.',invalidContact:'ایمیل یا شماره تماس معتبر وارد کنید.',limited:'تعداد درخواست‌ها بیش از حد مجاز است. بعداً امتحان کنید.',error:'ارسال تأیید نشد. دوباره تلاش کنید.',roles:['آشپزخانه و آشپزی','سرویس و سالن','نوشیدنی و بار','مدیریت و عملیات','بازاریابی و خلاقیت','منابع انسانی، مالی و پشتیبانی']},
  en:{project:'Project collaboration',recruit:'Talent network application',projectIntro:'Start with the real question your business faces. Share the initial details for review.',recruitIntro:'Introduce your hospitality experience to KIKIZ Talent Network. An application does not guarantee employment.',home:'Home',talent:'Talent Network',unavailable:'Online submission is not active. We do not collect your personal information here.',contact:'Contact KIKIZ',name:'Full name',email:'Email',phone:'Phone number',contactNote:'Enter at least one valid email or phone number.',city:'City (optional)',business:'Business name (optional)',message:'Project inquiry details',note:'Additional notes (optional)',role:'Area of expertise',select:'Select one',experience:'Years of experience (optional)',consent:'I have read the privacy notice and consent to review of my request.',privacy:'Privacy notice',submit:'Submit request',sending:'Sending…',success:'Request received.',successText:'KIKIZ may contact you if there is a relevant opportunity.',captcha:'Security verification is required.',retry:'Try again',invalid:'Check the information you entered.',invalidContact:'Enter a valid email or phone number.',limited:'Too many requests. Please try later.',error:'Submission was not confirmed. Try again.',roles:['Kitchen & culinary','Service & front of house','Beverage & bar','Management & operations','Marketing & creative','HR, finance & support']},
@@ -49,7 +27,9 @@ export default function SubmissionPage({kind}:{kind:SubmissionKind}){
  const valid=path.length<=2&&editorialLocales.some(l=>l.id===wanted),locale=valid?wanted:'fa',rtl=locale==='fa'||locale==='ar'
  const t=copy[locale],project=kind==='collaboration',title=project?t.project:t.recruit,intro=project?t.projectIntro:t.recruitIntro
  const cfg=submissionConfig()
- const [token,setToken]=useState(''),[captchaUnavailable,setCaptchaUnavailable]=useState(false),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState('')
+ const proof=useSubmissionProof(kind,cfg.privacyVersion),p=proofCopy[locale]
+ const checking=proof.status==='checking'||proof.status==='slow'
+ const [busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState('')
  const successRef=useRef<HTMLHeadingElement>(null)
  useEffect(()=>{
   setSeo({locale,title:title+' | KIKIZ',description:intro,path:routeFor(kind,locale),indexable:false})
@@ -57,15 +37,18 @@ export default function SubmissionPage({kind}:{kind:SubmissionKind}){
  },[title,intro,locale,rtl,kind])
  useEffect(()=>{if(done)successRef.current?.focus()},[done])
  async function send(form:HTMLFormElement){
-  if(busy||!cfg.ready||!token)return
-  setBusy(true);setError('')
+  if(busy||!cfg.ready||!proof.consent)return
   const fd=new FormData(form),value=(k:string)=>String(fd.get(k)??'')
+  if(fd.get('consent')!=='on'||fd.get('website')!=='')return
+  const token=proof.consume()
+  if(!token)return
+  setBusy(true);setError('')
   const body:Record<string,unknown>={kind,locale,full_name:value('full_name'),email:value('email'),phone:value('phone'),city:value('city'),message:value('message'),website:value('website'),privacy_version:cfg.privacyVersion,consent:fd.get('consent')==='on',captcha_token:token}
   if(project)body.business_name=value('business_name')
   else{body.discipline=value('discipline');body.experience_years=value('experience_years')===''?null:Number(value('experience_years'))}
   try{await submitPublicInquiry(body);form.reset();setDone(true)}
   catch(e){const code=e instanceof SubmissionError?e.code:'unavailable';setError(code==='invalid_contact'?t.invalidContact:code==='rate_limited'?t.limited:code==='captcha_invalid'||code==='captcha_required'?t.captcha:code==='invalid_fields'||code==='consent_required'||code==='too_large'?t.invalid:t.error)}
-  finally{setToken('');setRevision(n=>n+1);setBusy(false)}
+  finally{setBusy(false)}
  }
  return <main className="thinks-public-page people-page submission-page" lang={locale} dir={rtl?'rtl':'ltr'}>
  <SkipLink locale={locale}/><header className="thinks-public-header"><a className="brand-lockup" href={homePath(locale)} dir="ltr">KIKIZ</a><nav className="thinks-public-nav" aria-label="Navigation"><a href={homePath(locale)}>{t.home}</a><a href={locale==='fa'?'/talent':'/talent/'+locale}>{t.talent}</a></nav><nav className="thinks-lang-nav" aria-label="Languages">{editorialLocales.map(l=><a key={l.id} href={routeFor(kind,l.id)} lang={l.id} aria-current={l.id===locale?'page':undefined}>{l.id.toUpperCase()}</a>)}</nav></header><ThemeRail locale={locale}/>
@@ -81,10 +64,13 @@ export default function SubmissionPage({kind}:{kind:SubmissionKind}){
  <p className="submission-field-note full" id="submission-contact-note">{t.contactNote}</p>
  {project?<><label className="full">{t.business}<input name="business_name" autoComplete="organization" maxLength={160}/></label><label className="full">{t.message}<textarea name="message" rows={6} required minLength={15} maxLength={2000}/></label></>:<><label>{t.role}<select name="discipline" required defaultValue=""><option value="" disabled>{t.select}</option>{submissionDisciplines.map((d,i)=><option key={d} value={d}>{t.roles[i]}</option>)}</select></label><label>{t.experience}<input name="experience_years" type="number" min={0} max={50} step={1}/></label><label className="full">{t.note}<textarea name="message" rows={4} maxLength={2000}/></label></>}
  <div className="submission-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
- <label className="submission-consent full"><input name="consent" type="checkbox" required/><span>{t.consent} <a href={cfg.privacyURL} target="_blank" rel="noreferrer">{t.privacy}</a></span></label>
- </div><div className="submission-security"><p>{t.captcha}</p><CaptchaWidget siteKey={cfg.siteKey} action={'kikiz_'+kind} revision={revision} onToken={setToken} onUnavailable={setCaptchaUnavailable}/>
- {captchaUnavailable&&<button type="button" className="people-contact" onClick={()=>setRevision(n=>n+1)}>{t.retry}</button>}
+ <div className="submission-consent full"><input id="form-consent" name="consent" type="checkbox" required checked={proof.consent} onChange={e=>{proof.choose(e.target.checked);setError('')}}/><div><label htmlFor="form-consent">{t.consent}</label> <a href={cfg.privacyURL+(locale==='fa'?'':'/'+locale)} target="_blank" rel="noreferrer">{t.privacy}</a></div></div>
+ </div><div className="submission-security">
+ <p id="proof-status" role="status" aria-live="polite" aria-atomic="true">{proof.status==='limited'?t.limited:proof.status==='idle'&&busy?'':p[proof.status]}</p>
+ {proof.status!=='verified'&&!busy&&<button type="button" className="people-contact submission-check" aria-describedby="proof-status" disabled={!proof.consent}
+ onClick={event=>{if(checking){proof.cancel();return}setError('');void proof.start(event.currentTarget.form!)}}>
+ {checking?p.cancel:proof.status==='idle'?p.start:t.retry}</button>}
  {error&&<p role="alert" className="submission-error">{error}</p>}
- <button type="submit" className="people-contact submission-submit" disabled={!token||busy}>{busy?t.sending:t.submit}</button></div></fieldset></form>}
+ <button type="submit" className="people-contact submission-submit" disabled={!proof.consent||proof.status!=='verified'||busy}>{busy?t.sending:t.submit}</button></div></fieldset></form>}
  </section><footer className="people-footer" dir="ltr">WE CARE ABOUT YOUR BUSINESS. <span>KIKIZ</span></footer></main>
 }

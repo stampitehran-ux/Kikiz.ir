@@ -18,7 +18,7 @@ function encodings(header){
  return ['br','gzip','identity'].map(name=>({name,q:quality(name)})).filter(x=>x.q>0).sort((a,b)=>b.q-a.q).map(x=>x.name);
 }
 export function createNodeSeoServer({html,source,releaseEnabled=false,dist}){
- const handler=createSeoHandler({html,source,releaseEnabled}),assets=resolve(dist,'assets'),htmlHeaders=siteSecurityHeaders(html);
+ const handler=createSeoHandler({html,source,releaseEnabled}),assets=resolve(dist,'assets'),htmlHeaders=siteSecurityHeaders(html),formHeaders=siteSecurityHeaders(html,true);
  return createServer(async(req,res)=>{
   try{
    if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{'X-Robots-Tag':'noindex, nofollow'});res.end();return}
@@ -36,14 +36,14 @@ export function createNodeSeoServer({html,source,releaseEnabled=false,dist}){
      if(!(await stat(path)).isFile())throw Error('not a file');const compressible=/\.(js|css)$/.test(name),choices=compressible?encodings(req.headers['accept-encoding']):['identity'];
      let bytes,encoding;for(const choice of choices){try{bytes=await readFile(choice==='identity'?path:path+(choice==='br'?'.br':'.gz'));encoding=choice;break}catch{/* Older build may not contain the variant. */}}
      if(!bytes){res.writeHead(406,{'Vary':'Accept-Encoding','Cache-Control':'no-store'});res.end();return}
-     res.writeHead(200,{'Content-Type':type,'Content-Length':String(bytes.length),'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff',...(compressible?{'Vary':'Accept-Encoding'}:{}),...(encoding==='identity'?{}:{'Content-Encoding':encoding})});
+     res.writeHead(200,{...(name.startsWith('submission.worker-')?{'Content-Security-Policy':"default-src 'none'; connect-src 'none'"}:{}),'Content-Type':type,'Content-Length':String(bytes.length),'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff',...(compressible?{'Vary':'Accept-Encoding'}:{}),...(encoding==='identity'?{}:{'Content-Encoding':encoding})});
      res.end(req.method==='HEAD'?undefined:bytes)
     }catch{res.writeHead(404);res.end()}
     return
    }
    const response=await handler(new Request(u,{method:req.method}));
    const headers=Object.fromEntries(response.headers);
-   if(response.headers.get('content-type')?.startsWith('text/html')){const privatePage=/^\/admin(?:\/|$)/.test(u.pathname)||response.headers.get('x-robots-tag')==='noindex, nofollow';Object.assign(headers,htmlHeaders,{'referrer-policy':privatePage?'no-referrer':'strict-origin-when-cross-origin'});}
+   if(response.headers.get('content-type')?.startsWith('text/html')){const privatePage=/^\/admin(?:\/|$)/.test(u.pathname)||response.headers.get('x-robots-tag')==='noindex, nofollow';const form=/^\/(apply|collaborate)(\/(fa|ar|en|zh))?\/?$/.test(u.pathname);Object.assign(headers,form?formHeaders:htmlHeaders,{'referrer-policy':privatePage?'no-referrer':'strict-origin-when-cross-origin'});}
    res.writeHead(response.status,headers);
    res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
   }catch{res.writeHead(503,{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'});res.end()}

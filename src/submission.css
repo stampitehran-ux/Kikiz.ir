@@ -13,7 +13,14 @@
 .submission-consent a{text-decoration:underline;color:var(--journal-blue)}
 .submission-honeypot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .submission-security{border-top:1px solid var(--journal-rule);margin-top:24px;padding-top:20px;display:grid;gap:14px;justify-items:start}
-.submission-captcha{min-height:65px;max-width:100%;overflow:auto}
+.submission-consent label{display:inline;font-weight:400}
+.submission-security p{line-height:1.8;margin:0}
+.submission-check{font:inherit;cursor:pointer;min-height:44px}
+.submission-check:disabled{cursor:not-allowed;opacity:.6}
+.submission-check:focus-visible,.submission-consent a:focus-visible{outline:2px solid var(--journal-blue);outline-offset:3px}
+.privacy-text{max-width:720px;margin-inline:auto;line-height:1.95}
+.privacy-text h2{font-size:clamp(21px,3vw,30px);margin:0 0 .4em;font-weight:600}
+.privacy-text p{margin:0 0 2em;font-size:clamp(16px,1.5vw,19px)}
 .submission-submit{background:var(--button-blue);color:white;min-width:160px;justify-content:center;cursor:pointer}
 .submission-submit:disabled{opacity:.55;cursor:not-allowed}
 .submission-error{color:var(--night-error,#a12727);padding:10px;border-inline-start:3px solid currentColor;line-height:1.75}

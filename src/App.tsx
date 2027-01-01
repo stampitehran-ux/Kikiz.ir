@@ -29,6 +29,7 @@ const adminLoading=<main dir="rtl" style={{minHeight:'60vh',display:'grid',place
 const AdminRecoveryPage=lazy(()=>import('./admin/AdminRecoveryPage'))
 const AdminAnalyticsPage=lazy(()=>import('./admin/AdminAnalyticsPage'))
 const AdminSubmissionPage=lazy(()=>import('./admin/AdminSubmissionPage'))
+const PrivacyPage=lazy(()=>import('./PrivacyPage'))
 const SubmissionPage=lazy(()=>import('./SubmissionPage'))
 
 const serviceCount=['01','02','03','04','05','06'] as const
@@ -54,6 +55,7 @@ export default function App() {
   if(core)return <HomeLocaleProvider locale={core.locale}><Suspense fallback={<RouteLoading locale={core.locale}/>}>{core.page==='about'?<AboutPage/>:<ServicesPage/>}</Suspense></HomeLocaleProvider>
   if(projectRoute)return <HomeLocaleProvider locale={projectRoute.locale}><Suspense fallback={<RouteLoading locale={projectRoute.locale}/>}>{projectRoute.slug?<ProjectDetailPage slug={projectRoute.slug}/>:<ProjectsPage/>}</Suspense></HomeLocaleProvider>
   if(currentPath==='/admin/recover') return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال آماده‌سازی بازیابی…</p></main>}><AdminRecoveryPage/></Suspense>
+  if(/^\/privacy(?:\/(?:fa|ar|en|zh))?$/.test(currentPath))return <Suspense fallback={publicLoading}><PrivacyPage locale={fallbackLocale}/></Suspense>
   if(currentPath==='/collaborate'||currentPath.startsWith('/collaborate/')||currentPath==='/apply'||currentPath.startsWith('/apply/'))return <Suspense fallback={publicLoading}><SubmissionPage kind={currentPath.startsWith('/collaborate')?'collaboration':'recruitment'}/></Suspense>
   if(currentPath==='/admin/inquiries'||currentPath==='/admin/recruitment')return <Suspense fallback={<main className="admin-projects admin-login-shell" dir="rtl"><p role="status">در حال بارگیری مدیریت…</p></main>}><AdminSubmissionPage kind={currentPath==='/admin/inquiries'?'collaboration':'recruitment'}/></Suspense>
   if(currentPath==='/admin/analytics') return <Suspense fallback={adminLoading}><AdminAnalyticsPage/></Suspense>

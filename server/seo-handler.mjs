@@ -93,6 +93,10 @@ export async function resolvePage(path,source,query=''){
  const projectDescription={fa:'مرور پرونده‌های منتخب KIKIZ در طراحی، راه‌اندازی، تجربه، عملیات و رشد کسب‌وکارهای غذایی؛ با اطلاعات و تصاویر تأییدشده.',en:'Explore published KIKIZ case files from food and hospitality projects, with verified collaboration details.',ar:'تصفّح ملفات مشاريع كيكيز المنشورة في قطاع الأغذية والضيافة، مع تفاصيل التعاون المعتمدة.',zh:'浏览 KIKIZ 已发布的餐饮与酒店服务项目档案及经审核的合作详情。'};
 
  if(base==='admin')return page({indexable:false,private:true,title:'مدیریت کیکیز',description:'فضای مدیریت خصوصی',heading:'فضای مدیریت کیکیز'});
+ if(base==='privacy'&&part.length<=2&&locales.includes(locale)){
+  const heading={fa:'حریم خصوصی',en:'Privacy notice',ar:'إشعار الخصوصية',zh:'隐私声明'}[locale];
+  return page({locale,indexable:false,title:heading+' | KIKIZ',heading,description:heading,path:pathFor('/privacy',locale)});
+ }
  if((base==='apply'||base==='collaborate')&&part.length<=2&&locales.includes(locale))return page({locale,indexable:false,title:'KIKIZ',description:'فرم ارتباط با کیکیز',heading:'KIKIZ',path:pathFor('/'+base,locale)});
  if(base==='talent'&&part.length<=2&&locales.includes(locale)){
   const [title,description]=talent[locale];return page({locale,title:locale==='fa'?'شبکه استعداد کیکیز | جذب نیروی رستوران و کافه':title+' | KIKIZ',heading:title,description:locale==='fa'?'شبکه استعداد KIKIZ برای ارتباط حرفه‌ای و مسیر جذب و استخدام نیروهای رستوران، کافه و مهمان‌نوازی؛ نه سایت عمومی آگهی استخدام و نه تضمین شغل.':description,path:pathFor('/talent',locale),alternates:languageLinks('/talent')});

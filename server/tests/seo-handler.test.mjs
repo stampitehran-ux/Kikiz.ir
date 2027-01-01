@@ -93,8 +93,8 @@ test('public translation source scopes published copy to valid parent IDs withou
 });
 
 test('policy only allows configured validated origins and one marked static bootstrap',async()=>{
- const {siteSecurityHeaders}=await import('../security-headers.mjs');const safe=siteSecurityHeaders('<script data-kikiz-theme-bootstrap>/*fixed*/</script><script>window.untrusted=1</script><meta name="kikiz-data-origin" content="https://qa.example.test"/><meta name="kikiz-captcha-mode" content="configured"/>')['content-security-policy'];
- assert.match(safe,/connect-src 'self' https:\/\/qa.example.test https:\/\/challenges.cloudflare.com/);assert.match(safe,/frame-src https:\/\/challenges.cloudflare.com/);assert.equal((safe.match(/sha256-/g)||[]).length,1);assert.doesNotMatch(safe.split('; ').find(x=>x.startsWith('script-src ')),/unsafe-inline|unsafe-eval/);
+ const {siteSecurityHeaders}=await import('../security-headers.mjs');const safe=siteSecurityHeaders('<script data-kikiz-theme-bootstrap>/*fixed*/</script><script>window.untrusted=1</script><meta name="kikiz-data-origin" content="https://qa.example.test"/><meta name="kikiz-captcha-mode" content="local"/>',true)['content-security-policy'];
+ assert.match(safe,/connect-src 'self' https:\/\/qa\.example\.test;/);assert.match(safe,/frame-src 'none'/);assert.match(safe,/worker-src 'self'/);assert.doesNotMatch(safe,/cloudflare|altcha\.org/);assert.match(siteSecurityHeaders('<meta name="kikiz-captcha-mode" content="local"/>')['content-security-policy'],/worker-src 'none'/);assert.equal((safe.match(/sha256-/g)||[]).length,1);assert.doesNotMatch(safe.split('; ').find(x=>x.startsWith('script-src ')),/unsafe-inline|unsafe-eval/);
  const unsafe=siteSecurityHeaders('<meta name="kikiz-data-origin" content="https://qa.example.test; script-src *"/><script>bad</script>')['content-security-policy'];assert.match(unsafe,/connect-src 'self';/);assert.match(unsafe,/frame-src 'none'/);assert.doesNotMatch(unsafe,/qa\.example\.test|sha256-|challenges\.cloudflare\.com/);
 });
 

@@ -67,3 +67,7 @@ Use a disposable PostgreSQL source and an independent empty restore target with 
 ## 2027-01-01 · C15 crawl expectations
 
 A loop over existing tags can silently pass when every tag disappears. Derive the complete sitemap and required language groups from the known fixture families, then check the returned HTML and structured data against their expected text and types. Require no unsupported schema on the other fixture pages. Review these expectations when approved content or route rules change. This decision adds regression coverage only.
+
+## 2027-01-01 · Form privacy and abuse controls
+
+Use the locally bundled open-source ALTCHA library with a cancellable worker, dedicated server signing secret, short lifetime and atomic PostgreSQL claim. Require explicit consent and deliberate initiation. Keep the external CAPTCHA disabled. Limit contact to the request and restrict reads to authorized managers. The agreed retention periods are 180 days after the later of closure or substantive follow-up and 90 days for separately opted-in anonymous aggregates. [Operational controls and session isolation](docs/23_SECURE_FORMS.md) require further review before any activation. No Auth change or deletion schedule is included.

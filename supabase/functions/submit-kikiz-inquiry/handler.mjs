@@ -1,5 +1,7 @@
 // Pure Web API handler: usable by Deno Edge Runtime or local Node HTTP tests.
 // Never log a request body, contact identifier, CAPTCHA response or secret.
+import {issueProof,verifyProof} from './proof.mjs';
+import {exact} from './proof-contract.mjs';
 const MAX_BODY_BYTES=16*1024;
 const LOCALES=new Set(['fa','en','ar','zh']);
 const DISCIPLINES=new Set(['culinary','service','bar','operations','creative','support']);
@@ -11,10 +13,10 @@ const validString=(v,min,max)=>typeof v==='string'&&v.trim().length>=min&&v.trim
 function optional(v,max){if(v===undefined||v===null||v==='')return '';if(!validString(v,0,max))throw new InputError('invalid_fields');return v.trim().normalize('NFC');}
 function normalizePhone(v){return v.replace(/[۰-۹٠-٩]/g,x=>String(DIGITS.indexOf(x)%10)).replace(/[\s()-]/g,'');}
 export function normalizeSubmission(value,privacyVersion){
- if(!value||typeof value!=='object'||Array.isArray(value)||!Object.hasOwn(KIND_FIELDS,value.kind)||!LOCALES.has(value.locale))throw new InputError('invalid_fields');
+ if(!value||typeof value!=='object'||Array.isArray(value)||typeof value.kind!=='string'||!Object.hasOwn(KIND_FIELDS,value.kind)||!LOCALES.has(value.locale))throw new InputError('invalid_fields');
  const allowed=new Set([...COMMON,...KIND_FIELDS[value.kind]]);
  if(Object.keys(value).some(k=>!allowed.has(k)))throw new InputError('invalid_fields');
- if(value.website!==undefined&&value.website!=='')throw new InputError('invalid_fields');
+ if(value.website!=='')throw new InputError('invalid_fields');
  if(value.consent!==true||value.privacy_version!==privacyVersion)throw new InputError('consent_required');
  if(!validString(value.full_name,2,120))throw new InputError('invalid_fields');
  const email=optional(value.email,254).toLowerCase();
@@ -32,7 +34,7 @@ export function normalizeSubmission(value,privacyVersion){
   if(years!==undefined&&years!==null&&(!Number.isInteger(years)||years<0||years>50))throw new InputError('invalid_fields');
   row.discipline=value.discipline;row.experience_years=years??null;
  }
- return {row,token:value.captcha_token.trim(),action:'kikiz_'+value.kind};
+ return {row,token:value.captcha_token.trim()};
 }
 async function boundedJSON(request){
  const len=request.headers.get('content-length');
@@ -57,35 +59,36 @@ function json(body,status,origin){
  if(origin)headers['Access-Control-Allow-Origin']=origin;
  return new Response(JSON.stringify(body),{status,headers});
 }
-/**
- * Dependencies:
- * enabled, origins, privacyVersion, hmacSecret; reserve(scope,key),
- * verifyCaptcha(token,action,hostname) -> boolean, insert(row) -> void.
- * Do not interpret injected mock outcomes as real provider or hosted writes.
- */
+const validSecrets=(a,b)=>a!==b&&[a,b].every(s=>typeof s==='string'&&s.trim().length>=32);
 export function createSubmissionHandler(deps){
  return async request=>{
   const origin=request.headers.get('origin'),allowed=!!origin&&deps.origins.includes(origin);
   if(!allowed)return json({ok:false,code:'origin_denied'},403,null);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, apikey','Access-Control-Max-Age':'600','Vary':'Origin','Cache-Control':'no-store'}});
   if(request.method!=='POST')return json({ok:false,code:'method_not_allowed'},405,origin);
-  if(!deps.enabled||!deps.privacyVersion||typeof deps.hmacSecret!=='string'||deps.hmacSecret.length<32)return json({ok:false,code:'unavailable'},503,origin);
-  let normalized;
-  try{normalized=normalizeSubmission(await boundedJSON(request),deps.privacyVersion);}
-  catch(e){return json({ok:false,code:e instanceof InputError?e.code:'invalid_fields'},e instanceof InputError?e.status:400,origin);}
+  const fail=(code,status)=>json({ok:false,code},status,origin);
+  if(!deps.enabled||!deps.privacyVersion||!validSecrets(deps.hmacSecret,deps.proofSecret))return fail('unavailable',503);
   try{
-   if(!await deps.reserve('attempt','global'))return json({ok:false,code:'rate_limited'},429,origin);
-   // Siteverify must succeed, and match the actual allowed origin hostname and action.
-   if(!await deps.verifyCaptcha(normalized.token,normalized.action,new URL(origin).hostname))return json({ok:false,code:'captcha_invalid'},400,origin);
-   const contacts=[normalized.row.email&&'email:'+normalized.row.email,normalized.row.phone&&'phone:'+normalized.row.phone].filter(Boolean);
-   for(const contact of contacts){
-    const key=await makeRateKey(deps.hmacSecret,contact);
-    if(!await deps.reserve('contact',key))return json({ok:false,code:'rate_limited'},429,origin);
+   const body=await boundedJSON(request);
+   const context={origin,kind:body?.kind,policy:deps.privacyVersion};
+   if(body?.op==='challenge'){
+    if(!exact(body,['op','kind','privacy_version','consent','website'])||typeof body.kind!=='string'||!Object.hasOwn(KIND_FIELDS,body.kind)||body.website!=='')return fail('invalid_fields',400);
+    if(body.consent!==true||body.privacy_version!==deps.privacyVersion)return fail('consent_required',400);
+    if(await deps.reserve('issue')!==true)return fail('rate_limited',429);
+    return json({ok:true,challenge:await issueProof(context,deps.proofSecret)},200,origin);
    }
-   if(!await deps.reserve('accepted','global'))return json({ok:false,code:'rate_limited'},429,origin);
-   await deps.insert(normalized.row);
+   const {row,token}=normalizeSubmission(body,deps.privacyVersion);
+   if(await deps.reserve('attempt')!==true)return fail('rate_limited',429);
+   const proof=await verifyProof(token,context,deps.proofSecret);
+   if(!proof)return fail('captcha_invalid',400);
+   const contacts=[row.email&&'email:'+row.email,row.phone&&'phone:'+row.phone].filter(Boolean);
+   const keys=await Promise.all(contacts.map(contact=>makeRateKey(deps.hmacSecret,contact)));
+   const result=await deps.submit(row,proof,keys);
+   if(result==='captcha_invalid')return fail(result,400);
+   if(result==='rate_limited')return fail(result,429);
+   if(result!=='accepted')return fail('unavailable',503);
    return json({ok:true},201,origin);
-  }catch{return json({ok:false,code:'unavailable'},503,origin);}
+  }catch(e){return e instanceof InputError?fail(e.code,e.status):fail('unavailable',503)}
  };
 }
 function parseOrigins(value){
@@ -93,34 +96,26 @@ function parseOrigins(value){
   const url=new URL(s);if((url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)))||s!==url.origin)throw Error('invalid origin');return url.origin;
  }))]}catch{return [];}
 }
-// Actual runtime adapter uses the provider HTTPS APIs. It never uses a browser
-// service key, accepts a signed-in account on behalf of the applicant, or
-// lets the browser control server-owned columns.
+// Only service-role RPCs on the configured backend. Never follow redirects.
 export function runtimeDependencies(env,fetcher=fetch){
- const origins=parseOrigins(env.KIKIZ_ALLOWED_ORIGINS);
- const privacyVersion=env.KIKIZ_PRIVACY_VERSION??'';
- const url=(env.SUPABASE_URL??'').replace(/\/$/,'');
- const serviceKey=env.SUPABASE_SERVICE_ROLE_KEY??'';
- const captchaSecret=env.KIKIZ_TURNSTILE_SECRET??'';
- const hmacSecret=env.KIKIZ_RATE_HMAC_SECRET??'';
- const enabled=env.KIKIZ_SUBMISSIONS_ENABLED==='true'&&origins.length>0&&/^https:\/\//.test(url)&&serviceKey.length>0&&captchaSecret.length>0&&hmacSecret.length>=32&&/^[a-zA-Z0-9._-]{1,60}$/.test(privacyVersion);
- const serviceHeaders={'apikey':serviceKey,'Authorization':'Bearer '+serviceKey,'Content-Type':'application/json'};
- return {enabled,origins,privacyVersion,hmacSecret,
-  async reserve(scope,key){
-   const response=await fetcher(url+'/rest/v1/rpc/reserve_kikiz_form_slot',{method:'POST',headers:serviceHeaders,body:JSON.stringify({p_scope:scope,p_key:key}),signal:AbortSignal.timeout(6000)});
-   if(!response.ok)throw Error('rate unavailable');
-   return (await response.json())===true;
+ const origins=parseOrigins(env.KIKIZ_ALLOWED_ORIGINS),privacyVersion=env.KIKIZ_PRIVACY_VERSION??'';
+ const url=(env.SUPABASE_URL??'').replace(/\/$/,''),serviceKey=env.SUPABASE_SERVICE_ROLE_KEY??'';
+ const proofSecret=env.KIKIZ_ALTCHA_HMAC_SECRET??'',hmacSecret=env.KIKIZ_RATE_HMAC_SECRET??'';
+ const enabled=env.KIKIZ_SUBMISSIONS_ENABLED==='true'&&origins.length>0&&url.startsWith('https://')&&parseOrigins(url)[0]===url&&serviceKey.trim().length>0&&validSecrets(hmacSecret,proofSecret)&&/^[a-zA-Z0-9._-]{1,60}$/.test(privacyVersion);
+ const headers={'apikey':serviceKey,'Authorization':'Bearer '+serviceKey,'Content-Type':'application/json'};
+ async function rpc(name,params){
+  const response=await fetcher(url+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(params),redirect:'error',signal:AbortSignal.timeout(6000)});
+  if(!response.ok)throw Error('form backend unavailable');
+  return response.json();
+ }
+ return {enabled,origins,privacyVersion,hmacSecret,proofSecret,
+  async reserve(scope){
+   const result=scope==='issue'?await rpc('reserve_kikiz_altcha',{}):await rpc('reserve_kikiz_form_slot',{p_scope:'attempt',p_key:'global'});
+   if(typeof result!=='boolean')throw Error('invalid reservation');
+   return result;
   },
-  async verifyCaptcha(token,action,hostname){
-   const response=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:captchaSecret,response:token}),signal:AbortSignal.timeout(6000)});
-   if(!response.ok)throw Error('captcha unavailable');
-   const result=await response.json();
-   if(result?.['error-codes']?.includes('internal-error')||result?.['error-codes']?.includes('invalid-input-secret'))throw Error('captcha unavailable');
-   return result?.success===true&&result.action===action&&result.hostname===hostname;
-  },
-  async insert(row){
-   const response=await fetcher(url+'/rest/v1/kikiz_submissions',{method:'POST',headers:{...serviceHeaders,Prefer:'return=minimal'},body:JSON.stringify(row),signal:AbortSignal.timeout(6000)});
-   if(!response.ok)throw Error('insert unavailable');
+  submit(row,proof,keys){
+   return rpc('submit_kikiz_altcha',{p_nonce:proof.nonce,p_expires_at:proof.expiresAt,p_contact_keys:keys,p_submission:row});
   }
  };
 }

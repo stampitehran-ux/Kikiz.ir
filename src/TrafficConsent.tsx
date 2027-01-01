@@ -34,6 +34,6 @@ export default function TrafficConsent(){
  if(!cfg||!section||blocked)return null
  const choose=(v:'yes'|'no')=>{saveTrafficChoice(cfg.version,v);setChoice(v);setOpen(false)}
  return <aside className="traffic-choice" lang={locale} dir={locale==='fa'||locale==='ar'?'rtl':'ltr'} aria-label={t.title}>
-  {open||choice===null?<div className="traffic-choice-panel"><h2>{t.title}</h2><p>{t.body}</p><a href={cfg.policy}>{t.policy}</a><div className="traffic-choice-actions"><button type="button" onClick={()=>choose('yes')}>{t.accept}</button><button type="button" onClick={()=>choose('no')}>{t.decline}</button></div></div>:<button className="traffic-choice-settings" type="button" onClick={()=>setOpen(true)}>{t.settings}</button>}
+  {open||choice===null?<div className="traffic-choice-panel"><h2>{t.title}</h2><p>{t.body}</p><a href={cfg.policy==='/privacy'&&locale!=='fa'?'/privacy/'+locale:cfg.policy}>{t.policy}</a><div className="traffic-choice-actions"><button type="button" onClick={()=>choose('yes')}>{t.accept}</button><button type="button" onClick={()=>choose('no')}>{t.decline}</button></div></div>:<button className="traffic-choice-settings" type="button" onClick={()=>setOpen(true)}>{t.settings}</button>}
  </aside>
 }

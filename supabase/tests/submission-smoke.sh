@@ -2,8 +2,8 @@
 # Local runtime only. Function is deliberately disabled and has no secrets.
 set -euo pipefail
 export KIKIZ_ALLOWED_ORIGINS=https://qa.example.test
-unset KIKIZ_SUBMISSIONS_ENABLED KIKIZ_TURNSTILE_SECRET KIKIZ_RATE_HMAC_SECRET SUPABASE_SERVICE_ROLE_KEY
-deno run --allow-net=0.0.0.0:8000 --allow-env=KIKIZ_SUBMISSIONS_ENABLED,KIKIZ_ALLOWED_ORIGINS,KIKIZ_PRIVACY_VERSION,KIKIZ_RATE_HMAC_SECRET,KIKIZ_TURNSTILE_SECRET,SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY supabase/functions/submit-kikiz-inquiry/index.ts > /tmp/kikiz-edge-qa.log 2>&1 &
+unset KIKIZ_SUBMISSIONS_ENABLED KIKIZ_ALTCHA_HMAC_SECRET KIKIZ_RATE_HMAC_SECRET SUPABASE_SERVICE_ROLE_KEY
+deno run --node-modules-dir=manual --cached-only --config=supabase/functions/submit-kikiz-inquiry/deno.json --allow-net=0.0.0.0:8000 --allow-env=KIKIZ_SUBMISSIONS_ENABLED,KIKIZ_ALLOWED_ORIGINS,KIKIZ_PRIVACY_VERSION,KIKIZ_RATE_HMAC_SECRET,KIKIZ_ALTCHA_HMAC_SECRET,SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY supabase/functions/submit-kikiz-inquiry/index.ts > /tmp/kikiz-edge-qa.log 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 code=000

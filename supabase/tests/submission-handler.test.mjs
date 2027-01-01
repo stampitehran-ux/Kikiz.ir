@@ -1,21 +1,35 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createSubmissionHandler,normalizeSubmission,runtimeDependencies,makeRateKey} from '../functions/submit-kikiz-inquiry/handler.mjs';
+import {createSubmissionHandler,runtimeDependencies,makeRateKey} from '../functions/submit-kikiz-inquiry/handler.mjs';
+import {solveProof} from '../functions/submit-kikiz-inquiry/proof-contract.mjs';
+const proofSecret=crypto.randomUUID();
 const origin='https://qa.example.test';
 const hmacSecret='test-only-'.repeat(5);
 const privacyVersion='qa-not-production';
 const base={kind:'collaboration',locale:'fa',full_name:' QA User ',email:' QA@EXAMPLE.TEST ',phone:'۰۹۱۲ ۳۴۵ ۶۷۸۹',city:'QA',business_name:'QA venture',message:'A synthetic project inquiry for isolated testing only.',privacy_version:privacyVersion,consent:true,website:'',captcha_token:'qa-token'};
-const recruit={kind:'recruitment',locale:'en',full_name:'QA applicant',phone:'+12025550123',discipline:'bar',experience_years:3,message:'',privacy_version:privacyVersion,consent:true,captcha_token:'qa-token'};
+const recruit={kind:'recruitment',locale:'en',full_name:'QA applicant',phone:'+12025550123',discipline:'bar',experience_years:3,message:'',privacy_version:privacyVersion,consent:true,website:'',captcha_token:'qa-token'};
 function req(body=base,headers={},method='POST',requestOrigin=origin){
  return new Request(origin+'/submit',{method,headers:{Origin:requestOrigin,'Content-Type':'application/json',...headers},...(method==='POST'?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});
 }
+
+const issue={op:'challenge',kind:base.kind,privacy_version:privacyVersion,website:'',consent:true};
+const context={origin,kind:base.kind,policy:privacyVersion};
 function fixture(overrides={}){
  const writes=[],calls=[];
- const deps={enabled:true,origins:[origin],privacyVersion,hmacSecret,
-  async reserve(scope,key){calls.push(['reserve',scope,key]);return true},
-  async verifyCaptcha(token,action,host){calls.push(['captcha',token,action,host]);return true},
-  async insert(row){calls.push(['insert']);writes.push(row)},...overrides};
- return {handler:createSubmissionHandler(deps),calls,writes,deps};
+ const deps={enabled:true,origins:[origin],privacyVersion,hmacSecret,proofSecret,
+  async reserve(scope){calls.push(scope);return true},
+  async submit(row,proof,keys){writes.push({row,proof,keys});return 'accepted'},...overrides};
+ return {handler:createSubmissionHandler(deps),calls,writes};
+}
+async function solve(handler,body=base){
+ const response=await handler(req({...issue,kind:body.kind}));
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ assert.equal(response.headers.get('x-robots-tag'),'noindex, nofollow');
+ const {challenge}=await response.json();
+ assert.deepEqual(challenge.parameters.data,{...context,kind:body.kind});
+ const token=await solveProof(challenge,{...context,kind:body.kind});assert.ok(token);
+ return {...body,captcha_token:token};
 }
 test('not configured is fail-closed, CORS origin exact and preflight explicit',async()=>{
  const {handler,calls}=fixture({enabled:false});
@@ -26,77 +40,97 @@ test('not configured is fail-closed, CORS origin exact and preflight explicit',a
  assert.equal(calls.length,0);
  assert.equal(runtimeDependencies({}).enabled,false);
 });
-test('collaboration handler normalizes Persian digit contact and never persists CAPTCHA or consent honeypot',async()=>{
+
+test('issuance needs consent, exact policy, empty honeypot and no contact details',async()=>{
+ const {handler,calls}=fixture();
+ for(const value of [{consent:false},{consent:'yes'},{privacy_version:'old'},{website:'spam'},{kind:['collaboration']},{email:base.email},{kind:'other'},{website:null}]){
+  assert.equal((await handler(req({...issue,...value}))).status,400);
+ }
+ assert.deepEqual(calls,[]);
+ assert.equal((await fixture({reserve:async()=>false}).handler(req(issue))).status,429);
+ assert.equal((await fixture({reserve:async()=>{throw Error('unavailable')}}).handler(req(issue))).status,503);
+});
+test('signed collaboration proof, normalized Persian phone and pseudonymous quotas exclude CAPTCHA timing and form metadata',async()=>{
  const {handler,calls,writes}=fixture();
- const r=await handler(req());assert.equal(r.status,201);assert.deepEqual(await r.json(),{ok:true});
- assert.equal(r.headers.get('cache-control'),'no-store');
- assert.equal(writes.length,1);const row=writes[0];
+ const body=await solve(handler);
+ assert.deepEqual(Object.keys(JSON.parse(body.captcha_token).solution).sort(),['counter','derivedKey']);
+ const response=await handler(req(body));assert.equal(response.status,201);assert.deepEqual(await response.json(),{ok:true});
+ assert.deepEqual(calls,['issue','attempt']);assert.equal(writes.length,1);
+ const {row,proof,keys}=writes[0];
  assert.equal(row.email,'qa@example.test');assert.equal(row.phone,'09123456789');assert.equal(row.full_name,'QA User');
  for(const k of ['captcha_token','token','website','consent','status','created_at','id','actor_id'])assert.equal(Object.hasOwn(row,k),false);
- assert.deepEqual(calls[0],['reserve','attempt','global']);
- assert.deepEqual(calls[1],['captcha','qa-token','kikiz_collaboration','qa.example.test']);
- assert.equal(calls[2][1],'contact');assert.equal(calls[2][2],await makeRateKey(hmacSecret,'email:qa@example.test'));assert.match(calls[2][2],/^[0-9a-f]{64}$/);
- assert.equal(calls[3][2],await makeRateKey(hmacSecret,'phone:09123456789'));
- assert.deepEqual(calls[4],['reserve','accepted','global']);
+ assert.match(proof.nonce,/^[a-f0-9]{32}$/);
+ assert.deepEqual(keys,[await makeRateKey(hmacSecret,'email:qa@example.test'),await makeRateKey(hmacSecret,'phone:09123456789')]);
 });
-test('recruitment uses separate kind fields, role and consent version; no public job listings or uploads',async()=>{
- const {handler,writes}=fixture();
- assert.equal((await handler(req(recruit))).status,201);
- assert.equal(writes[0].kind,'recruitment');assert.equal(writes[0].discipline,'bar');assert.equal(writes[0].experience_years,3);
- assert.equal(Object.hasOwn(writes[0],'business_name'),false);
+test('a real recruitment proof is bound to its exact action, origin and privacy version',async()=>{
+ const {handler,writes}=fixture({origins:[origin,'https://other.example.test']});
+ const body=await solve(handler,recruit);
+ assert.equal((await handler(req({...base,captcha_token:body.captcha_token}))).status,400);
+ assert.equal((await handler(req(body,{},'POST','https://other.example.test'))).status,400);
+ assert.equal((await fixture({privacyVersion:'new'}).handler(req({...body,privacy_version:'new'}))).status,400);
+ assert.equal((await handler(req(body))).status,201);
+ assert.equal(writes.length,1);assert.equal(writes[0].row.experience_years,3);
+ assert.equal(Object.hasOwn(writes[0].row,'business_name'),false);
 });
 test('malformed, spoofed, oversized and excessive PII fields rejected before network',async()=>{
  const {handler,calls}=fixture();
  for(const body of [
- {...base,consent:false},{...base,privacy_version:'old'},{...base,website:'bot'},
+ {...base,consent:false},{...base,privacy_version:'old'},{...base,website:'bot'},{...base,website:undefined},
  {...base,email:'invalid',phone:''},{...base,email:'',phone:''},{...base,phone:'123'},
  {...base,full_name:' '},{...base,message:'short'},{...base,captcha_token:''},
  {...base,status:'published'},{...base,attachment:'private-file'},{...base,national_id:'secret'},
  {...recruit,discipline:'unknown'},{...recruit,experience_years:51},{...recruit,business_name:'not allowed'},
  {...recruit,experience_years:'3'},null,[],JSON.stringify(base)+'invalid'
- ]){const r=await handler(req(body));assert.equal(r.status,400,typeof body==='string'?body.slice(0,20):JSON.stringify(body));}
+ ]){const r=await handler(req(body));assert.equal(r.status,400,'invalid payload');}
  assert.equal((await handler(req(base,{'Content-Type':'text/plain'}))).status,415);
  assert.equal((await handler(req('x'.repeat(18000)))).status,413);
  assert.equal(calls.length,0);
 });
-test('attempt, contact and global quotas deny before insertion, invalid CAPTCHA denies',async()=>{
- for(const denied of ['attempt','contact','accepted']){
-  const {handler,writes}=fixture({reserve:async scope=>scope!==denied});
-  assert.equal((await handler(req())).status,429);assert.equal(writes.length,0);
+
+test('forged, excessive work and nonsensical solutions fail before storage',async()=>{
+ const {handler,writes}=fixture();
+ const {challenge,solution}=JSON.parse((await solve(handler)).captcha_token);
+ const huge={...challenge,parameters:{...challenge.parameters,cost:999999999}};
+ assert.equal(await solveProof(huge,context),null);
+ for(const token of ['null','{}','bad',JSON.stringify({challenge:huge,solution}),
+  JSON.stringify({challenge:{...challenge,signature:'0'.repeat(64)},solution}),
+  JSON.stringify({challenge:{...challenge,parameters:{...challenge.parameters,expiresAt:challenge.parameters.expiresAt-1}},solution}),
+  JSON.stringify({challenge,solution:{...solution,counter:512}}),
+  JSON.stringify({challenge,solution:{...solution,counter:0}}),
+  JSON.stringify({challenge,solution:{...solution,derivedKey:'f'.repeat(64)}})]){
+   assert.equal((await handler(req({...base,captcha_token:token}))).status,400);
  }
- const {handler,writes}=fixture({verifyCaptcha:async()=>false});assert.equal((await handler(req())).status,400);assert.equal(writes.length,0);
+ assert.equal(writes.length,0);
 });
-test('provider and DB failures never claim success or disclose backend errors',async()=>{
- for(const field of ['reserve','verifyCaptcha','insert']){
-  const {handler}=fixture({[field]:async()=>{throw Error('private provider details')}});
-  const r=await handler(req());assert.equal(r.status,503);assert.deepEqual(await r.json(),{ok:false,code:'unavailable'});
+test('attempt, replay, quotas, malformed DB responses and outages never claim success',async()=>{
+ const body=await solve(fixture().handler);
+ for(const [overrides,status] of [
+  [{reserve:async()=>false},429],[{submit:async()=>'captcha_invalid'},400],
+  [{submit:async()=>'rate_limited'},429],[{submit:async()=>true},503],
+  [{submit:async()=>{throw Error('private backend details')}},503],
+  [{reserve:async()=>{throw Error('private backend details')}},503]
+ ]){
+  const {handler,writes}=fixture(overrides);
+  const response=await handler(req(body));
+  assert.equal(response.status,status);assert.equal(writes.length,0);
+  if(status===503)assert.deepEqual(await response.json(),{ok:false,code:'unavailable'});
  }
 });
-test('real HTTP adapter enforces provider hostname/action and sends privileged credential only to own DB',async()=>{
- const env={KIKIZ_SUBMISSIONS_ENABLED:'true',KIKIZ_ALLOWED_ORIGINS:origin,KIKIZ_PRIVACY_VERSION:privacyVersion,KIKIZ_RATE_HMAC_SECRET:hmacSecret,KIKIZ_TURNSTILE_SECRET:'qa-secret',SUPABASE_URL:'https://db.example.test',SUPABASE_SERVICE_ROLE_KEY:'qa-service-role'};
- const callLog=[];
- let answer={success:true,hostname:'mismatch.example.test',action:'kikiz_collaboration'};
+test('no credentials outside exact RPCs, redirects or partial configuration',async()=>{
+ const env={KIKIZ_SUBMISSIONS_ENABLED:'true',KIKIZ_ALLOWED_ORIGINS:origin,KIKIZ_PRIVACY_VERSION:privacyVersion,KIKIZ_RATE_HMAC_SECRET:hmacSecret,KIKIZ_ALTCHA_HMAC_SECRET:proofSecret,SUPABASE_URL:'https://db.example.test',SUPABASE_SERVICE_ROLE_KEY:'qa-service-role'};
+ const calls=[];
  const fetcher=async(url,init)=>{
-  const raw=JSON.parse(init.body);callLog.push({url,headers:init.headers,raw});
-  if(url.includes('siteverify'))return Response.json(answer);
-  if(url.includes('/rpc/'))return Response.json(true);
-  return new Response(null,{status:201});
+  assert.equal(init.redirect,'error');assert.equal(init.headers.Authorization,'Bearer qa-service-role');
+  assert.ok(!init.body.includes('captcha_token')&&!init.body.includes('derivedKey'));
+  calls.push(url);
+  return Response.json(url.endsWith('submit_kikiz_altcha')?'accepted':true);
  };
  const handler=createSubmissionHandler(runtimeDependencies(env,fetcher));
- assert.equal((await handler(req())).status,400);
- answer={success:true,hostname:'qa.example.test',action:'wrong-action'};
- assert.equal((await handler(req())).status,400);
- assert.ok(!callLog.some(c=>c.url.endsWith('/kikiz_submissions')));
- answer={success:true,hostname:'qa.example.test',action:'kikiz_collaboration'};
- assert.equal((await handler(req())).status,201);
- for(const call of callLog){
-  if(call.url.includes('siteverify')){
-   assert.equal(call.headers.Authorization,undefined);assert.equal(call.raw.secret,'qa-secret');assert.equal(call.raw.response,'qa-token');assert.equal(call.raw.email,undefined);
-  }else{
-   assert.equal(call.headers.Authorization,'Bearer qa-service-role');assert.equal(call.raw.captcha_token,undefined);assert.equal(call.raw.secret,undefined);
-  }
+ assert.equal((await handler(req(await solve(handler)))).status,201);
+ assert.deepEqual(calls,['reserve_kikiz_altcha','reserve_kikiz_form_slot','submit_kikiz_altcha'].map(s=>env.SUPABASE_URL+'/rest/v1/rpc/'+s));
+ for(const config of [{KIKIZ_ALLOWED_ORIGINS:'*'},{KIKIZ_ALLOWED_ORIGINS:'http://qa.example.test'},{KIKIZ_SUBMISSIONS_ENABLED:'false'},
+  {KIKIZ_ALTCHA_HMAC_SECRET:''},{KIKIZ_ALTCHA_HMAC_SECRET:'x'},{KIKIZ_ALTCHA_HMAC_SECRET:hmacSecret},
+  {SUPABASE_URL:'https://db.example.test/redirect'},{KIKIZ_PRIVACY_VERSION:''},{SUPABASE_SERVICE_ROLE_KEY:''}]){
+   assert.equal(runtimeDependencies({...env,...config},fetcher).enabled,false);
  }
- assert.equal(runtimeDependencies({...env,KIKIZ_ALLOWED_ORIGINS:'*'},fetcher).enabled,false);
- assert.equal(runtimeDependencies({...env,KIKIZ_ALLOWED_ORIGINS:'http://qa.example.test'},fetcher).enabled,false);
- assert.equal(runtimeDependencies({...env,KIKIZ_SUBMISSIONS_ENABLED:'false'},fetcher).enabled,false);
 });
