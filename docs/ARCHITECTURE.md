@@ -57,3 +57,23 @@ The check uses TypeScript resolution with `tsconfig.app.json`. It walks applicat
 Verified against `f3a6ccb` on Node 24.24.0. The graph contains 59 application modules and 152 local references, including 22 lazy imports and the local submission worker. There were zero cycles and zero boundary violations. Three fixtures passed, covering the accepted lazy route, type-only imports, a lazy cycle through shared code, eager admin access and unresolvable imports. The shared Supabase transport has 17 incoming references. It remains a candidate for contract testing before any extraction. No application refactor was needed.
 
 The graph records calls to the external-to-`src/` proof module without walking its internals. It does not cover package internals, arbitrary bundler plugins or generated chunks. It checks module boundaries, while authorization and published visibility remain covered by their runtime and database tests. Client and server DTO parity and a migration-wide contract inventory are still open. No package credit is added.
+
+## Public reader contracts and migration lineage
+
+Browser and SEO readers use the same four REST tables with explicit, audience-specific projections, a publishable key and a published status filter. The anonymous column ceiling is defined by `20261231201913_public_cms_read_columns.sql`. Manager operations retain their existing role and database authorization.
+
+| Data owner and interface | Migration lineage in order | Disposable verification |
+| --- | --- | --- |
+| Projects, project REST CRUD and private Storage | 20261231051741 foundation, 20261231051818 records, 20261231051839 grants, 20261231103730 public policy, 20261231112652 media/publication guards, 20261231112702 private objects | CMS least privilege, project media guards and private Storage suites |
+| Editorial CRUD, translations by group, and team profiles via REST | 20261231103743 editorial, 20261231112709 covers, 20261231113116 team, 20261231113532 privileges and foreign keys | Editorial RLS, cover, team and CMS least privilege suites |
+| Localized project copy, parent revision and `save_kikiz_project_translation` | 20261231133700 locale records, 20261231134900 editor, 20261231201913 invoker validator and public columns | Translation and revision tests, browser and 59-route SEO crawl |
+| Submission Edge, manager queue and service-only proof RPCs `reserve_kikiz_altcha` and `submit_kikiz_altcha` | 20261231115238 foundation, 20270101013143 proof claims and quotas | Secure submissions, ALTCHA SQL and Deno/PostgreSQL race tests |
+| Manager reporting RPCs for analytics, traffic, follow-up and Search Console | 20261231123200 analytics, 20261231124000 traffic, 20261231150044 cohort/retention, 20261231150954 Search Console import | Analytics, traffic, cohort/retention and Search Console SQL suites |
+
+CI applies all 19 migrations in filename order to a disposable database. The inventory tracks source history and leaves installed hosted versions unverified. No migration changed in this increment.
+
+The browser editorial list, detail and alternate queries now require nonblank body text, matching the existing SEO queries. The browser detail also rejects a blank body in a returned row. Previously, a row marked published with whitespace-only body could appear in the browser while SEO excluded it. List and alternate projections still omit the body.
+
+Run `node --test server/tests/public-data-contract.test.mjs`. Two tests exercise the actual readers with intercepted requests. They check 19 anonymous projections against the existing column grant migration, including explicit status and authorization headers. The editorial fixture checks publication, whitespace, absence and outages. The editorial fixture fails against the prior browser transport. The revised tests and nine existing SEO handler tests passed locally on Node 24.24.0.
+
+Delivery-specific DTO requirements still differ, including dates and complete localized media required for indexing. Complete field-by-field translation parity and upgrade from an identified deployed schema remain unverified. The tests exercise reader contracts with synthetic responses, and the existing SQL suites cover roles and grants. Package credit is unchanged pending the remaining evidence.

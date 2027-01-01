@@ -265,20 +265,20 @@ export async function deleteEditorialEntry(entry: EditorialEntry): Promise<void>
   if (!rows?.[0]) throw new Error('نوشته حذف نشد. فهرست را دوباره بارگیری کنید.')
 }
 export async function listPublishedEditorial(kind: EditorialKind, locale: EditorialLocale, signal?: AbortSignal): Promise<EditorialSummary[]> {
-  const params = new URLSearchParams({select:'id,kind,pillar,locale,slug,title,summary,status,published_at,event_starts_at',kind:'eq.'+kind,locale:'eq.'+locale,status:'eq.published',order:'published_at.desc,slug.asc'})
+  const params = new URLSearchParams({select:'id,kind,pillar,locale,slug,title,summary,status,published_at,event_starts_at',kind:'eq.'+kind,locale:'eq.'+locale,status:'eq.published',body:'match.[^[:space:]]',order:'published_at.desc,slug.asc'})
   const rows = await request('/rest/v1/editorial_entries?'+params.toString(), {signal}) as EditorialSummary[]
   // Defensive filtering complements (never replaces) server-side RLS.
   return rows.filter(row => row.status === 'published' && row.kind === kind && row.locale === locale && (kind!=='event'||Number.isFinite(Date.parse(row.event_starts_at??''))))
 }
 export async function getPublishedEditorial(kind: EditorialKind, locale: EditorialLocale, slug: string, signal?: AbortSignal): Promise<EditorialEntry | null> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 120) return null
-  const params = new URLSearchParams({select:publicEditorialFields,kind:'eq.'+kind,locale:'eq.'+locale,slug:'eq.'+slug,status:'eq.published',limit:'1'})
+  const params = new URLSearchParams({select:publicEditorialFields,kind:'eq.'+kind,locale:'eq.'+locale,slug:'eq.'+slug,status:'eq.published',body:'match.[^[:space:]]',limit:'1'})
   const rows = await request('/rest/v1/editorial_entries?'+params.toString(), {signal}) as EditorialEntry[]
-  return rows.find(row => row.status === 'published' && row.kind === kind && row.locale === locale && row.slug === slug && (kind!=='event'||Number.isFinite(Date.parse(row.event_starts_at??'')))) ?? null
+  return rows.find(row => row.status === 'published' && row.kind === kind && row.locale === locale && row.slug === slug && !!row.body?.trim() && (kind!=='event'||Number.isFinite(Date.parse(row.event_starts_at??'')))) ?? null
 }
 export async function listPublishedTranslations(kind: EditorialKind, group: string, signal?: AbortSignal): Promise<EditorialTranslation[]> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(group)) return []
-  const params = new URLSearchParams({select:'locale,kind,status,slug',kind:'eq.'+kind,translation_group:'eq.'+group,status:'eq.published',limit:'4'})
+  const params = new URLSearchParams({select:'locale,kind,status,slug',kind:'eq.'+kind,translation_group:'eq.'+group,status:'eq.published',body:'match.[^[:space:]]',limit:'4'})
   const rows = await request('/rest/v1/editorial_entries?'+params.toString(), {signal}) as EditorialTranslation[]
   return rows.filter(row => row.status === 'published' && row.kind === kind)
 }

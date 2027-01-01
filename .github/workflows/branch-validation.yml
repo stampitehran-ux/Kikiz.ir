@@ -35,6 +35,8 @@ jobs:
         run: |
           node scripts/check-architecture.mjs
           node --test scripts/check-architecture.test.mjs
+      - name: Verify browser and SEO public read contracts
+        run: node --test server/tests/public-data-contract.test.mjs
       - name: Verify submission handler validation and fail-closed behavior
         run: node --experimental-strip-types --test supabase/tests/submission-handler.test.mjs supabase/tests/traffic-handler.test.mjs server/tests/seo-handler.test.mjs tests/insights-rules.test.mjs
       - name: Set up Deno for Edge Runtime validation
