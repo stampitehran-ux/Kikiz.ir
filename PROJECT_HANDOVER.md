@@ -274,3 +274,38 @@ Local QA used synthetic data on loopback with Chromium 131. Tests sample the pai
 A local sweep through the actual home routes measured 22 text elements across four locales, ten widths (320–1440 px) and both System palettes. All 80 layouts kept the copy on the solid background with minimum contrast 8.89:1 (rounded) and no horizontal overflow. Both Projects and THINKS links opened in all four languages. The review build passed 20 targeted browser tests, including the sticky project sequence. The candidate passed 31 Node tests, including 59 canonical fixture URLs, and 42 axe states had zero detected violations. Axe left 314 contrast occurrences across the site for manual review, none in this chapter.
 
 Initial candidate JS/CSS totalled 138,784 Brotli bytes (baseline 138,316) and stayed within budget. No new dependencies. Full push CI remains the gate for this commit. No private preview refresh, hosted data test, public deployment or indexing change. Physical devices, assistive technology and owner acceptance remain open.
+
+## 2027-01-01 — Workstream A security handover
+
+The owner approved the expanded ROADMAP.md appendix on 2026-12-31 at 20:46 Tehran. The acceptance ledger now counts #1–19 and #21–28. Record criteria and the Definition of Done in QA_PROTOCOL.md before each package. Reconcile tests, reviews, documentation, limitations and verified branch CI before awarding credit. #20 remains the owner release gate. Development stands at **15/27 (55.6%)**, historically **15/20 (75%)**. The final environment is undecided and **0/12 readiness gates are certified**. No final assessment has taken place. This change is one part of #22.
+
+### Owner-assisted evidence from nonproduction
+
+The manager created, edited and deleted a test draft and uploaded a cover in the private draft workflow. Anonymous draft and object metadata requests were denied. Actual owner logout left zero sessions and zero unrevoked refresh tokens. The confirmed ordinary account's sign-in is evidenced by `last_sign_in_at` at 16:55 UTC on 2026-12-31. The UI refused manager access. Zero sessions and zero unrevoked refresh tokens remained for that account. Prior SQL checks also rejected a nonmanager. This closes #2. Retain remaining test accounts and records until authorized. No hosted publish/unpublish was verified. The last development count was zero published projects.
+
+### Changes and deployment dependencies
+
+The [parent](https://github.com/stampitehran-ux/Kikiz.ir/commit/561877a5513fffd9028c4c4fc817521a6643d404) passed [CI 222](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53006430836). Workstream A used `gpt-6.3-astra` with `max` reasoning. The prior homepage work passed [CI 221](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52995952344). This increment changes CMS queries in `src/lib/supabase.ts`, adds one forward migration and extends two existing regression suites. Auth/session, CAPTCHA, analytics, SEO implementation, dependencies and workflow configuration are unchanged.
+
+The last documented development schema contains the first eight migrations through `20261231112709_editorial_media_covers`. The branch order after that checkpoint is below. Confirm actual applied history and effective grants before planning any test rollout. This list does not authorize running pending migrations.
+
+| Version and file stem | Relevance to the column fix |
+|---|---|
+| `20261231113116_team_members_cms` | Creates the team table and its policies. |
+| `20261231113532_cms_least_privilege_and_fk_indexes` | Depends on the team audit table and includes a table-wide project SELECT. It must precede the new restriction. |
+| `20261231115238_secure_submission_foundation` | Separate forms approval. |
+| `20261231123200_admin_analytics_summary` | Separate manager analytics approval. |
+| `20261231124000_privacy_traffic_aggregates` | Separate consent and analytics approval. |
+| `20261231133700_project_locale_records` | Creates translations and the invoker validator replaced by this fix. |
+| `20261231134900_project_translation_editor` | Provides the manager save RPC exercised with these grants. |
+| `20261231150044_analytics_cohort_and_retention` | Separate analytics and retention approval. |
+| `20261231150954_manager_search_console_import` | Separate source-import approval. |
+| `20261231201913_public_cms_read_columns` | Requires all four CMS tables and the translation validator. Existing SQL files stay intact. |
+
+### Owner-gated acceptance in an isolated test environment
+
+1. Keep projects unpublished on the hosted environment. Reconcile the migration ledger, review the exact scope with the owner, and prepare a restorable test snapshot. The new migration cannot run alone against the eight-version baseline. A disposable replay of those eight versions followed by 20261231113116 → 20261231113532 → 20261231133700 → 20261231134900 → 20261231201913 passed the CMS tests. This scoped order avoids the unrelated forms and analytics migrations. Review version history and future reconciliation before considering any selective rollout.
+2. After approval, coordinate the compatible frontend with the reviewed SQL. Existing wildcard readers will fail closed under the new grants. Verify column grants, enabled RLS, audit isolation, media policies and the invoker trigger. Do not enable Edge functions, data collection or publication implicitly.
+3. With owner-approved synthetic content only, test a private draft and cover. Require anonymous and ordinary users to be denied both actor fields, whole-row access, draft visibility and audit data. Require manager edit and translation saves with revision checks. Stop if any access boundary fails.
+4. Only with separate approval for controlled publication, verify public list/detail, translation freshness, SEO and linked media. Recheck denied actor projections on the published row. Unpublish immediately and verify links, rows, translations and media are inaccessible. End sessions and record aggregate evidence without identities. Retain records and accounts pending cleanup approval.
+5. On failure, freeze publication, preserve restricted grants and use the last compatible client or a reviewed corrective migration. Do not restore broad public SELECT. Production, preview refresh, main, infrastructure and release remain outside this work.

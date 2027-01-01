@@ -49,3 +49,13 @@ For every new KIKIZ Codex development task explicitly select `gpt-6.3-astra`. De
 
 ## Homepage chapter 04
 The light homepage lacked the approved change of tone. Use the existing process section between Projects and KIKIZ THINKS. Keep the two gradients in separate, noninteractive margins and all writing on solid navy. Let the existing drawing follow its own viewport position. This leaves theme preference, project pinning, route semantics and published content intact.
+
+## 2027-01-01 · Public CMS columns and acceptance
+
+On 2026-12-31 at 20:46 Tehran the owner approved the 27-package development ledger in ROADMAP.md. Keep original #20 in the separate release process. Before each package define its acceptance criteria, failure cases and Definition of Done. Record actual test environments, limitations, review, documentation and commit-specific CI before counting it. The original 15/20 (75%) reconciles to 15/27 (55.6%). No final-host gate has been assessed or certified.
+
+Accept #2 on owner-assisted nonproduction evidence. Manager draft create/edit/delete and cover upload succeeded. Anonymous draft and metadata reads were denied. Owner logout and the confirmed ordinary account's denied manager attempt left zero sessions and zero unrevoked refresh tokens per tested account. Ordinary sign-in was confirmed at 16:55 UTC on 2026-12-31 and previous role SQL also denied unauthorized access. Preserve remaining fixtures and accounts pending approval.
+
+For #22 use explicit column grants alongside RLS. Publication controls row visibility. The API also needs a column boundary because anyone can choose their own REST projection. Keep the current tables and trusted role model. Managers retain necessary lifecycle fields, write attribution and restricted audit access. The translation validator reads only parent status, revision, quote, cover and gallery with invoker privileges. Explicit mutation responses preserve revision checks without requesting actor IDs. This avoids a new API surface or elevated function privileges.
+
+The development database last had zero published projects. The client and migration must pass the hosted acceptance sequence in PROJECT_HANDOVER.md before controlled publication. No hosted change, release approval or #22 completion follows from this decision.

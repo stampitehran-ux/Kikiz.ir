@@ -149,9 +149,15 @@ export async function signOut():Promise<boolean> {
   storeSession(null) // fail closed locally even if the network is unavailable
   return session?revokeLocalToken(session.access_token):true
 }
+// Keep response projections aligned with the CMS column grants. Actor IDs
+// are write-only here, even for managers. Audit reads have separate RLS.
+const publicProjectFields='id,slug,name,category,status,intro,challenge,approach,services,outcomes,hero_media_path,gallery,quote,seo_title,seo_description,sort_order,updated_at'
+const managerProjectFields=publicProjectFields+',created_at,published_at'
+
 export async function getProjects(includeArchived = false): Promise<ProjectRecord[]> {
-  const query = includeArchived ? 'select=*&order=sort_order.asc,name.asc' : 'select=*&status=neq.archived&order=sort_order.asc,name.asc'
-  return request('/rest/v1/projects?' + query, {}, includeArchived) as Promise<ProjectRecord[]>
+  const query = new URLSearchParams({select:includeArchived ? managerProjectFields : publicProjectFields,order:'sort_order.asc,name.asc'})
+  if (!includeArchived) query.set('status','eq.published')
+  return request('/rest/v1/projects?' + query.toString(), {}, includeArchived) as Promise<ProjectRecord[]>
 }
 export type PublicProjectSummary = Pick<ProjectRecord,'id'|'slug'|'name'|'category'|'intro'|'status'|'sort_order'|'hero_media_path'|'updated_at'>
 export async function getPublishedProjects(signal?:AbortSignal,homeOnly=false):Promise<PublicProjectSummary[]>{
@@ -163,7 +169,7 @@ export async function getPublishedProjects(signal?:AbortSignal,homeOnly=false):P
 }
 export async function getProjectBySlug(slug:string,signal?:AbortSignal):Promise<ProjectRecord|null>{
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return null
-  const filters=new URLSearchParams({select:'*',slug:'eq.'+slug,status:'eq.published',limit:'1'})
+  const filters=new URLSearchParams({select:publicProjectFields,slug:'eq.'+slug,status:'eq.published',limit:'1'})
   const rows=await request('/rest/v1/projects?'+filters.toString(),{signal,cache:'no-store'}) as ProjectRecord[]
   return rows.find(row=>row.status==='published'&&row.slug===slug&&!!row.intro?.trim())??null
 }
@@ -174,21 +180,21 @@ export async function saveProject(record: ProjectRecord): Promise<ProjectRecord>
   const isExisting=Boolean(record.id&&record.id!=='__new__')
   const {slug,name,category,status,intro,challenge,approach,services,outcomes,hero_media_path,gallery,quote,seo_title,seo_description,sort_order,published_at}=record
   const payload={slug,name,category,status,intro,challenge,approach,services,outcomes,hero_media_path,gallery,quote,seo_title,seo_description,sort_order,published_at,updated_by:readSession()?.user.id,created_by:isExisting?undefined:readSession()?.user.id}
-  const filters=new URLSearchParams()
+  const filters=new URLSearchParams({select:managerProjectFields})
   if(isExisting){
     filters.set('id','eq.'+record.id)
     if(record.updated_at)filters.set('updated_at','eq.'+record.updated_at)
   }
-  const rows=await request('/rest/v1/projects'+(isExisting?'?'+filters.toString():''),{
+  const rows=await request('/rest/v1/projects?'+filters.toString(),{
     method:isExisting?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)
   },true) as ProjectRecord[]
   if(!rows?.[0])throw new Error('پرونده ذخیره نشد. ممکن است نسخه جدیدتری وجود داشته باشد؛ فهرست را دوباره بارگیری کنید.')
   return rows[0]
 }
 export async function removeProject(id:string,updatedAt?:string){
-  const filters=new URLSearchParams({id:'eq.'+id})
+  const filters=new URLSearchParams({select:'id',id:'eq.'+id})
   if(updatedAt)filters.set('updated_at','eq.'+updatedAt)
-  const rows=await request('/rest/v1/projects?'+filters.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true) as ProjectRecord[]
+  const rows=await request('/rest/v1/projects?'+filters.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true) as Pick<ProjectRecord,'id'>[]
   if(!rows?.[0])throw new Error('پرونده حذف نشد؛ فهرست را دوباره بارگیری کنید.')
 }
 export async function uploadProjectImage(file: File, slug: string) {
@@ -225,19 +231,23 @@ export async function downloadProjectMedia(path:string,admin=false,signal?:Abort
 
 // All editorial writes use the same verified admin session and explicit fields.
 // The database, not the browser, sets lifecycle timestamps and enforces RLS.
+const publicEditorialFields='id,translation_group,locale,kind,pillar,slug,title,summary,body,seo_title,seo_description,status,event_starts_at,published_at,cover_media_path,cover_alt'
+const managerEditorialFields=publicEditorialFields+',created_at,updated_at'
+
 export async function listAdminEditorial(kind: EditorialKind): Promise<EditorialEntry[]> {
-  const query = new URLSearchParams({select:'*',kind:'eq.'+kind,order:'updated_at.desc'})
+  const query = new URLSearchParams({select:managerEditorialFields,kind:'eq.'+kind,order:'updated_at.desc'})
   return request('/rest/v1/editorial_entries?'+query.toString(),{},true) as Promise<EditorialEntry[]>
 }
 export async function saveEditorialEntry(entry: EditorialEntry): Promise<EditorialEntry> {
   const { id, translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at, updated_at, cover_media_path, cover_alt } = entry
   const payload = { translation_group, locale, kind, pillar, slug, title, summary, body, seo_title, seo_description, status, event_starts_at, cover_media_path, cover_alt }
-  const filters = new URLSearchParams({kind:'eq.'+kind})
+  const filters = new URLSearchParams({select:managerEditorialFields})
   if (id) {
+    filters.set('kind','eq.'+kind)
     filters.set('id','eq.'+id)
     if (updated_at) filters.set('updated_at','eq.'+updated_at)
   }
-  const rows = await request('/rest/v1/editorial_entries'+(id?'?'+filters.toString():''), {
+  const rows = await request('/rest/v1/editorial_entries?'+filters.toString(), {
     method:id?'PATCH':'POST',
     headers:{Prefer:'return=representation'},
     body:JSON.stringify(payload),
@@ -247,11 +257,11 @@ export async function saveEditorialEntry(entry: EditorialEntry): Promise<Editori
 }
 export async function deleteEditorialEntry(entry: EditorialEntry): Promise<void> {
   if (!entry.id) throw new Error('این نوشته هنوز ذخیره نشده است.')
-  const filters = new URLSearchParams({id:'eq.'+entry.id,kind:'eq.'+entry.kind})
+  const filters = new URLSearchParams({select:'id',id:'eq.'+entry.id,kind:'eq.'+entry.kind})
   if (entry.updated_at) filters.set('updated_at','eq.'+entry.updated_at)
   const rows = await request('/rest/v1/editorial_entries?'+filters.toString(),{
     method:'DELETE',headers:{Prefer:'return=representation'}
-  },true) as EditorialEntry[]
+  },true) as Pick<EditorialEntry,'id'>[]
   if (!rows?.[0]) throw new Error('نوشته حذف نشد. فهرست را دوباره بارگیری کنید.')
 }
 export async function listPublishedEditorial(kind: EditorialKind, locale: EditorialLocale, signal?: AbortSignal): Promise<EditorialSummary[]> {
@@ -262,7 +272,7 @@ export async function listPublishedEditorial(kind: EditorialKind, locale: Editor
 }
 export async function getPublishedEditorial(kind: EditorialKind, locale: EditorialLocale, slug: string, signal?: AbortSignal): Promise<EditorialEntry | null> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 120) return null
-  const params = new URLSearchParams({select:'*',kind:'eq.'+kind,locale:'eq.'+locale,slug:'eq.'+slug,status:'eq.published',limit:'1'})
+  const params = new URLSearchParams({select:publicEditorialFields,kind:'eq.'+kind,locale:'eq.'+locale,slug:'eq.'+slug,status:'eq.published',limit:'1'})
   const rows = await request('/rest/v1/editorial_entries?'+params.toString(), {signal}) as EditorialEntry[]
   return rows.find(row => row.status === 'published' && row.kind === kind && row.locale === locale && row.slug === slug && (kind!=='event'||Number.isFinite(Date.parse(row.event_starts_at??'')))) ?? null
 }
@@ -285,11 +295,15 @@ export async function listProjectMedia(folder:string,offset=0,search='',signal?:
   return rows.filter(row=>row&&typeof row.name==='string'&&(row.id===null||typeof row.id==='string'))
 }
 
+const publicTeamFields='id,slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status'
+const managerTeamFields=publicTeamFields+',created_at,updated_at,published_at'
+
 export async function listTeamMembers(signal?:AbortSignal):Promise<import('./team').TeamMember[]>{
-  return request('/rest/v1/team_members?select=*&order=locale.asc,sort_order.asc,name.asc,slug.asc',{signal},true)
+  const query=new URLSearchParams({select:managerTeamFields,order:'locale.asc,sort_order.asc,name.asc,slug.asc'})
+  return request('/rest/v1/team_members?'+query.toString(),{signal},true)
 }
 export async function getPublishedTeam(locale:EditorialLocale,signal?:AbortSignal,homeOnly=false):Promise<import('./team').TeamMember[]>{
-  const filters=new URLSearchParams({select:'id,slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status',locale:'eq.'+locale,status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
+  const filters=new URLSearchParams({select:publicTeamFields,locale:'eq.'+locale,status:'eq.published',order:'sort_order.asc,name.asc,slug.asc'})
   if(homeOnly)filters.set('limit','6')
   const rows=await request('/rest/v1/team_members?'+filters.toString(),{signal,cache:'no-store'}) as import('./team').TeamMember[]
   const published=rows.filter(t=>t.locale===locale&&t.status==='published'&&!!t.name?.trim()&&!!t.role_title?.trim())
@@ -298,15 +312,15 @@ export async function getPublishedTeam(locale:EditorialLocale,signal?:AbortSigna
 }
 export async function saveTeamMember(t:import('./team').TeamMember):Promise<import('./team').TeamMember>{
   const {id,slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status,updated_at}=t
-  const filters=new URLSearchParams()
+  const filters=new URLSearchParams({select:managerTeamFields})
   if(id){filters.set('id','eq.'+id);if(updated_at)filters.set('updated_at','eq.'+updated_at)}
-  const data=await request('/rest/v1/team_members'+(id?'?'+filters.toString():''),{method:id?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status})},true)
+  const data=await request('/rest/v1/team_members?'+filters.toString(),{method:id?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({slug,locale,name,role_title,bio,portrait_path,portrait_alt,sort_order,status})},true)
   if(!data?.[0])throw new Error('پرونده ذخیره نشد؛ ممکن است نسخه جدیدتری وجود داشته باشد.')
   return data[0]
 }
 export async function deleteTeamMember(t:import('./team').TeamMember){
   if(!t.id)throw new Error('پرونده هنوز ذخیره نشده است.')
-  const filters=new URLSearchParams({id:'eq.'+t.id})
+  const filters=new URLSearchParams({select:'id',id:'eq.'+t.id})
   if(t.updated_at)filters.set('updated_at','eq.'+t.updated_at)
   const data=await request('/rest/v1/team_members?'+filters.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true)
   if(!data?.[0])throw new Error('حذف تأیید نشد؛ فهرست را دوباره بارگیری کنید.')
@@ -338,10 +352,13 @@ export async function getAdminTraffic(period:import('./analytics').AnalyticsPeri
  return parseTraffic(await request('/rest/v1/rpc/kikiz_admin_traffic',{method:'POST',body:JSON.stringify({p_days:period}),signal,cache:'no-store'},true),period)
 }
 
+const translationSummaryFields='project_id,locale,name,category,intro,status,source_updated_at,seo_title,seo_description,media_copy'
+const translationDetailFields=translationSummaryFields+',challenge,approach,services,outcomes,quote_text,quote_attribution,quote_role'
+
 // Authenticated manager workflow. The RPC locks and compares the source
 // revision in the same transaction as the write, plus optimistic copy revision.
 export async function listAdminProjectTranslations(projectId:string,signal?:AbortSignal):Promise<import('./project-translations').ProjectTranslation[]>{
- const query=new URLSearchParams({select:'*',project_id:'eq.'+projectId,order:'locale.asc'})
+ const query=new URLSearchParams({select:translationDetailFields+',created_at,updated_at,published_at',project_id:'eq.'+projectId,order:'locale.asc'})
  return request('/rest/v1/project_translations?'+query.toString(),{signal},true)
 }
 export async function saveProjectTranslation(t:import('./project-translations').ProjectTranslation,parentRevision:string):Promise<import('./project-translations').ProjectTranslation>{
@@ -352,7 +369,7 @@ export async function saveProjectTranslation(t:import('./project-translations').
 }
 export async function deleteProjectTranslation(t:import('./project-translations').ProjectTranslation){
  if(!t.updated_at)throw new Error('ترجمه هنوز ذخیره نشده است.')
- const q=new URLSearchParams({project_id:'eq.'+t.project_id,locale:'eq.'+t.locale,updated_at:'eq.'+t.updated_at})
+ const q=new URLSearchParams({select:'project_id,locale',project_id:'eq.'+t.project_id,locale:'eq.'+t.locale,updated_at:'eq.'+t.updated_at})
  const rows=await request('/rest/v1/project_translations?'+q.toString(),{method:'DELETE',headers:{Prefer:'return=representation'}},true)
  if(!Array.isArray(rows)||rows.length!==1||rows[0].project_id!==t.project_id||rows[0].locale!==t.locale)throw new Error('حذف تأیید نشد؛ بازخوانی کنید.')
 }
@@ -362,7 +379,7 @@ export async function deleteProjectTranslation(t:import('./project-translations'
 export async function listPublicProjectTranslations(ids:string[],detail=false,signal?:AbortSignal,onlyLocale?:'en'|'ar'|'zh'):Promise<import('./project-translations').PublicTranslation[]>{
  const valid=[...new Set(ids.filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))];
  const result:import('./project-translations').PublicTranslation[]=[]
- const select='project_id,locale,name,category,intro,status,source_updated_at,seo_title,seo_description,media_copy'+(detail?',challenge,approach,services,outcomes,quote_text,quote_attribution,quote_role':'')
+ const select=detail?translationDetailFields:translationSummaryFields
  for(let i=0;i<valid.length;i+=40){const batch=valid.slice(i,i+40),q=new URLSearchParams({select,project_id:'in.('+batch.join(',')+')',status:'eq.published',order:'project_id.asc,locale.asc',limit:String(batch.length*3)})
   if(onlyLocale)q.set('locale','eq.'+onlyLocale)
   const controller=new AbortController(),abort=()=>controller.abort()

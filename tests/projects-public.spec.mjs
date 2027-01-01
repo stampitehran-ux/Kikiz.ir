@@ -9,33 +9,48 @@ async function mockProjects(page,initial=[],failPublic=false){
   await page.route('**/auth/v1/logout?scope=local',route=>route.fulfill({status:204}));
   await page.route('**/rest/v1/projects**',async route=>{
     const req=route.request(),url=new URL(req.url()),params=url.searchParams;
+    // Simulate PostgREST's explicit return projection, including on writes.
+    // A full response here would conceal a missing field or an unsafe wildcard.
+    const fields=(params.get('select')??'').split(',');
+    expect(fields).toContain('id');
+    for(const field of fields)expect(field).toMatch(/^[a-z_]+$/);
+    expect(fields).not.toContain('created_by');
+    expect(fields).not.toContain('updated_by');
+    if(req.method()==='DELETE')expect(fields).toEqual(['id']);
+    else expect(fields).toContain('updated_at');
+    const project=row=>Object.fromEntries(fields.filter(key=>Object.hasOwn(row,key)).map(key=>[key,row[key]]));
     if(req.method()==='GET'){
       if(params.get('status')==='eq.published'){
-        expect(req.headers().authorization).not.toContain('qa-project-token');
+        expect(req.headers().authorization).toBe('Bearer '+req.headers().apikey);
+        expect(fields).not.toContain('created_at');
+        expect(fields).not.toContain('published_at');
+        if(params.has('slug'))expect(fields).toEqual(expect.arrayContaining(['intro','gallery','quote','challenge','approach','outcomes','services','seo_title','seo_description']));
         publicRequests.push(Object.fromEntries(params.entries()));
         if(failPublic)return response(route,{message:'internal test database failure'},500);
         const slug=params.get('slug')?.slice(3);
         // Return nonpublished fixtures too to verify the client rejects them.
-        return response(route,slug?rows.filter(row=>row.slug===slug):rows);
+        return response(route,(slug?rows.filter(row=>row.slug===slug):rows).map(project));
       }
       expect(req.headers().authorization).toBe('Bearer qa-project-token');
-      return response(route,rows);
+      return response(route,rows.map(project));
     }
     expect(req.headers().authorization).toBe('Bearer qa-project-token');
     if(req.method()==='POST'){
       const created={...req.postDataJSON(),id:'qa-new',created_at:stamp(),updated_at:stamp()};
-      rows.push(created);return response(route,[created],201);
+      expect(created).toMatchObject({created_by:'qa-admin',updated_by:'qa-admin'});
+      rows.push(created);return response(route,[project(created)],201);
     }
     const before=rows.find(row=>params.get('id')==='eq.'+row.id);
     if(req.method()==='PATCH'){
       if(!before||params.get('updated_at')&&params.get('updated_at')!=='eq.'+before.updated_at)return response(route,[]);
       const after={...before,...req.postDataJSON(),updated_at:stamp()};
-      rows.splice(rows.indexOf(before),1,after);return response(route,[after]);
+      expect(after.updated_by).toBe('qa-admin');
+      rows.splice(rows.indexOf(before),1,after);return response(route,[project(after)]);
     }
     if(req.method()==='DELETE'){
       if(!before||params.get('updated_at')&&params.get('updated_at')!=='eq.'+before.updated_at)return response(route,[]);
       rows.splice(rows.indexOf(before),1);
-      return response(route,[before]);
+      return response(route,[project(before)]);
     }
     return response(route,[]);
   });
@@ -160,4 +175,45 @@ test('below-fold project media defers network download until near the viewport a
  await page.route('**/storage/v1/object/authenticated/project-media/qa-deferred/cover.png',r=>{reads++;expect(r.request().headers().authorization).not.toContain('qa-project-token');return r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=','base64')})});
  await page.goto('/');await expect(page.locator('.v8-project-card h3')).toContainText('QA deferred');await expect(page.locator('.v8-project-card .project-media-state')).toBeAttached();expect(reads).toBe(0);
  await page.locator('.v8-project-card').scrollIntoViewIfNeeded();await expect(page.getByAltText('QA deferred')).toHaveAttribute('src',/^blob:/);expect(reads).toBe(1);
+});
+
+test('translated projects, editorial alternates and team use only public columns with a manager session present',async({page})=>{
+  const id='00000000-0000-4000-8000-000000000018';
+  const parent={...record('qa-projection','QA original','published'),id};
+  await mockProjects(page,[parent]);
+  await page.addInitScript(()=>localStorage.setItem('kikiz-admin-auth-v1',JSON.stringify({
+    access_token:'qa-project-token',refresh_token:'qa-project-refresh',expires_at:9876543210,
+    user:{id:'qa-admin',app_metadata:{role:'kikiz_admin'}}
+  })));
+  const story={id,translation_group:id,locale:'fa',kind:'article',pillar:null,slug:'qa-story',
+    title:'QA story',summary:'QA summary',body:'QA content',status:'published',published_at:stamp(),
+    event_starts_at:null,seo_title:'QA title',seo_description:'QA description',cover_media_path:null,cover_alt:''};
+  const fixtures={
+    project_translations:[{project_id:id,locale:'en',name:'QA translated',category:'QA',intro:'QA intro',
+      challenge:'QA challenge',approach:'QA approach',services:[],outcomes:[],media_copy:[],
+      quote_text:'',quote_attribution:'',quote_role:'',seo_title:'QA title',seo_description:'QA description',
+      source_updated_at:parent.updated_at,status:'published'}],
+    editorial_entries:[story,{...story,locale:'en',slug:'qa-english'}],
+    team_members:[{id,slug:'qa-profile',locale:'fa',name:'QA profile',role_title:'QA role',bio:'QA bio',
+      portrait_path:null,portrait_alt:'',sort_order:10,status:'published'}]
+  };
+  for(const [table,records] of Object.entries(fixtures)){
+    await page.route('**/rest/v1/'+table+'?*',route=>{
+      const request=route.request(),params=new URL(request.url()).searchParams;
+      expect(request.method()).toBe('GET');
+      expect(request.headers().authorization).toBe('Bearer '+request.headers().apikey);
+      expect(params.get('status')).toBe('eq.published');
+      const fields=(params.get('select')??'').split(',');
+      for(const field of fields)expect(Object.hasOwn(records[0],field),table+'.'+field).toBe(true);
+      const rows=records.filter(row=>!params.has('slug')||params.get('slug')==='eq.'+row.slug);
+      return response(route,rows.map(row=>Object.fromEntries(fields.map(key=>[key,row[key]]))));
+    });
+  }
+  await page.goto('/en/projects/qa-projection');
+  await expect(page.locator('.project-detail-title-wrap h1')).toContainText('QA translated');
+  await expect(page.locator('.project-detail-content')).toContainText('QA challenge');
+  await page.goto('/articles/fa/qa-story');
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href','https://kikiz.ir/articles/en/qa-english');
+  await page.goto('/team');
+  await expect(page.getByRole('heading',{name:'QA profile'})).toBeVisible();
 });

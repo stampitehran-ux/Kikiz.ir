@@ -1,20 +1,33 @@
-# KIKIZ progress register — 2026-12-31
-This is a transparent milestone-count measure of CI-verified branch development, not elapsed effort, production readiness, or live integration. Twenty work packages count equally; a partially implemented package is not counted. Live integration and owner acceptance are separate gates; a mocked browser suite cannot prove hosted writes. Security, SEO, access and performance must be considered throughout, not deferred.
+# KIKIZ progress register — 2027-01-01
+## Current checkpoint
+
+The owner approved the expanded [roadmap](ROADMAP.md#expanded-owner-approved-roadmap--2026-12-31-2041-tehran) on 2026-12-31 at 20:46 Tehran. The appendix was prepared at 20:41. Earlier entries below describe their own checkpoints.
+
+- **Development Completion is 15/27 (55.6%).** Count #1–19 and #21–28 equally. Packages #1–11 and #16–19 have credit. Each partial package earns zero. #12–15 include their expanded scope once. Workstream A addresses one part of #22 and adds no credit.
+- **The original plan reached 15/20 (75%)** after owner-assisted nonproduction Auth acceptance. Keep this as historical context.
+- **Production Readiness has 0/12 final gates certified.** The final candidate and host remain unidentified. Assessment is pending. #20 tracks release and explicit owner acceptance separately.
+- For every package, record acceptance criteria and the Definition of Done in [QA_PROTOCOL.md](QA_PROTOCOL.md) before implementation. Require review, documentation, relevant executable evidence and verified CI on the exact commit. Keep hosted approval gates separate.
+
+### Owner-verified development evidence on 2026-12-31
+
+A real manager created, edited and deleted a synthetic private draft and uploaded a cover during the private draft exercise. Anonymous reads of the draft and object metadata were denied. After owner logout there were zero sessions and zero unrevoked refresh tokens for that account. A confirmed ordinary account recorded a real sign-in at 16:55 UTC, was refused the manager UI and had zero remaining sessions and zero unrevoked refresh tokens. Earlier role SQL also denied nonmanager access. Retain remaining test records and accounts pending authorization.
+
+The last verified development count was **zero published projects**. The column restriction is staged in `20261231201913_public_cms_read_columns.sql`. Hosted application, verification of the effective grants and a separately approved publication cycle remain open. [CI 222](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53006430836) verified the parent `561877a`. The post-change run belongs to the implementing commit.
 
 | # | Work package | CI-verified branch milestone | Hosted/remaining gate |
 |---|---|---|---|
 | 1 | Existing architecture, six handover docs, CI audit | Complete | Update docs every stage |
-| 2 | Authentication and manager access | Partial | Owner role/email confirmed; server-checked local session and scoped logout staged; backend signup disabled and verified; PKCE recovery and actual password sign-in verified; real owner logout and non-admin acceptance pending |
-| 3 | Project CMS and published archive | Complete | Hosted schema active; real manager draft insert/update verified; publish/unpublish/delete pending |
+| 2 | Authentication and manager access | Complete | Owner login/logout, ordinary-account denial and revocation evidence recorded above. Advanced session and MFA work remains in #22. |
+| 3 | Project CMS and published archive | Complete | Real private draft create/edit/delete verified. Keep hosted publish/unpublish gated on the column fix and owner approval. |
 | 4 | KIKIZ THINKS editorial CMS/readers | Complete | Hosted schema active; real owner content/write pending |
 | 5 | Articles and news/events CMS/readers | Complete | Hosted schema active; real owner content/write pending |
-| 6 | Media safeguards, private reads, shared library | Complete | Three migrations applied; actual authenticated upload/download and access test with file pending |
+| 6 | Media safeguards, private reads, shared library | Complete | Private cover upload and anonymous metadata denial verified. Recheck actual media access across an approved publication cycle. |
 | 7 | Team CMS and profiles | Complete | Team schema staged only; owner content and hosted integration pending |
 | 8 | Candidate-facing Talent Network landing | Complete | No submissions yet |
 | 9 | Recruitment form + secure submission | Complete | Hosted schema/Edge, privacy and real CAPTCHA pending |
 | 10 | Collaboration/project inquiry form + secure submission | Complete | Hosted schema/Edge, privacy and real CAPTCHA pending |
 | 11 | Admin submission status pipeline | Complete | Hosted schema and actual manager access pending |
-| 12 | CAPTCHA, rate limiting, spam/PII protection | Partial | Staged server validation/caps; provider, privacy and real in-region verification pending |
+| 12 | CAPTCHA, rate limiting, spam/PII protection | Partial | Local ALTCHA open-source core approved. Keep Turnstile off. Privacy, replay controls and in-region acceptance remain open. |
 | 13 | Analytics and admin dashboard | Partial | Staged operational/opt-in traffic, mature intake-to-contact and manager-imported Search Console totals; actual visitor attribution, verified source imports, approved retention and activation pending |
 | 14 | AI insights with supported hypotheses | Partial | Staged deterministic evidence cards and strict evidence-ID ranking contract; actual model/provider/cost/privacy approval and real test pending |
 | 15 | Technical/content SEO and discoverability | Partial | Staged guarded HTML-first adapter, published-only sitemap and full synthetic crawl matrix; actual host, approved locale/content, Search Console and real crawl pending |
@@ -22,7 +35,17 @@ This is a transparent milestone-count measure of CI-verified branch development,
 | 17 | Light/Dark/System | Complete | Public four-language and private CMS theme, contrast and controls CI verified; actual device acceptance remains |
 | 18 | Performance optimization | Complete | Initial artifact budgets, route/media lazy loading, compressed adapter and local lab CI verified; field measurements remain |
 | 19 | Security and accessibility QA | Complete | Automated branch audit/CSP CI green; manual contrast, hosted security and physical-device/assistive technology acceptance remain |
-| 20 | Final release QA and owner acceptance | Not complete | No public deployment or main merge |
+| 20 | Final release QA and owner acceptance | Separate gate | No deployment or main merge authorized. |
+| 21 | Dependency inventory and self-hosting | Open | Demonstrate disposable deployment and outage handling. |
+| 22 | Advanced security | Partial | Public CMS column remediation staged. Hosted verification, OWASP review, session/MFA and sensitive-action checks remain. |
+| 23 | Backup and recovery | Open | Prove isolated database and media restore, integrity, roles and rollback. |
+| 24 | Architecture and API documentation | Open | Map contracts, dependencies and tested debt fixes. |
+| 25 | CMS settings and authorized preview | Open | Verify missing settings, translations, access and CRUD. |
+| 26 | Design refinement | Open | Document specific gaps and visual, contrast and motion regressions. |
+| 27 | Expanded QA | Open | Complete browser, device, connectivity, accessibility and journey evidence. |
+| 28 | Monitoring and maintenance | Open | Exercise redaction, health checks and failure handling locally. |
+
+## Historical entries
 
 **Historical checkpoint: 7/20 = 35%.** Latest feature commit 41c7e523d043c17e63cb2a63d55c652d120700e7, CI 197 https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/52956199509: 104 review tests + 10 public tests = 114 passed, 6 intentional skips, both builds and nine staged migrations/five disposable database tests. No failure. No production changes. Auth remains an explicit open gate, not a counted completed package.
 
