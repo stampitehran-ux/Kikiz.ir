@@ -1,7 +1,7 @@
 # KIKIZ progress register — 2027-01-02
 ## Current checkpoint
 
-[Phase A database evidence](docs/NONPRODUCTION_MIGRATIONS_2027-01-02.md) records the 12 nonproduction migrations from [CI 234](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53168935622). The existing private preview remains unchanged pending phase B.
+[Phase A database evidence](docs/NONPRODUCTION_MIGRATIONS_2027-01-02.md) records the 12 nonproduction migrations from [CI 234](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53168935622). The existing private preview was subsequently updated to v4 and owner-tested on a physical Android device ([operational evidence](docs/25_WEBSITE_SETTINGS.md)). Private v5 was then deployed from [application commit c0b3217](https://github.com/stampitehran-ux/Kikiz.ir/commit/c0b3217a5ec89d201d86cf84f96f769bed0a36b2) and [CI 236](https://github.com/stampitehran-ux/Kikiz.ir/actions/runs/53227628174); access remained restricted to one permitted account and no external guests. CI is green, but the owner rejected the visual direction. The owner selected concept A (Quiet Workspace). A subsequent uncommitted design patch passed 38 targeted local browser executions with synthetic data plus TypeScript/Vite, but visual fidelity and fixed mobile actions remain incomplete. The recoverable patch is preserved separately; no new application commit or preview version was produced. Official progress remains 17/27, and no next package starts until owner review of the redesign.
 
 The owner approved the expanded [roadmap](ROADMAP.md#expanded-owner-approved-roadmap--2026-12-31-2041-tehran) on 2026-12-31 at 20:46 Tehran. The appendix was prepared at 20:41. Earlier entries below describe their own checkpoints.
 
@@ -32,18 +32,18 @@ On 2027-01-02 the test database contained 15 draft projects and zero published p
 | 11 | Admin submission status pipeline | Complete | Test schema applied. Actual manager queue access pending. |
 | 12 | CAPTCHA, rate limiting, spam/PII protection | Partial | Local ALTCHA open-source core approved. Keep Turnstile off. Privacy, replay controls and in-region acceptance remain open. |
 | 13 | Analytics and admin dashboard | Partial | Test schema applied. Collection remains disabled. Verified imports, retention and activation pending. |
-| 14 | AI insights with supported hypotheses | Partial | Staged deterministic evidence cards and strict evidence-ID ranking contract; actual model/provider/cost/privacy approval and real test pending |
+| 14 | AI insights with supported hypotheses | Partial | Staged deterministic evidence cards and strict evidence-ID ranking contract. Reconcile/recover prior isolated C14 provider-neutral work before further implementation (the previously recorded server/insight-ranking.mjs path is absent from the current branch; do not assume integration). Actual approved provider/cost/privacy and real-data verification remain pending. |
 | 15 | Technical/content SEO and discoverability | Partial | Staged guarded HTML-first adapter, published-only sitemap and full synthetic crawl matrix; actual host, approved locale/content, Search Console and real crawl pending |
 | 16 | Full FA/EN/AR/ZH and RTL completion | Complete | Four-locale UI and project locale workflow/SEO reader CI verified; test migration applied. Approved content and device QA remain |
 | 17 | Light/Dark/System | Complete | Public four-language and private CMS theme, contrast and controls CI verified; actual device acceptance remains |
 | 18 | Performance optimization | Complete | Initial artifact budgets, route/media lazy loading, compressed adapter and local lab CI verified; field measurements remain |
 | 19 | Security and accessibility QA | Complete | Automated branch audit/CSP CI green; manual contrast, hosted security and physical-device/assistive technology acceptance remain |
 | 20 | Final release QA and owner acceptance | Separate gate | No deployment or main merge authorized. |
-| 21 | Dependency inventory and self-hosting | Open | Demonstrate disposable deployment and outage handling. |
+| 21 | Dependency inventory and self-hosting | Partial | [Dependency inventory and portable serving](docs/PORTABILITY.md) and local outage evidence verified; full independent Auth/REST/Storage/Edge stack and in-region resilience remain open. |
 | 22 | Advanced security | Partial | Hosted test CMS column denial verified. OWASP review, session/MFA and sensitive-action checks remain. |
 | 23 | Backup and recovery | Complete on green CI | [Synthetic PostgreSQL and media restore](docs/RECOVERY_DRILL.md), integrity, role and rollback checks passed locally. Hosted procedures, targets, keys and rehearsal remain owner-gated. |
 | 24 | Architecture and API documentation | Complete | CI 232 verified contracts and disposable upgrade. Hosted release verification remains separate. |
-| 25 | CMS settings and authorized preview | Implemented — Pending Operational Verification | [Settings and private preview](docs/25_WEBSITE_SETTINGS.md) passed CI 234. Test database upgraded. Private preview, real sessions and device verification pending. |
+| 25 | CMS settings and authorized preview | Implemented — Pending Operational Verification | [Settings and private preview](docs/25_WEBSITE_SETTINGS.md): hosted test database upgraded; actual Android manager login, edit, publish, display, withdrawal/cleanup and logout recorded on v4. Founder contact placement corrected in v5/CI 236; owner rejected dashboard visual design. Quiet Workspace concept A approved, implementation patch not yet accepted. Current-preview ordinary-user denial, authenticated cache/withdrawal visibility, other real devices/browsers/assistive technology, four-locale checks and approved real content remain open. |
 | 26 | Design refinement | Open | Document specific gaps and visual, contrast and motion regressions. |
 | 27 | Expanded QA | Open | Complete browser, device, connectivity, accessibility and journey evidence. |
 | 28 | Monitoring and maintenance | Open | Exercise redaction, health checks and failure handling locally. |
