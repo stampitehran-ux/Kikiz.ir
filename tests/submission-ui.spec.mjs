@@ -1,4 +1,12 @@
 import {test,expect} from '@playwright/test';
+async function openAdminNavigation(page) {
+  const menu = page.locator('.admin-mobile-nav')
+  await expect(menu).toBeAttached()
+  if (await menu.locator('summary').isVisible() && !await menu.evaluate(node => node.open)) {
+    await menu.locator('summary').click()
+  }
+}
+
 const reply=(route,body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
 const owner={id:'qa-owner',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}};
 const row=(kind,status='new')=>({id:'qa-'+kind,kind,locale:'fa',full_name:'QA '+kind,email:'qa@example.test',phone:'+12025550123',city:'QA',business_name:kind==='collaboration'?'QA business':null,discipline:kind==='recruitment'?'bar':null,experience_years:kind==='recruitment'?3:null,message:'Synthetic QA only',privacy_version:'qa-policy',consent_at:'2026-01-01T00:00:00Z',status,created_at:'2026-01-01T00:00:00Z',updated_at:'2026-01-01T00:00:00Z'});
@@ -45,6 +53,7 @@ test('admin queues isolate request kinds, status-only update, stale rejection an
  await expect(page.getByRole('status')).toContainText('وضعیت درخواست ذخیره شد');
  expect(patches.at(-1)).toEqual({status:'under_review'});
  await page.getByLabel('وضعیت پیگیری').selectOption('closed');await page.getByRole('button',{name:'ذخیره وضعیت'}).click();await expect(page.getByRole('alert')).toContainText('تأیید نشد');
+ await openAdminNavigation(page);
  await page.getByRole('navigation',{name:'ماژول‌های مدیریت'}).getByRole('link',{name:'درخواست استخدام'}).click();
  await expect(page.getByRole('heading',{name:'درخواست‌های استخدام'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'QA recruitment'})).toBeVisible();

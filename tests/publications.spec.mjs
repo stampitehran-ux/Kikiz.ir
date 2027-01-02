@@ -1,4 +1,12 @@
 import {test,expect} from '@playwright/test';
+async function openAdminNavigation(page) {
+  const menu = page.locator('.admin-mobile-nav')
+  await expect(menu).toBeAttached()
+  if (await menu.locator('summary').isVisible() && !await menu.evaluate(node => node.open)) {
+    await menu.locator('summary').click()
+  }
+}
+
 
 test.use({timezoneId:'Asia/Tehran'});
 const now=()=>new Date().toISOString();
@@ -76,6 +84,7 @@ test('article and news modules share login, create localized content and isolate
   await page.getByRole('button',{name:'ذخیره پیش‌نویس'}).click();
   await expect(page.getByRole('status')).toContainText('پیش‌نویس ذخیره شد');
   expect(records[1].translation_group).toBe(records[0].translation_group);
+  await openAdminNavigation(page);
   const nav=page.getByRole('navigation',{name:'ماژول‌های مدیریت'});
   await nav.getByRole('link',{name:'اخبار',exact:true}).click();
   await expect(page.locator('.thinks-admin-item')).toHaveCount(0);
@@ -173,6 +182,7 @@ test('new editorial routes retain mobile navigation and responsive layout',async
   await page.getByRole('button',{name:'رویداد جدید',exact:true}).first().click();
   for(const width of [320,390,768,1024,1440]){
     await page.setViewportSize({width,height:900});
+    await openAdminNavigation(page);
     await expect(page.getByRole('navigation',{name:'ماژول‌های مدیریت'})).toBeVisible();
     const size=await page.evaluate(()=>({view:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     expect(size.scroll,'event admin overflow at '+width).toBeLessThanOrEqual(size.view);

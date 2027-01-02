@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test';
+async function openAdminNavigation(page) {
+  const menu = page.locator('.admin-mobile-nav')
+  await expect(menu).toBeAttached()
+  if (await menu.locator('summary').isVisible() && !await menu.evaluate(node => node.open)) {
+    await menu.locator('summary').click()
+  }
+}
+
 
 const timestamp = () => new Date().toISOString();
 const response = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -69,11 +77,13 @@ test('central CMS navigation reuses admin session across Projects and THINKS', a
   await setup(page);
   await page.goto('/admin/projects');
   await login(page);
+  await openAdminNavigation(page);
   const nav = page.getByRole('navigation', {name:'ماژول‌های مدیریت'});
   await expect(nav.getByRole('link', {name:'KIKIZ THINKS'})).toBeVisible();
   await nav.getByRole('link', {name:'KIKIZ THINKS'}).click();
   await expect(page).toHaveURL(/\/admin\/thinks$/);
   await expect(page.getByRole('heading', {name:'KIKIZ THINKS.'})).toBeVisible();
+  await openAdminNavigation(page);
   await expect(nav.getByRole('link', {name:'KIKIZ THINKS'})).toHaveAttribute('aria-current','page');
   await expect(page.getByLabel('ایمیل کاری')).toHaveCount(0);
   await expect(nav.getByRole('link', {name:'ترجمه پروژه‌ها',exact:true})).toHaveAttribute('href','/admin/project-translations');
@@ -159,6 +169,7 @@ test('THINKS admin editor fits 320–1440px with usable mobile module navigation
   await page.getByRole('button',{name:'نوشته جدید',exact:true}).first().click();
   for (const width of [320,360,390,720,768,1024,1440]) {
     await page.setViewportSize({width,height:900});
+    await openAdminNavigation(page);
     await expect(page.getByRole('navigation',{name:'ماژول‌های مدیریت'})).toBeVisible();
     const dimensions = await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
     expect(dimensions.content, 'THINKS editor overflow at '+width).toBeLessThanOrEqual(dimensions.viewport);

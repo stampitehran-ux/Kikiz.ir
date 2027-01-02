@@ -1,4 +1,12 @@
 import {test,expect} from '@playwright/test';
+async function openAdminNavigation(page) {
+  const menu = page.locator('.admin-mobile-nav')
+  await expect(menu).toBeAttached()
+  if (await menu.locator('summary').isVisible() && !await menu.evaluate(node => node.open)) {
+    await menu.locator('summary').click()
+  }
+}
+
 const user={id:'qa-owner',email:'qa@example.test',app_metadata:{role:'kikiz_admin'}};
 const response=(route,body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
 async function cacheAdmin(page,expires=3600){
@@ -31,6 +39,7 @@ test('valid restored manager can navigate and sign out locally with server-scope
  await page.route('**/rest/v1/projects?*',route=>response(route,[]));
  await page.route('**/rest/v1/editorial_entries?*',route=>response(route,[]));
  await page.goto('/admin/projects');await expect(page.getByRole('heading',{name:'پروژه‌ها',exact:true})).toBeVisible();
+ await openAdminNavigation(page);
  await page.getByRole('navigation',{name:'ماژول‌های مدیریت'}).getByRole('link',{name:'KIKIZ THINKS'}).click();
  await expect(page.getByRole('heading',{name:'KIKIZ THINKS.'})).toBeVisible();
  expect(verifies).toBeGreaterThanOrEqual(2);
