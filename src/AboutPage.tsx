@@ -284,11 +284,9 @@ function Founders({website}:{website:PublicWebsite}) {
       <p dir={dir}>{tr("کیکیـز را اردلان عظیمیان و عرفان مومن‌زاده بنیان گذاشته‌اند. باور ما این است که کار خوب از همکاری نزدیک، مسئولیت‌پذیری و شناخت واقعی جزئیات به‌وجود می‌آید.")}</p>
     </div>
     <div className="about-founder-list">
-      <div><span>01</span><strong>Ardalan Azimian</strong><small>{tr("FOUNDER")}</small><i>↗</i></div>
-      <div><span>02</span><strong>Erfan Momenzadeh</strong><small>{tr("CO-FOUNDER")}</small><i>↗</i></div>
+      <div><span>01</span><strong>Ardalan Azimian</strong><small>{tr("FOUNDER")}</small><i>↗</i><WebsiteContactLinks contacts={website.contacts} owner="ardalan"/></div>
+      <div><span>02</span><strong>Erfan Momenzadeh</strong><small>{tr("CO-FOUNDER")}</small><i>↗</i><WebsiteContactLinks contacts={website.contacts} owner="erfan"/></div>
     </div>
-    {website.contacts.some(row=>row.owner_key==='ardalan')&&<section aria-label="Ardalan Azimian"><p>Ardalan Azimian</p><WebsiteContactLinks contacts={website.contacts} owner="ardalan"/></section>}
-    {website.contacts.some(row=>row.owner_key==='erfan')&&<section aria-label="Erfan Momenzadeh"><p>Erfan Momenzadeh</p><WebsiteContactLinks contacts={website.contacts} owner="erfan"/></section>}
     <p className="about-founder-note" dir={dir}>{tr("معرفی حرفه‌ای و سوابق هر یک از اعضا پس از بازبینی و تأیید متن نهایی تکمیل می‌شود.")}</p>
   </section>
 }

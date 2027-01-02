@@ -91,3 +91,45 @@
 .admin-media-upload input[type=file]:focus-visible{outline:2px solid var(--blue)}
 .admin-form-actions button{min-height:44px}
 .project-media-state{display:block;min-height:80px;text-align:center;padding:20px;align-content:center;font-size:12px;color:inherit}
+
+/* Compact navigation and readable touch controls for the manager workspace. */
+.admin-mobile-nav > summary { display: none; }
+@media (min-width: 761px) {
+  .admin-mobile-nav:not([open]) > nav { display: block; }
+}
+@media (max-width: 760px) {
+  .admin-mobile-nav > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .admin-mobile-nav[open] > summary { margin-bottom: 8px; }
+  .admin-module-nav .admin-nav-item { font-size: 14px; }
+  .admin-fields-grid label, .admin-form-actions > span { font-size: 14px; line-height: 1.7; }
+  .admin-form-actions > div { grid-template-columns: 1fr; }
+  .admin-heading-actions { flex-wrap: wrap; }
+  .admin-heading-actions button, .admin-project-item, .admin-signout { min-height: 44px; }
+  .admin-topbar { height: auto; min-height: 54px; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+}
+.admin-mobile-nav summary:focus-visible, .admin-nav-item:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+/* Shared controls retain the workspace colors in light, dark and system modes. */
+.admin-fields-grid label, .admin-project-item, .admin-form-actions > span,
+.admin-heading p, .admin-topbar, .admin-nav-item { font-size: 14px; line-height: 1.7; }
+.admin-content select, .admin-content input, .admin-content textarea {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: var(--night-admin-panel, #fff);
+}
+.admin-content select {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--night-admin-rule, #d8d8d3);
+  border-radius: 5px;
+}
+.admin-content button, .admin-content a { touch-action: manipulation; }
+.admin-mobile-nav > summary { gap: 8px; }
+.admin-mobile-nav > summary::before { content: '☰'; font-size: 18px; }
+@media (max-width: 760px) {
+  .admin-sidebar { gap: 8px; }
+  .admin-mobile-nav > summary { border: 1px solid var(--night-admin-rule,#deded9); border-radius: 6px; padding: 8px 12px; }
+  .admin-content { padding-top: 20px; }
+}

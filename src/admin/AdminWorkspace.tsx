@@ -95,6 +95,13 @@ type Module = 'projects' | 'project-translations' | 'media' | 'team' | 'inquirie
 export function AdminWorkspace({ section, user, onLogout, children, count, onSettings }: {
   section: Module; user: AuthUser; onLogout: () => void; children: ReactNode; count?: number; onSettings?: () => void
 }) {
+  const [desktopNav, setDesktopNav] = useState(() => window.matchMedia('(min-width: 761px)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 761px)')
+    const update = () => setDesktopNav(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const modules = [
     { id: 'projects' as const, label: 'پروژه‌ها', route: '/admin/projects', Icon: FilePlus2 },
     { id: 'project-translations' as const, label: 'ترجمه پروژه‌ها', route: '/admin/project-translations', Icon: Languages },
@@ -115,12 +122,12 @@ export function AdminWorkspace({ section, user, onLogout, children, count, onSet
       <AdminBrand />
       <div className="admin-workspace"><span className="admin-workspace-dot" /> فضای مدیریت کیکیز <ChevronDown size={14} /></div>
       <span className="admin-nav-label">مدیریت محتوا</span>
-      <nav className="admin-module-nav" aria-label="ماژول‌های مدیریت">
+      <details key={desktopNav ? "desktop" : "mobile"} open={desktopNav} className="admin-mobile-nav"><summary>بخش‌ها · {current.label}</summary><nav className="admin-module-nav" aria-label="ماژول‌های مدیریت">
         {modules.map(({ id, label, route, Icon }) =>
           <a key={id} className={'admin-nav-item' + (id === section ? ' active' : '')} href={route} aria-current={id === section ? 'page' : undefined}>
             <Icon size={17} /> {label}{id === section && count !== undefined && <span>{count}</span>}
           </a>)}
-      </nav>
+      </nav></details>
 
       {onSettings && <button className="admin-nav-item admin-nav-button" type="button" onClick={onSettings}><Settings2 size={17} /> تنظیمات محتوا</button>}
       <div className="admin-sidebar-bottom"><LockKeyhole size={15} /><span>{user.email}<br /><b>حساب مدیریت</b></span></div>
